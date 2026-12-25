@@ -1,8 +1,8 @@
 ---
 title: 数据字段字典
-sources: [DATA_FIELD_DICTIONARY.md, TSP_FIELD_MAPPING.md, DICT_AUDIT_R28.md, DICT_GAPS_STATUS_R28.md]
+sources: [DATA_FIELD_DICTIONARY.md, TSP_FIELD_MAPPING.md, BLOCKED_FIELDS_CONFIRMATION_LIST.md, DICT_AUDIT_R28.md, DICT_GAPS_STATUS_R28.md]
 tags: [dictionary, fields, pit]
-date: 2026-12-25
+date: 2026-12-26
 ---
 
 # 数据字段字典
@@ -14,6 +14,8 @@ date: 2026-12-25
 - 实测分布：verified 72 / derived 520 / pending 18 / blocked 196；核心字段单位自证通过（kline_daily 的 amount/(volume*close) ≈ 1）。
 - 已修正的单位错误：`change_pct`/`amplitude` 由「%」改为比例；`financials_shares.float_shares` 由「股」改为「万股」。
 - R28 字典审计列出 16 条缺口（A1–A8 结构性、B1–B13 数据/值错误），状态见 DICT_GAPS_STATUS_R28。
+- 214 条 blocked/pending 的人工确认清单见 BLOCKED_FIELDS_CONFIRMATION_LIST.md：每条附真实 parquet 的 dtype / 空值率 / 样本值 / 数值范围（213/214 取到实证），按理由归类并写明消除路径 —— **不猜字段语义**。
+- 该清单已确认的既有事实：`quote_ts` 在 factor_values / kline_daily_enriched / yearly 三处 100% 全空（死列）；`financials_shares.float_shares` 量级跨度 6 个数量级，对应「单位是万股」而非脏数据。
 
 ## Summary
 
@@ -25,6 +27,7 @@ date: 2026-12-25
 
 - [`DATA_FIELD_DICTIONARY.md`](../DATA_FIELD_DICTIONARY.md)
 - [`TSP_FIELD_MAPPING.md`](../TSP_FIELD_MAPPING.md)
+- [`BLOCKED_FIELDS_CONFIRMATION_LIST.md`](../BLOCKED_FIELDS_CONFIRMATION_LIST.md)
 - [`DICT_AUDIT_R28.md`](../DICT_AUDIT_R28.md)
 - [`DICT_GAPS_STATUS_R28.md`](../DICT_GAPS_STATUS_R28.md)
 

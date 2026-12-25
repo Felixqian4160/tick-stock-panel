@@ -50,6 +50,7 @@ PAGES: dict[str, dict] = {
         "title": "数据字段字典",
         "tags": ["dictionary", "fields", "pit"],
         "sources": ["DATA_FIELD_DICTIONARY.md", "TSP_FIELD_MAPPING.md",
+                    "BLOCKED_FIELDS_CONFIRMATION_LIST.md",
                     "DICT_AUDIT_R28.md", "DICT_GAPS_STATUS_R28.md"],
         "ideas": [
             "19 张表 / 806 字段，每字段记录单位、复权口径、PIT 可得性、空值语义、来源、版本、审计状态。",
@@ -57,6 +58,12 @@ PAGES: dict[str, dict] = {
             "实测分布：verified 72 / derived 520 / pending 18 / blocked 196；核心字段单位自证通过（kline_daily 的 amount/(volume*close) ≈ 1）。",
             "已修正的单位错误：`change_pct`/`amplitude` 由「%」改为比例；`financials_shares.float_shares` 由「股」改为「万股」。",
             "R28 字典审计列出 16 条缺口（A1–A8 结构性、B1–B13 数据/值错误），状态见 DICT_GAPS_STATUS_R28。",
+            "214 条 blocked/pending 的人工确认清单见 BLOCKED_FIELDS_CONFIRMATION_LIST.md："
+            "每条附真实 parquet 的 dtype / 空值率 / 样本值 / 数值范围（213/214 取到实证），"
+            "按理由归类并写明消除路径 —— **不猜字段语义**。",
+            "该清单已确认的既有事实：`quote_ts` 在 factor_values / kline_daily_enriched / yearly "
+            "三处 100% 全空（死列）；`financials_shares.float_shares` 量级跨度 6 个数量级，"
+            "对应「单位是万股」而非脏数据。",
         ],
         "related": ["architecture", "factor-dictionary", "invariants-and-caliber"],
     },
@@ -128,7 +135,7 @@ PAGES: dict[str, dict] = {
                     "REPORT_R15.md", "REPORT_R16.md", "REPORT_R16_SUMMARY.md",
                     "REPORT_R17_SUMMARY.md", "REPORT_R19_SUMMARY.md",
                     "REPORT_R20_SUMMARY.md", "REPORT_R29_CANDIDATES.md",
-                    "REPORT_R30_EXPAND.md",
+                    "REPORT_R30_EXPAND.md", "REPORT_R32_VERIFICATION.md",
                     "REPORT_ROUND3_20261217_CONSOLIDATED.md",
                     "REPORT_ROUND4_20261218_CONSOLIDATED.md",
                     "SUMMARY_REPORT_20261216.md", "SUMMARY_REPORT_20261217.md",
@@ -140,6 +147,9 @@ PAGES: dict[str, dict] = {
             "R28：基线固化 + 残留清理 + 字典单位修正 + redundancy 持久化。",
             "R29：13 条候选策略 + BH-FDR / Deflated Sharpe 多重比较校正 —— **没有一条相对基线 10×**。",
             "R30：回测扩大到 2010-2026，并挖出一个 P0 前视 bug（详见 [[pitfalls]]）。",
+            "R31–R32：因子重构清单 / 字段映射表 / 输出 schema 冻结；762 因子 × 3 窗口评估数据集；"
+            "字典合并 eval_v1；阻塞字段人工确认清单。八项验收逐条对账见 REPORT_R32_VERIFICATION.md，"
+            "未达标项（LOC / 速度 10× / 收益 10×）也在其中如实列出。",
         ],
         "related": ["strategy", "audits", "pitfalls"],
     },

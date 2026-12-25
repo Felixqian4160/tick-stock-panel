@@ -2,7 +2,7 @@
 title: 残留物清理与版本管理
 sources: [CLEANUP_R22.md, CLEANUP_R27.md]
 tags: [cleanup, version, git]
-date: 2026-12-25
+date: 2026-12-26
 ---
 
 # 残留物清理与版本管理

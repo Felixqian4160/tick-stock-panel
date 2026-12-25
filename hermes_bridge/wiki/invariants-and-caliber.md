@@ -2,7 +2,7 @@
 title: 不变量、口径与预注册
 sources: [R22_INVARIANTS_AND_BASELINES.md, ASSUMPTIONS.md, DECISIONS.md, R22_OOS_PREREGISTRATION.md]
 tags: [invariants, caliber, preregistration]
-date: 2026-12-25
+date: 2026-12-26
 ---
 
 # 不变量、口径与预注册

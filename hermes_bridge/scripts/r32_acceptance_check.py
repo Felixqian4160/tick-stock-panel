@@ -226,10 +226,21 @@ def c9_pit_causality() -> None:
     static_ok = "命中总数：**0**" in md
     ctl_ok = ctl["n_changed"] == 0
     prt_ok = prt["n_changed"] == 0
-    check("⑨ 未来函数/PIT", static_ok and ctl_ok and prt_ok,
-          f"静态命中 0={static_ok}；对照组差异 {ctl['n_changed']}；"
-          f"扰动组差异 {prt['n_changed']}；覆盖 {prt['n_factors']} 个因子列"
-          f"（非全量 762，报告已注明）")
+
+    # 网格：多年份 × 多分界日，防止「只有某一天没事」被当成全局结论。
+    # 配对口径复用审计脚本的 pair_grid_runs —— 两处各写一份迟早漂移。
+    sys.path.insert(0, str(HERE / "scripts"))
+    from r32_pit_causality_audit import pair_grid_runs  # noqa: E402
+
+    grid_p = HERE / "out" / "pit_input_grid.json"
+    grid = json.loads(grid_p.read_text(encoding="utf-8")) if grid_p.is_file() else {"runs": []}
+    pairs, bad = pair_grid_runs(grid.get("runs", []))
+    grid_ok = bool(pairs) and not bad
+
+    check("⑨ 未来函数/PIT", static_ok and ctl_ok and prt_ok and grid_ok,
+          f"静态命中 0={static_ok}；基准对照 {ctl['n_changed']}/扰动 {prt['n_changed']}；"
+          f"网格 {len(pairs)} 组合全 0={grid_ok}（不达标 {bad or 0}）；"
+          f"覆盖 {prt['n_factors']} 个因子列（非全量 762，报告已注明）")
 
 
 def main() -> int:

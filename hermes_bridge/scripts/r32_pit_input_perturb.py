@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import sys
@@ -34,6 +35,7 @@ DATA = PROJECT / "data"
 FV = DATA / "factor_values"
 SCRATCH = Path("/home/felix/.hermes/profiles/buffett/cache/scratch/pit_perturb")
 OUT = HERE / "out" / "pit_input_perturb.json"
+GRID = HERE / "out" / "pit_input_grid.json"
 
 YEAR = 2025
 CUT_FRAC = 0.6
@@ -41,8 +43,7 @@ SEED = 7
 # 原始输入列：扰动这些，因子必须由它们重算出来
 RAW_INPUTS = ["open", "high", "low", "close", "volume", "amount", "turnover_rate"]
 
-
-NO_PERTURB = "--no-perturb" in sys.argv
+NO_PERTURB = False
 
 
 def _perturb(df: pl.DataFrame, cut, present: list[str]) -> pl.DataFrame:
@@ -60,11 +61,50 @@ def _perturb(df: pl.DataFrame, cut, present: list[str]) -> pl.DataFrame:
     return df.with_columns(exprs)
 
 
-def main() -> int:
+def _write_result(payload: dict, no_perturb: bool, year: int, cut_frac: float) -> Path:
+    """写单次结果。
+
+    默认配置（2025 / 0.6）仍写既有文件名，保证验收脚本与审计报告不用改；
+    其它配置写带参数的文件名，避免互相覆盖。两种模式都往 pit_input_grid.json 追加，
+    这样「多分界日 / 多年份」的证据能累积，而不是每次覆盖掉上一次的单点结论。
+    """
+    out_dir = HERE / "out"
+    is_default = (year == YEAR and abs(cut_frac - CUT_FRAC) < 1e-9)
+    if is_default:
+        p = out_dir / ("pit_input_control.json" if no_perturb else "pit_input_perturb.json")
+    else:
+        tag = f"{year}_c{int(round(cut_frac * 100)):02d}"
+        p = out_dir / f"pit_input_{'control' if no_perturb else 'perturb'}_{tag}.json"
+    p.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    grid = json.loads(GRID.read_text(encoding="utf-8")) if GRID.is_file() else {"runs": []}
+    key = (payload["mode"], payload["year"], payload["cut_frac"])
+    runs = [r for r in grid.get("runs", [])
+            if (r.get("mode"), r.get("year"), r.get("cut_frac")) != key]
+    runs.append({k: v for k, v in payload.items() if k != "changed"})
+    runs.sort(key=lambda r: (r["mode"], r["year"], r["cut_frac"]))
+    grid = {"runs": runs,
+            "note": "每次运行累积；changed 明细留在各自的单次文件里，这里只留计数。"}
+    GRID.write_text(json.dumps(grid, ensure_ascii=False, indent=1), encoding="utf-8")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    global NO_PERTURB
+    ap = argparse.ArgumentParser(description="PIT 上游输入扰动不变性检验")
+    ap.add_argument("--year", type=int, default=YEAR)
+    ap.add_argument("--cut-frac", type=float, default=CUT_FRAC,
+                    help="分界日在当年交易日中的位置，0.6 = 第 60%% 个交易日之后被扰动")
+    ap.add_argument("--no-perturb", action="store_true",
+                    help="对照组：不扰动输入，差异必须为 0（证明比对口径有效）")
+    a = ap.parse_args(argv)
+    NO_PERTURB = a.no_perturb
+    year, cut_frac = a.year, a.cut_frac
+
     sys.path.insert(0, str(PROJECT / "backend"))
     from app.services import factor_values_build as fvb  # noqa: E402
 
-    src = DATA / "yearly" / f"{YEAR}.parquet"
+    src = DATA / "yearly" / f"{year}.parquet"
     if not src.is_file():
         print(f"FAIL 缺 {src}")
         return 2
@@ -76,15 +116,15 @@ def main() -> int:
 
     df = pl.read_parquet(src)
     dates = df["date"].unique().sort()
-    cut = dates[int(dates.len() * CUT_FRAC)]
-    print(f"分界日 T = {cut}；行数 {df.height}", flush=True)
+    cut = dates[int(dates.len() * cut_frac)]
+    print(f"[{year} @ {cut_frac}] 分界日 T = {cut}；行数 {df.height}", flush=True)
 
     # 暖机年必须与生产**完全一致**：_warmup_years() 由最大回看(525日)推出 3 年。
     # 只复制 2 年时 EMA/RSI 这类长记忆指标的初值不同，会在 T 之前产生
     # 与扰动无关的差异 —— 第一次跑就因此把 54 个因果因子误报成「疑似前视」。
     n_warm = fvb._warmup_years()
     for back in range(1, n_warm + 1):
-        p = DATA / "yearly" / f"{YEAR - back}.parquet"
+        p = DATA / "yearly" / f"{year - back}.parquet"
         if p.is_file():
             shutil.copy2(p, tmp / "yearly" / p.name)
 
@@ -96,18 +136,18 @@ def main() -> int:
         present = [c for c in RAW_INPUTS if c in df.columns]
         pert = _perturb(df, cut, present)
         print(f"已扰动 {len(present)} 个输入列：{present}", flush=True)
-    pert.write_parquet(tmp / "yearly" / f"{YEAR}.parquet")
+    pert.write_parquet(tmp / "yearly" / f"{year}.parquet")
 
     t0 = time.time()
-    res = fvb._build_factor_values(tmp, YEAR)
+    res = fvb._build_factor_values(tmp, year)
     print(f"生产管线重算完成：{time.time() - t0:.1f}s -> {res}", flush=True)
 
-    rebuilt_p = tmp / "factor_values" / f"{YEAR}.parquet"
+    rebuilt_p = tmp / "factor_values" / f"{year}.parquet"
     if not rebuilt_p.is_file():
         print(f"FAIL 重算产物不存在：{rebuilt_p}")
         return 2
 
-    base = pl.read_parquet(FV / f"{YEAR}.parquet").filter(pl.col("date") <= cut)
+    base = pl.read_parquet(FV / f"{year}.parquet").filter(pl.col("date") <= cut)
     new = pl.read_parquet(rebuilt_p).filter(pl.col("date") <= cut)
     keys = ["symbol", "date"]
     both = base.select([*keys]).join(new.select([*keys]), on=keys, how="inner")
@@ -133,7 +173,8 @@ def main() -> int:
     changed = sorted([k for k, v in results.items() if v["status"] == "CHANGED"],
                      key=lambda k: -results[k]["max_diff"])
     payload = {
-        "year": YEAR, "cut": str(cut), "seed": SEED,
+        "year": year, "cut": str(cut), "cut_frac": cut_frac, "seed": SEED,
+        "mode": "control(no perturb)" if NO_PERTURB else "perturbed",
         "perturbed_inputs": present,
         "n_rows_compared": int(base.height),
         "n_factors": len(results),
@@ -144,11 +185,10 @@ def main() -> int:
                      "n": results[k]["n"]} for k in changed[:30]],
         "build_seconds": round(time.time() - t0, 1),
     }
-    out_path = (HERE / "out" / "pit_input_control.json") if NO_PERTURB else OUT
-    payload["mode"] = "control(no perturb)" if NO_PERTURB else "perturbed"
-    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    out_path = _write_result(payload, NO_PERTURB, year, cut_frac)
     print(json.dumps({k: v for k, v in payload.items() if k != "changed"},
                      ensure_ascii=False, indent=1))
+    print(f"写入 {out_path.relative_to(HERE)}；网格累计 {GRID.relative_to(HERE)}")
     return 0
 
 

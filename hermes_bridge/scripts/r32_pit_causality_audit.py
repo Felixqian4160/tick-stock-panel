@@ -28,7 +28,6 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
-from datetime import UTC, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -63,6 +62,26 @@ def load_json(p: Path) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 
+def pair_grid_runs(runs: list[dict]) -> tuple[list, list]:
+    """把网格运行记录按 (year, cut_frac) 配对成 (ctl, prt)，返回 (配对结果, 不达标组合)。
+
+    不达标 = 缺对照组 / 缺扰动组 / 任一组 n_changed != 0。
+    审计脚本与验收脚本都调用这一个函数 —— 配对口径只允许有一份实现，
+    否则「报告说全 0、验收说 0 个组合」这类不一致迟早出现。
+    """
+    pairs: dict[tuple, dict] = {}
+    for r in runs:
+        mode = "ctl" if str(r.get("mode", "")).startswith("control") else "prt"
+        pairs.setdefault((r["year"], r["cut_frac"]), {})[mode] = r
+    bad = [
+        f"{y}@{f}"
+        for (y, f), d in pairs.items()
+        if "ctl" not in d or "prt" not in d
+        or d["ctl"].get("n_changed") != 0 or d["prt"].get("n_changed") != 0
+    ]
+    return sorted(pairs.items()), bad
+
+
 def main() -> int:
     d = json.loads((HERE / "FACTOR_RECON_LIST.json").read_text(encoding="utf-8"))
     rows = d["rows"]
@@ -76,7 +95,6 @@ def main() -> int:
     L = [
         "# 未来函数 / PIT 因果审计",
         "",
-        f"生成时间：{datetime.now(UTC).astimezone().isoformat(timespec='seconds')}　"
         f"范围：`FACTOR_RECON_LIST.json` 的 **{len(rows)}** 条因子",
         "",
         "## 层 1｜静态扫描（公式里的未来函数构造）",
@@ -143,6 +161,39 @@ def main() -> int:
 
     ctl_ok = ctl["n_changed"] == 0
     prt_ok = prt["n_changed"] == 0
+    grid = load_json(OUT_DIR / "pit_input_grid.json") or {"runs": []}
+    grid_rows, grid_bad = pair_grid_runs(grid.get("runs", []))
+    grid_ok = bool(grid_rows) and not grid_bad
+
+    L += [
+        "### 网格：多年份 / 多分界日（不依赖单点）",
+        "",
+        "单年单分界日的 0 差异只说明「那一天没事」。这里把年份铺开"
+        "（2020 / 2022 熊市 / 2024 / 2025），2025 再取三个分界日（0.3 / 0.6 / 0.9），"
+        "每个组合都跑对照组 + 扰动组。",
+        "",
+    ]
+    if not grid_rows:
+        L += ["（网格为空，仅上面单次结果。）", ""]
+    else:
+        L += [
+            "| 年份 | 分界日 | 分界日位置 | 因子数 | 对照差异 | 扰动差异 | 判定 |",
+            "|---|---|---:|---:|---:|---:|---|",
+        ]
+        for (y, f), d in grid_rows:
+            c, p = d.get("ctl"), d.get("prt")
+            cut = (p or c or {}).get("cut", "?")
+            n_f = (p or c or {}).get("n_factors", 0)
+            ok = (c and p and c["n_changed"] == 0 and p["n_changed"] == 0)
+            L.append(
+                f"| {y} | {cut} | {f:.1f} | {n_f} | "
+                f"{(c or {}).get('n_changed', '缺')} | {(p or {}).get('n_changed', '缺')} | "
+                f"{'✅' if ok else '❌'} |"
+            )
+        L.append("")
+        if grid_bad:
+            L += [f"**网格中不达标组合：** {', '.join(grid_bad)}", ""]
+
     L += [
         "### 为什么必须有对照组",
         "",
@@ -162,15 +213,17 @@ def main() -> int:
         f"| 层 1 静态扫描 | {total_hits} 处命中 | 0 = 通过 |",
         f"| 层 2 对照组 | {ctl['n_changed']} 处差异 | 必须为 0（否则方法无效） |",
         f"| 层 2 扰动组 | {prt['n_changed']} 处差异 | 0 = 未发现前视 |",
+        f"| 层 2 网格 | {len(grid_rows)} 个组合 / 不达标 {len(grid_bad)} 个 | 全部 0 = 通过 |",
         "",
-        f"**审计判定：{'通过' if (total_hits == 0 and ctl_ok and prt_ok) else '未通过，需人工复核'}**",
+        f"**审计判定：{'通过' if (total_hits == 0 and ctl_ok and prt_ok and grid_ok) else '未通过，需人工复核'}**",
         "",
         "> registry 里 762 条因子的 `causal` 全部为 True。本审计是给这个标签**提供证据**，",
         "> 不是重复这个标签。",
         "",
         "## 局限（如实说明，不写成「已全部验证」）",
         "",
-        f"- 层 2 覆盖 **{prt['n_factors']}** 个因子列 / 1 个年份 / 1 个分界日，"
+        f"- 层 2 覆盖 **{prt['n_factors']}** 个因子列 × "
+        f"**{len(grid_rows)}** 个（年份, 分界日）组合，"
         f"不是全量 762 条 × 8 年。未覆盖的条目记为**未验证**，不记为通过。",
         f"- 该年 `_build_factor_values` 实际落地 {prt['n_factors']} 个因子列"
         "（其余因子列在该构建路径下未物化），因此本层无法覆盖全部 762 条。",
@@ -199,7 +252,7 @@ def main() -> int:
     OUT_MD.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"写入 {OUT_MD.relative_to(PROJECT)}")
     print(f"静态命中 {total_hits}；对照组差异 {ctl['n_changed']}；扰动组差异 {prt['n_changed']}")
-    return 0 if (total_hits == 0 and ctl_ok and prt_ok) else 1
+    return 0 if (total_hits == 0 and ctl_ok and prt_ok and grid_ok) else 1
 
 
 if __name__ == "__main__":

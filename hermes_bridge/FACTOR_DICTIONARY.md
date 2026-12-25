@@ -26,6 +26,7 @@
 | evidence | 该状态的证据（静态检查项 / 值级检查项） |
 | oos | 分段 IC/多空/换手统计（null=无统计，不等于无 alpha） |
 | version | 版本 |
+| eval_v1 | tsp.factor_eval.v1 口径的逐窗口评估（train_2020_2024 / oos_2025_2026 / holdout_2026）：n_dates、cover_rate、ic_mean/std/ir/pos、rank_ic_*、ls_mean、ls_t(NW lag=20)、g1/g3/g5_ann、group_monotonic、turnover_proxy、top_corr_factor/value、status。由 `scripts/r31_eval_dataset.py` 计算、`scripts/r32_dict_eval_merge.py` 合并；与 oos 是两个口径，**互不覆盖** |
 | schema | 条目 schema 版本（tsp.factor.v2） |
 | schema_version | 文档契约版本（r16b.1，与因子版本分开） |
 | factor_version | 因子自身版本（原 version 字段） |

@@ -131,3 +131,41 @@ def test_polars_nan_comparison_trap_in_manifest_counts():
     # 正确写法
     assert s.is_finite().sum() == 2
     assert int(s.filter(s.is_finite() & (s.abs() > 2)).len()) == 1
+
+
+def test_eval_v1_merged_into_registry_and_idempotent():
+    """字典必须含 IC/Rank IC/样本外表现，且合并幂等（重跑 r16 不能抹掉）。
+
+    历史教训（同类 bug 第二次出现）：r16_dictionary.py 从零重建 registry 并写两次
+    DEFS，会静默抹掉后来合并进去的字段 —— 第一次是 redundancy 只写 out/ 不写
+    registry（registry 762 条全为 0，out/ 有 292 条）。
+    """
+    import json
+    from pathlib import Path
+    import polars as pl
+
+    HERE = Path(__file__).resolve().parents[1]
+    reg_p = HERE / "registry" / "factor_definitions.json"
+    ev_p = HERE / "out" / "factor_eval_v1.parquet"
+    if not ev_p.is_file():
+        pytest.skip("缺 factor_eval_v1.parquet，先跑 r31_eval_dataset.py")
+
+    reg = json.loads(reg_p.read_text(encoding="utf-8"))
+    ids = {f["id"] for f in reg["factors"]}
+    have = {f["id"] for f in reg["factors"] if f.get("eval_v1")}
+    assert have == ids, f"缺 eval_v1 的因子 {len(ids - have)} 个"
+
+    # 抽样核对数值与评估产物一致
+    ev = pl.read_parquet(ev_p).filter(pl.col("window") == "holdout_2026")
+    row = ev.filter(pl.col("status") == "ok").sort("factor").row(0, named=True)
+    got = next(f for f in reg["factors"] if f["id"] == row["factor"])["eval_v1"]["window"]["holdout_2026"]
+    assert got["ic_mean"] == pytest.approx(row["ic_mean"], abs=1e-12)
+    assert got["n_dates"] == row["n_dates"]
+
+    # 幂等：再跑一次合并，registry 内容不变
+    import sys
+    sys.path.insert(0, str(HERE / "scripts"))
+    import r32_dict_eval_merge as R32
+    before = reg_p.read_bytes()
+    R32.main()
+    assert reg_p.read_bytes() == before, "合并不幂等：重跑改动了 registry"

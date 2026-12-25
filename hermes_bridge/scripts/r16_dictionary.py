@@ -396,6 +396,11 @@ def main() -> int:
              "| redundancy | 与哪些因子 \\|ρ\\|>0.8 |", "| audit_status | 未审计/静态审计/值级审计（三档由证据推导） |",
              "| evidence | 该状态的证据（静态检查项 / 值级检查项） |",
              "| oos | 分段 IC/多空/换手统计（null=无统计，不等于无 alpha） |", "| version | 版本 |",
+             "| eval_v1 | tsp.factor_eval.v1 口径的逐窗口评估（train_2020_2024 / oos_2025_2026 / holdout_2026）："
+             "n_dates、cover_rate、ic_mean/std/ir/pos、rank_ic_*、ls_mean、ls_t(NW lag=20)、g1/g3/g5_ann、"
+             "group_monotonic、turnover_proxy、top_corr_factor/value、status。"
+             "由 `scripts/r31_eval_dataset.py` 计算、`scripts/r32_dict_eval_merge.py` 合并；"
+             "与 oos 是两个口径，**互不覆盖** |",
              "| schema | 条目 schema 版本（tsp.factor.v2） |",
              "| schema_version | 文档契约版本（r16b.1，与因子版本分开） |",
              "| factor_version | 因子自身版本（原 version 字段） |",
@@ -492,6 +497,19 @@ def test_unknown_factor_rejected():
         assert a["id"] in {e["tv_origin"] for e in DICT["entries"] if e["kind"] == "tv"}
 '''
     (HERE / "tests" / "test_r16_dictionary.py").write_text(test_txt, encoding="utf-8")
+
+    # 收尾必须重新合并 eval_v1：本函数会从零重建 registry 并写两次 DEFS，
+    # 会把 r32 写入的 eval_v1（IC / Rank IC / 样本外表现）静默抹掉。
+    # 这是同一类 bug 的第二次出现（第一次是 redundancy 只写 out/ 不写 registry）。
+    eval_p = OUT / "factor_eval_v1.parquet"
+    if eval_p.exists():
+        try:
+            import r32_dict_eval_merge as R32
+            R32.main()
+        except Exception as exc:  # noqa: BLE001
+            print("WARN eval_v1 合并失败（IC/Rank IC 会缺失）:", exc)
+    else:
+        print("SKIP eval_v1：缺 out/factor_eval_v1.parquet，先跑 scripts/r31_eval_dataset.py")
 
     print("WROTE out/r16_factor_dictionary.json / FACTOR_DICTIONARY.md / tests/test_r16_dictionary.py")
     return 0

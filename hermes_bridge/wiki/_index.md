@@ -15,7 +15,7 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 | [[architecture]] | 集成桥定位、数据分层、字段契约真源、自动更新链路 | 3 |
 | [[data-field-dictionary]] | 19 表 806 字段的单位/复权/PIT/映射状态 | 4 |
 | [[factor-dictionary]] | 762 条因子元数据（uf 434 / tv 218 / base 110） | 1 |
-| [[factor-recon]] | 因子重构清单 + 冻结的输出 schema 与 IC 口径 | 3 |
+| [[factor-recon]] | 因子重构清单 + 冻结的输出 schema 与 IC 口径 | 4 |
 | [[strategy]] | 当前策略构造、扩展回测结论、适用性边界 | 5 |
 | [[invariants-and-caliber]] | 单位契约、不变量、样本外预注册 | 4 |
 | [[experiments]] | R7–R30 各轮实验台账与结论 | 24 |

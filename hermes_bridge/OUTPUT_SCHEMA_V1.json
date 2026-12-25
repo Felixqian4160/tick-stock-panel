@@ -17,64 +17,225 @@
   "winsorize": "无（不改变落盘的因子值；只在统计内部对 IC 序列做 1%/99% 截尾，并在 meta 标注）",
   "standardize": "无",
   "neutralize": "无（instruments 无行业字段 → 行业中性为数据缺失，不是已验证无效）",
-  "purge": "因子 t 与收益 t+1..t+20 重叠 → 相邻窗口之间 embargo = 20 个交易日，禁止跨窗重复计数"
+  "purge": "因子 t 与收益 t+1..t+20 重叠 → 相邻窗口之间 embargo = 20 个交易日，禁止跨窗重复计数",
+  "ic_and_rank_ic_relation": "ic_mean 与 rank_ic_mean 在本口径下数值相同：因子值与 fwd 都先做横截面 rank，再算 Pearson(rank, rank) 即 Spearman。保留两列是为了与外部只报其中之一的产物对齐。"
  },
  "windows": {
-  "train_2020_2024": ["2020-01-01", "2024-12-31"],
-  "oos_2025_2026": ["2025-01-01", "2026-12-23"],
-  "holdout_2026": ["2026-01-01", "2026-12-23"]
+  "train_2020_2024": [
+   "2020-01-01",
+   "2024-12-31"
+  ],
+  "oos_2025_2026": [
+   "2025-01-01",
+   "2026-12-23"
+  ],
+  "holdout_2026": [
+   "2026-01-01",
+   "2026-12-23"
+  ]
  },
  "group_returns": {
   "n_groups": 5,
-  "method": "每交易日按因子值横截面分位分成 5 组（G1 最小 … G5 最大），等权持有 20 个交易日，按实际日收益计价",
-  "reported": "每组年化收益、组间单调性（Spearman(组序, 年化收益)）"
+  "method": "每交易日按因子值横截面 5 分位分组（G1 最小 … G5 最大，分组用该列有效值内的 rank×5 取整），取各组未来 20 日收益的**日度均值**；年化 = (1 + 平均 20 日收益)^(252/20) - 1。注意：这是重叠前瞻口径（相邻交易日的 20 日窗口相互重叠），因此 ls_t 用 Newey-West(lag=20) 修正自相关；它不是逐日再平衡的持仓曲线。",
+  "v1_0_was": "「等权持有 20 个交易日，按实际日收益计价」——v1.0 写了但从未实现，1.1 已按实际实现改写并保留原文于 OUTPUT_SCHEMA_V1.0.json",
+  "reported": "每组年化收益（g1_ann/g3_ann/g5_ann）、组间单调性（Spearman(1..5, 各组年化收益)）"
  },
  "columns": [
-  {"name": "factor", "dtype": "str", "desc": "因子 ID（与 FACTOR_RECON_LIST.json 的 factor_id 一一对应）"},
-  {"name": "kind", "dtype": "str", "desc": "uf / tv / base"},
-  {"name": "window", "dtype": "str", "desc": "train_2020_2024 / oos_2025_2026 / holdout_2026"},
-  {"name": "in_panel", "dtype": "bool", "desc": "是否有实际落盘的因子列"},
-  {"name": "n_dates", "dtype": "int", "desc": "该窗口内有效 IC 天数"},
-  {"name": "cover_rate", "dtype": "float", "desc": "覆盖度 = 非空因子值 / 当日宇宙标的数，按日中位数"},
-  {"name": "ic_mean", "dtype": "float", "desc": "Pearson IC 均值"},
-  {"name": "ic_std", "dtype": "float", "desc": "Pearson IC 标准差"},
-  {"name": "ic_ir", "dtype": "float", "desc": "IC 信息比 = ic_mean / ic_std"},
-  {"name": "ic_pos", "dtype": "float", "desc": "IC > 0 的天数占比"},
-  {"name": "rank_ic_mean", "dtype": "float", "desc": "Rank IC 均值（横截面 rank 后的 Pearson）"},
-  {"name": "rank_ic_std", "dtype": "float", "desc": "Rank IC 标准差"},
-  {"name": "rank_ic_ir", "dtype": "float", "desc": "Rank IC 信息比"},
-  {"name": "ls_mean", "dtype": "float", "desc": "多空月均收益 = mean(G5) − mean(G1) 的日均值"},
-  {"name": "ls_t", "dtype": "float", "desc": "多空收益 t 值（Newey-West lag=20）"},
-  {"name": "g1_ann", "dtype": "float", "desc": "G1（因子最小）年化收益"},
-  {"name": "g3_ann", "dtype": "float", "desc": "G3（中位组）年化收益"},
-  {"name": "g5_ann", "dtype": "float", "desc": "G5（因子最大）年化收益"},
-  {"name": "group_monotonic", "dtype": "float", "desc": "组间单调性 = Spearman(1..5, 各组年化收益)"},
-  {"name": "turnover_proxy", "dtype": "float", "desc": "换手代理 = top20% 组日度成员变化率均值"},
-  {"name": "top_corr_factor", "dtype": "str", "desc": "与它相关性最高的另一因子 ID"},
-  {"name": "top_corr_value", "dtype": "float", "desc": "该最高相关系数（日均横截面相关的中位）"},
-  {"name": "audit_status", "dtype": "str", "desc": "值级审计 / 静态审计 / 未审计（继承字典）"},
-  {"name": "eval_version", "dtype": "str", "desc": "评估口径版本 = tsp.factor_eval.v1"},
-  {"name": "data_snapshot_sha256", "dtype": "str", "desc": "本次计算所用的 factor_values 全量 sha256"}
+  {
+   "name": "factor",
+   "dtype": "str",
+   "desc": "因子 ID（与 FACTOR_RECON_LIST.json 的 factor_id 一一对应）"
+  },
+  {
+   "name": "kind",
+   "dtype": "str",
+   "desc": "uf / tv / base"
+  },
+  {
+   "name": "window",
+   "dtype": "str",
+   "desc": "train_2020_2024 / oos_2025_2026 / holdout_2026"
+  },
+  {
+   "name": "in_panel",
+   "dtype": "bool",
+   "desc": "是否有实际落盘的因子列（False 时下列指标全为 NaN，status 说明原因）"
+  },
+  {
+   "name": "panel_column",
+   "dtype": "str",
+   "desc": "该因子实际取值用的面板列（std_close → close 这类别名在此体现）"
+  },
+  {
+   "name": "n_dates",
+   "dtype": "int",
+   "desc": "该窗口内有效 IC 天数"
+  },
+  {
+   "name": "cover_rate",
+   "dtype": "float",
+   "desc": "覆盖度 = 非空因子值 / 当日宇宙标的数，按日中位数"
+  },
+  {
+   "name": "ic_mean",
+   "dtype": "float",
+   "desc": "Pearson IC 均值"
+  },
+  {
+   "name": "ic_std",
+   "dtype": "float",
+   "desc": "Pearson IC 标准差"
+  },
+  {
+   "name": "ic_ir",
+   "dtype": "float",
+   "desc": "IC 信息比 = ic_mean / ic_std"
+  },
+  {
+   "name": "ic_pos",
+   "dtype": "float",
+   "desc": "IC > 0 的天数占比"
+  },
+  {
+   "name": "rank_ic_mean",
+   "dtype": "float",
+   "desc": "Rank IC 均值（横截面 rank 后的 Pearson）"
+  },
+  {
+   "name": "rank_ic_std",
+   "dtype": "float",
+   "desc": "Rank IC 标准差"
+  },
+  {
+   "name": "rank_ic_ir",
+   "dtype": "float",
+   "desc": "Rank IC 信息比"
+  },
+  {
+   "name": "ls_mean",
+   "dtype": "float",
+   "desc": "多空 = mean(G5) − mean(G1) 的 20 日收益日均值（重叠前瞻，非逐日再平衡）"
+  },
+  {
+   "name": "ls_t",
+   "dtype": "float",
+   "desc": "多空收益 t 值（Newey-West lag=20）"
+  },
+  {
+   "name": "g1_ann",
+   "dtype": "float",
+   "desc": "G1（因子最小）年化收益"
+  },
+  {
+   "name": "g3_ann",
+   "dtype": "float",
+   "desc": "G3（中位组）年化收益"
+  },
+  {
+   "name": "g5_ann",
+   "dtype": "float",
+   "desc": "G5（因子最大）年化收益"
+  },
+  {
+   "name": "group_monotonic",
+   "dtype": "float",
+   "desc": "组间单调性 = Spearman(1..5, 各组年化收益)"
+  },
+  {
+   "name": "turnover_proxy",
+   "dtype": "float",
+   "desc": "换手代理 = top20% 组在**相邻交易日**之间的成员变化率均值；成员身份按全局 symbol 索引判定（不是数组位置）"
+  },
+  {
+   "name": "top_corr_factor",
+   "dtype": "str",
+   "desc": "与它相关性最高的另一因子 ID"
+  },
+  {
+   "name": "top_corr_value",
+   "dtype": "float",
+   "desc": "该最高相关系数（日均横截面相关的中位）"
+  },
+  {
+   "name": "audit_status",
+   "dtype": "str",
+   "desc": "值级审计 / 静态审计 / 未审计（继承字典）"
+  },
+  {
+   "name": "eval_version",
+   "dtype": "str",
+   "desc": "评估口径版本 = tsp.factor_eval.v1"
+  },
+  {
+   "name": "data_snapshot_sha256",
+   "dtype": "str",
+   "desc": "本次计算所用的 factor_values 全量 sha256"
+  },
+  {
+   "name": "status",
+   "dtype": "str",
+   "desc": "ok / not_in_panel / mapped_column_missing —— 非 ok 的指标全为 NaN"
+  }
  ],
  "compute_log_columns": [
-  {"name": "factor", "desc": "因子 ID"},
-  {"name": "window", "desc": "窗口"},
-  {"name": "n_rows_read", "desc": "从 parquet 读入的行数"},
-  {"name": "n_rows_dropped_all_null", "desc": "该日该因子全空被丢弃的行数"},
-  {"name": "n_days_skipped_lt30", "desc": "当日有效股票数 < 30 被跳过的天数"},
-  {"name": "n_days_skipped_nan", "desc": "该因子当日全 NaN 被跳过的天数"},
-  {"name": "seconds", "desc": "该因子该窗口耗时"},
-  {"name": "checksum", "desc": "该因子在窗口内的 IC 序列 sha256"}
+  {
+   "name": "factor",
+   "desc": "因子 ID"
+  },
+  {
+   "name": "window",
+   "desc": "窗口"
+  },
+  {
+   "name": "n_days_used",
+   "desc": "该因子该窗口内算出 IC 的天数"
+  },
+  {
+   "name": "n_days_total",
+   "desc": "该窗口的交易日总数（分母，用于看缺算比例）"
+  },
+  {
+   "name": "n_days_skipped_lt30",
+   "desc": "当日有效股票数 < 30 被跳过的天数"
+  },
+  {
+   "name": "n_days_skipped_nan",
+   "desc": "该因子当日全 NaN 被跳过的天数"
+  },
+  {
+   "name": "seconds",
+   "desc": "预留（当前按日批处理，不逐因子计时）"
+  },
+  {
+   "name": "checksum",
+   "desc": "该因子在窗口内 IC 序列的 sha256 前 16 位"
+  }
  ],
  "artifacts": {
   "factor_values": "data/factor_values/{year}.parquet（列 = 544 因子 + 基础列）",
   "cross_section_rank": "不落全量（1800×4100×544 约 4GB）；只落 IC 序列与统计量。需要 rank 时按因子按日重算，见 r31_eval_dataset.py --dump-rank",
-  "eval_dataset": "hermes_bridge/out/factor_eval_v1.parquet",
+  "eval_dataset": "hermes_bridge/out/factor_eval_v1.parquet（762 因子 × 3 窗口 = 2286 行）",
   "eval_meta": "hermes_bridge/out/factor_eval_v1.meta.json",
-  "compute_log": "hermes_bridge/out/factor_eval_v1.compute_log.parquet"
+  "compute_log": "hermes_bridge/out/factor_eval_v1.compute_log.parquet",
+  "reproduce": "TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r31_eval_dataset.py --corr-sample 40（全量 139 s / 峰值 RSS 5.3 GB）"
  },
  "acceptance": {
-  "must_have": ["factor", "window", "cover_rate", "ic_mean", "rank_ic_mean", "ls_t", "turnover_proxy"],
+  "must_have": [
+   "factor",
+   "window",
+   "cover_rate",
+   "ic_mean",
+   "rank_ic_mean",
+   "ls_t",
+   "turnover_proxy"
+  ],
   "unexplained_diff": "任何与历史产物（out/factor_oos_stats.parquet）的口径差异必须写进 diff_report，未解释不得合入"
- }
+ },
+ "schema_revision": "1.1",
+ "revision_notes": [
+  "1.1（2026-12-25）：把 1.0 里「按实际日收益计价」这条**从未实现**的描述改为实际口径；v1.0 原文保留在 OUTPUT_SCHEMA_V1.0.json。",
+  "1.1：新增 panel_column / status 两列（只增不改）。",
+  "1.1：compute_log 的列名对齐实现（n_days_used / n_days_total，删去未实现的 n_rows_read / n_rows_dropped_all_null）。",
+  "1.1：明确 IC 与 Rank IC 在本口径下数值相同（两侧都做横截面 rank 后 Pearson），不是两个独立统计量。"
+ ]
 }

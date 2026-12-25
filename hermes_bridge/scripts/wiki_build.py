@@ -75,13 +75,20 @@ PAGES: dict[str, dict] = {
     "factor-recon": {
         "title": "因子重构与输出 schema",
         "tags": ["factor-recon", "schema", "ic"],
-        "sources": ["FACTOR_RECON_LIST.md", "OUTPUT_SCHEMA_V1.json", "RECON_FREEZE.json"],
+        "sources": ["FACTOR_RECON_LIST.md", "OUTPUT_SCHEMA_V1.json",
+                    "OUTPUT_SCHEMA_V1.0.json", "RECON_FREEZE.json"],
         "ideas": [
             "《因子重构清单》冻结 762 条，逐条给出：原公式、输入字段、参数、窗口、频率、股票池、缺失处理、去极值/标准化/中性化、输出字段、验收口径。",
             "口径统一声明：不做去极值、不做标准化、**不做行业中性**（instruments 无行业字段，这是数据缺失，不是已验证无效）。",
             "《输出 schema》`tsp.factor_eval.v1` 冻结：覆盖度 / IC / Rank IC / 5 分组年化 / 组间单调性 / 换手代理 / 最高相关因子 / 样本外表现 / 计算日志。",
             "IC 定义先定义再计算：fwd = close[t+20]/close[t]−1；IC = 两侧横截面 rank 后的 Pearson（等价 Spearman）；每日最少 30 只股票。",
             "冻结指纹写在 RECON_FREEZE.json（sha256 + 计数）；清单外新增需变更单。",
+            "评估数据已按冻结口径跑全量：**762 条字典因子 × 3 窗口 = 2286 行**，"
+            "`out/factor_eval_v1.parquet`，139 s / 峰值 RSS 5.3 GB。"
+            "其中 543 个面板因子三窗口全部可算，654 条未入面板、`quote_ts` 是时间戳不可当因子。",
+            "输出口径的版本纪律：改口径必须升 version 并存双份 —— v1.0 里「按实际日收益计价」"
+            "这句从未实现，1.1 改成实际的「平均 20 日收益 → (1+m)^(252/20)−1，重叠窗口用 NW(lag=20)」，"
+            "原文留在 OUTPUT_SCHEMA_V1.0.json。",
         ],
         "related": ["factor-dictionary", "data-field-dictionary", "pitfalls"],
     },
@@ -163,6 +170,15 @@ PAGES: dict[str, dict] = {
             "**闸门信号必须与生产定义逐位一致**：breadth = raw 的 60 日滚动均值；mom60 = 几何、且已滞后 1 日。口径不一致时两套 breadth 相关仅 0.1947。",
             "**计算 fwd 必须除以 close[t]**：漏掉除法时 fwd 变成价格水平，IC 虚高到 0.995、组年化 5.7e9。",
             "**按日切块前必须按 date 排序**：不排序会让每块只有 1 行，全部被「<30 只股票」跳过，结果全 NaN。",
+            "**polars 的 NaN 比较语义与 IEEE 相反**：`pl.Series([nan]).abs() > 2` 返回 True。"
+            "用 polars 统计「|ls_t|>2 的因子数」把 NaN 行误计成达标（实测 18 误计成 55，全窗口口径 18→242）。"
+            "阈值计数一律先 `is_finite()` 过滤，或在 numpy 里 `np.isfinite`。",
+            "**rank 归一化分母按列算**：用总行数 n−1 时 NaN 占掉分母，覆盖率 0.5 时最大 rank 只有 0.5，"
+            "`floor(rank*5)` 落不到 4 → 5 个分位组退化（ls_mean 偏 5.5e-2）。",
+            "**fwd 的横截面秩必须在「该列 pair-valid 交集」内算**：先全局 rank 再取子集会让子集内秩间距变，"
+            "Pearson 依赖间距 → IC 差 1.1e-3。",
+            "**换手必须按 symbol 身份比，不能按数组位置**：`np.flatnonzero` 给的是当日有效子集里的下标，"
+            "次日子集变了同一位置是另一只股票。",
             "每条坑都必须有回归测试；新增坑先写测试再改代码。",
         ],
         "related": ["strategy", "factor-recon", "invariants-and-caliber"],

@@ -45,7 +45,8 @@ def main() -> int:
             print(f"缺 {y}，跳过")
             continue
         cols = pl.read_parquet_schema(p)
-        use = [c for c in ("symbol", "date", "close", "ma20") if c in cols]
+        use = [c for c in ("symbol", "date", "close", "ma20", "mkt_ret_1d")
+               if c in cols]
         frames.append(pl.read_parquet(p, columns=use))
     df = pl.concat(frames).with_columns(pl.col("date").cast(pl.String))
     df = df.sort(["date", "symbol"])
@@ -59,34 +60,74 @@ def main() -> int:
     si = {s: j for j, s in enumerate(symbols)}
     close = np.full((ny, ns), np.nan)
     above = np.full((ny, ns), np.nan)
+    mkt_ret = np.full(ny, np.nan)          # 每日全市场收益（mkt_ret_1d，每股复制同值）
     has_ma = "ma20" in df.columns
-    for d, s, c, m in zip(df["date"].to_list(), df["symbol"].to_list(),
-                          df["close"].to_list(),
-                          df["ma20"].to_list() if has_ma else [None] * df.height,
-                          strict=False):
+    has_mkt = "mkt_ret_1d" in df.columns
+    for d, s, c, m, mr in zip(df["date"].to_list(), df["symbol"].to_list(),
+                              df["close"].to_list(),
+                              df["ma20"].to_list() if has_ma else [None] * df.height,
+                              df["mkt_ret_1d"].to_list() if has_mkt else [None] * df.height,
+                              strict=False):
         i, j = di[d], si[s]
         if c is not None:
             close[i, j] = float(c)
         if m is not None and c is not None:
             above[i, j] = 1.0 if float(c) > float(m) else 0.0
+        if mr is not None and np.isnan(mkt_ret[i]):
+            mkt_ret[i] = float(mr)         # 与 polars `.first()` 同义：取当日首个非空
 
     ret = np.full_like(close, np.nan)
     ret[1:] = close[1:] / close[:-1] - 1.0
 
-    # breadth：全池 (close > ma20) 占比；当日无 ma20 的标的剔除分母
-    breadth = np.full(ny, np.nan)
+    # ── 闸门信号：必须与 regime_core.market_features(mkt, 60) 逐位一致 ──
+    # R29 的 `_r5_breadth.npy` / `_r5_mom60.npy` 出自 adaptive_lab.load_all()
+    # → market_features(mkt, 60)，定义是：
+    #   breadth_raw = mean(close > ma20)            # polars mean 自动跳过 null
+    #   breadth     = rolling_mean(breadth_raw, 60, min_samples=max(5, 60//3)=20)
+    #   mkt_ret     = mkt_ret_1d.first()            # 面板列，每股复制同值
+    #   mom         = rolling_sum(mkt_ret, 60, min_samples=20)
+    #
+    # 早期版本用的是「未平滑 raw breadth + prod(1+r)-1 几何复合」，与 R29 口径
+    # 不同 —— 实测两套 breadth 相关仅 0.1947、最大差 0.6671，导致闸门行为完全
+    # 不同（同源分数在 2019-2026 子区间 MDD 从 −13.13% 恶化到 −30.94%）。
+    WIN = 60
+    MIN_S = max(5, WIN // 3)          # = 20，与 market_features 一致
+
+    breadth_raw = np.full(ny, np.nan)
     for i in range(ny):
         row = above[i]
         ok = ~np.isnan(row)
-        if ok.sum() >= 50:
-            breadth[i] = float(row[ok].mean())
+        if ok.any():
+            breadth_raw[i] = float(row[ok].mean())
 
-    # mom60：全市场等权日收益的 60 日累计（严格用 t 及以前，无前视）
-    mkt = np.nanmean(np.where(np.isfinite(ret), ret, np.nan), axis=1)
-    mkt = np.where(np.isfinite(mkt), mkt, 0.0)
+    def _rolling_mean(x: np.ndarray, win: int, min_s: int) -> np.ndarray:
+        out = np.full(x.size, np.nan)
+        for i in range(x.size):
+            w = x[max(0, i - win + 1): i + 1]
+            ok = np.isfinite(w)
+            if ok.sum() >= min_s:
+                out[i] = float(w[ok].mean())
+        return out
+
+    def _rolling_sum(x: np.ndarray, win: int, min_s: int) -> np.ndarray:
+        out = np.full(x.size, np.nan)
+        for i in range(x.size):
+            w = x[max(0, i - win + 1): i + 1]
+            ok = np.isfinite(w)
+            if ok.sum() >= min_s:
+                out[i] = float(w[ok].sum())
+        return out
+
+    breadth = _rolling_mean(breadth_raw, WIN, MIN_S)
+
+    # mom60：**不是** rolling_sum —— R29 的 `_r5_mom60.npy` 出自 r5_confirm.market_mom60()：
+    #   nav = cumprod(1 + nan_to_num(mkt_ret))
+    #   mom[t] = nav[t-1] / nav[t-61] - 1        # 几何、且已滞后 1 日（不含 t 当日）
+    # 早先写的 rolling_sum(60) 是算术求和且含当日 → 与 R29 相关只有 0.978、系统偏 0.019。
+    nav = np.cumprod(1.0 + np.nan_to_num(mkt_ret))
     mom60 = np.full(ny, np.nan)
-    for i in range(60, ny):
-        mom60[i] = float(np.prod(1.0 + mkt[i - 59: i + 1]) - 1.0)
+    for t in range(61, ny):
+        mom60[t] = float(nav[t - 1] / nav[t - 61] - 1.0)
 
     np.save(OUT / "_cache_ret_ext.npy", ret)
     np.save(OUT / "_cache_dates_ext.npy", dates)

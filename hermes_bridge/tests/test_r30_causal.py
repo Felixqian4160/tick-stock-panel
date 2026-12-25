@@ -159,3 +159,24 @@ def test_exposure_change_costs_are_charged():
     flip = np.where(np.arange(ny) % 2 == 0, 1.0, 0.0)
     d_flip = R.simulate(ret, score, vol, 0, 20, 3, "equal", flip, 1.0)
     assert d_flip.sum() < d_flat.sum(), "暴露变动没有收费"
+
+
+def test_exposure_cost_not_charged_when_flat():
+    """已确认 bug 的回归：空仓日不得收暴露变动成本。
+
+    分数全 NaN 时策略全程空仓，收益序列必须恒为 0；
+    若成本按 |Δe| 无条件扣，会在「没有仓位可交易」的日子里凭空造出负收益
+    （实测：分数尚未生成的年份出现 −0.5%/年的成本噪声）。
+    """
+    import numpy as np
+
+    import r29_candidates as R
+
+    ny, ns = 200, 5
+    ret = np.random.default_rng(3).normal(0.0005, 0.01, size=(ny, ns))
+    vol = np.full((ny, ns), 0.01)
+    score = np.full((ny, ns), np.nan)          # 全程无信号 → 全程空仓
+    expo = np.where(np.arange(ny) % 3 == 0, 1.0, 0.0)   # 闸门来回跳
+
+    d = R.simulate(ret, score, vol, 0, 20, 3, "equal", expo, 1.0)
+    assert np.allclose(d, 0.0), f"空仓日被收了调仓费：min={d.min()}"

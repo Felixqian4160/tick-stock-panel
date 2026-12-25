@@ -73,7 +73,8 @@ def _load_frame(year: int):
     return frame
 
 
-def build_year(year: int, window_factors: list[str], no_window: list[str]) -> list[dict]:
+def build_year(year: int, window_factors: list[str], no_window: list[str],
+               targets: tuple[int, ...] = TARGETS) -> list[dict]:
     import polars as pl
     from app.strategy.scoring import materialize_scoring_columns
 
@@ -86,7 +87,7 @@ def build_year(year: int, window_factors: list[str], no_window: list[str]) -> li
     print(f"  暖机年份 {warm_years}: {frame.height} 行", flush=True)
     results: list[dict] = []
 
-    for w in TARGETS:
+    for w in targets:
         ids = [f"{b}__w{w}" for b in window_factors]
         out = materialize_scoring_columns(frame, ids)
         rename = {f"{b}__w{w}": b for b in window_factors}
@@ -124,7 +125,15 @@ def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
-    years = range(int(sys.argv[1]), int(sys.argv[2]) + 1) if len(sys.argv) > 2 else [int(sys.argv[1])]
+    # 用法: build_window_panels.py START [END] [--windows 20,60]
+    # --windows 是可选的向后兼容过滤：只物化指定窗口，用于只补某几套面板的场景。
+    args = sys.argv[1:]
+    targets: tuple[int, ...] = TARGETS
+    if "--windows" in args:
+        i = args.index("--windows")
+        targets = tuple(int(x) for x in args[i + 1].split(","))
+        args = args[:i] + args[i + 2:]
+    years = range(int(args[0]), int(args[1]) + 1) if len(args) > 1 else [int(args[0])]
 
     meta = json.loads(META.read_text(encoding="utf-8"))
     window_factors = sorted(meta["rule_generated_factors"]) + sorted(
@@ -132,6 +141,7 @@ def main() -> int:
     )
     window_factors = sorted(set(window_factors))
     no_window = sorted(meta["no_window_factors"])
+    print(f"目标窗口 {targets}")
     print(f"窗口因子 {len(window_factors)} / 无窗口因子 {len(no_window)} "
           f"/ 合计 {len(window_factors) + len(no_window)}")
 
@@ -141,7 +151,7 @@ def main() -> int:
     all_results = []
     for y in years:
         print(f"[{y}] 开始", flush=True)
-        all_results.extend(build_year(y, window_factors, no_window))
+        all_results.extend(build_year(y, window_factors, no_window, targets))
 
     out = OUT_ROOT / "build_results.json"
     out.write_text(json.dumps(all_results, ensure_ascii=False, indent=2), encoding="utf-8")

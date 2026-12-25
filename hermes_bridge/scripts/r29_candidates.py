@@ -177,8 +177,11 @@ def simulate(ret, score, vol, offset, hold, m_pos, mode, exposure, sticky=1.0):
     # 与 r5_exposure 同口径：COST_RATE × |Δe|（保守：按完整往返收费）。
     # 不 prepend 0：首日建仓的成本已经由上面的 cohort 入场成本（-COST_RATE）收过，
     # 再收一次就是重复计费（曾使与 r5_weights.simulate_weighted 的逐位对拍失败）。
-    de = np.abs(np.diff(np.nan_to_num(exposure, nan=0.0), prepend=np.nan_to_num(exposure, nan=0.0)[0]))
-    return out - COST_RATE * de
+    # 只在**有持仓的日子**收费：空仓日没有可交易的仓位，收费会凭空造出负收益
+    # （实测：分数尚未生成的年份策略全程空仓，却出现 −0.5%/年的成本噪声）。
+    de = np.abs(np.diff(np.nan_to_num(exposure, nan=0.0),
+                        prepend=np.nan_to_num(exposure, nan=0.0)[0]))
+    return out - COST_RATE * de * (cnt > 0)
 
 
 def run_candidate(cand: dict, data: dict, vol: np.ndarray) -> dict:

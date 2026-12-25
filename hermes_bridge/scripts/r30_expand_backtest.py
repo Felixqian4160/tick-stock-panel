@@ -23,6 +23,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from datetime import UTC, datetime
@@ -41,13 +42,14 @@ from r5_weights import stock_vol  # noqa: E402
 OUT = HERE / "out"
 
 
-def load_ext() -> dict:
+def load_ext(score_name: str = "_score_icw_ext.npy") -> dict:
     return {
         "ret": np.load(OUT / "_cache_ret_ext.npy"),
         "dates": np.array([str(d) for d in np.load(OUT / "_cache_dates_ext.npy")]),
         "breadth": np.load(OUT / "_cache_breadth_ext.npy"),
         "mom60": np.load(OUT / "_cache_mom60_ext.npy"),
-        "score": np.load(OUT / "_score_icw_ext.npy"),
+        "score": np.load(OUT / score_name),
+        "score_name": score_name,
     }
 
 
@@ -64,7 +66,11 @@ def run5(ret, score, vol, exposure, hold=20, m_pos=50) -> dict:
 
 
 def main() -> int:
-    data = load_ext()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--score", default="_score_icw_ext.npy")
+    ap.add_argument("--out", default="r30_expand_backtest.json")
+    a = ap.parse_args()
+    data = load_ext(a.score)
     ret, dates = data["ret"], data["dates"]
     breadth, mom60, score = data["breadth"], data["mom60"], data["score"]
     ny = ret.shape[0]
@@ -140,7 +146,7 @@ def main() -> int:
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "axis": {"n_dates": int(ny), "start": str(dates[0]), "end": str(dates[-1]),
                  "n_symbols": int(ret.shape[1])},
-        "score": "_score_icw_ext.npy（主面板 434 个 uf_* 因子，2010-2026）",
+        "score": a.score,
         "comparability": ("与 R29 基线不可直接比：因子池与轴都不同。"
                           "2019-2026 子区间仅供「换因子池」差异量化。"),
         "protocol": {"offsets": list(OFFSETS), "cost_roundtrip": COST_RATE,
@@ -154,9 +160,9 @@ def main() -> int:
         "sub_2019_2026": {k: float(v) for k, v in sub19.items()},
         "causal_check_first_score_lag_ok": bool(caus_ok),
     }
-    (OUT / "r30_expand_backtest.json").write_text(
+    (OUT / a.out).write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("WROTE out/r30_expand_backtest.json")
+    print("WROTE out/" + a.out)
     return 0
 
 

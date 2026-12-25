@@ -44,6 +44,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "trade_date": {
@@ -59,6 +60,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -74,6 +76,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 3.5300619072951125e-06,
      "inputs": []
     },
     "adj_factor": {
@@ -87,6 +90,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 3.5300619072951125e-06,
      "inputs": []
     },
     "ex_factor": {
@@ -100,6 +104,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": [
       "adj_factor"
      ]
@@ -115,6 +120,7 @@
      "aliases": [],
      "audit_status": "未登记",
      "version": "r16b.1",
+     "null_rate": 0.9999964699380927,
      "inputs": []
     },
     "bonus": {
@@ -128,6 +134,7 @@
      "aliases": [],
      "audit_status": "未登记",
      "version": "r16b.1",
+     "null_rate": 0.9999964699380927,
      "inputs": []
     },
     "allot": {
@@ -141,6 +148,7 @@
      "aliases": [],
      "audit_status": "未登记",
      "version": "r16b.1",
+     "null_rate": 0.9999964699380927,
      "inputs": []
     },
     "allot_price": {
@@ -154,6 +162,7 @@
      "aliases": [],
      "audit_status": "未登记",
      "version": "r16b.1",
+     "null_rate": 0.9999964699380927,
      "inputs": []
     },
     "prev_close": {
@@ -169,6 +178,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.9999964699380927,
      "inputs": []
     }
    }
@@ -449,6 +459,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -464,6 +475,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -479,6 +491,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -494,6 +507,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -509,6 +523,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -524,6 +539,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "volume": {
@@ -539,6 +555,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -554,6 +571,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_close": {
@@ -569,6 +587,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_high": {
@@ -584,6 +603,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_low": {
@@ -599,6 +619,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "turnover_rate": {
@@ -614,6 +635,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": [
       "announce_date",
       "float_shares",
@@ -633,6 +655,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "consecutive_limit_downs": {
@@ -648,6 +671,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "quote_ts": {
@@ -661,10 +685,11 @@
      "aliases": [
       "std_quote_ts"
      ],
-     "audit_status": "有已知缺口",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "r16b.1",
      "epoch_unit": "ms",
      "timezone": "Asia/Shanghai",
+     "null_rate": 1.0,
      "inputs": []
     },
     "mkt_ret_1d": {
@@ -680,6 +705,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.004236681495935649,
      "inputs": [
       "close",
       "date"
@@ -698,6 +724,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "ma5": {
@@ -713,6 +740,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "ma5"
      ]
@@ -730,6 +758,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "ma10"
      ]
@@ -747,6 +776,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "ma20"
      ]
@@ -764,6 +794,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "ma30"
      ]
@@ -781,6 +812,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "ma60"
      ]
@@ -798,6 +830,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema5"
      ]
@@ -815,6 +848,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema10"
      ]
@@ -832,6 +866,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema20"
      ]
@@ -849,6 +884,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema30"
      ]
@@ -866,6 +902,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema60"
      ]
@@ -883,6 +920,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "vol_ma5"
      ]
@@ -900,6 +938,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "vol_ma10"
      ]
@@ -917,6 +956,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "high_60d"
      ]
@@ -934,6 +974,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "low_60d"
      ]
@@ -951,6 +992,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "macd_dif"
      ]
@@ -968,6 +1010,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "boll_upper"
      ]
@@ -985,6 +1028,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "boll_lower"
      ]
@@ -1002,6 +1046,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "macd_dea"
      ]
@@ -1019,6 +1064,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "macd_hist"
      ]
@@ -1036,6 +1082,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "kdj_k"
      ]
@@ -1053,6 +1100,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "kdj_d"
      ]
@@ -1070,6 +1118,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "kdj_j"
      ]
@@ -1087,6 +1136,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "atr_14"
      ]
@@ -1104,6 +1154,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "vol_ratio_5d"
      ]
@@ -1121,6 +1172,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "momentum_5d"
      ]
@@ -1138,6 +1190,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "momentum_10d"
      ]
@@ -1155,6 +1208,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "momentum_20d"
      ]
@@ -1172,6 +1226,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.011251862496089421,
      "inputs": [
       "momentum_30d"
      ]
@@ -1189,6 +1244,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "momentum_60d"
      ]
@@ -1206,6 +1262,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "change_pct"
      ]
@@ -1223,6 +1280,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "change_amount"
      ]
@@ -1240,6 +1298,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "amplitude"
      ]
@@ -1257,6 +1316,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "annual_vol_20d"
      ]
@@ -1274,6 +1334,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "rsi_6"
      ]
@@ -1291,6 +1352,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "rsi_14"
      ]
@@ -1308,6 +1370,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "rsi_24"
      ]
@@ -1325,6 +1388,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0018876828692779614,
      "inputs": [
       "debt_ratio_latest"
      ]
@@ -1342,6 +1406,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.098652639839653,
      "inputs": [
       "gross_margin_latest"
      ]
@@ -1359,6 +1424,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.001845263029518906,
      "inputs": [
       "net_income_yoy_latest"
      ]
@@ -1376,6 +1442,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.003123160702260447,
      "inputs": [
       "net_margin_latest"
      ]
@@ -1393,6 +1460,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.002704264784639776,
      "inputs": [
       "pb_latest"
      ]
@@ -1410,6 +1478,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.001845263029518906,
      "inputs": [
       "revenue_yoy_latest"
      ]
@@ -1427,6 +1496,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.002476258145934854,
      "inputs": [
       "roe_latest"
      ]
@@ -1444,6 +1514,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00781585547560594,
      "inputs": [
       "amount",
       "close",
@@ -1463,6 +1534,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.09642029577233271,
      "inputs": [
       "amount",
       "symbol"
@@ -1481,6 +1553,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "amount",
       "symbol"
@@ -1499,6 +1572,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "turnover_rate"
@@ -1517,6 +1591,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "turnover_rate"
@@ -1535,6 +1610,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.09642029577233271,
      "inputs": [
       "amount",
       "symbol",
@@ -1554,6 +1630,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "amount",
       "symbol",
@@ -1573,6 +1650,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.04439236230785138,
      "inputs": [
       "amount",
       "symbol"
@@ -1591,6 +1669,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.09642029577233271,
      "inputs": [
       "close",
       "symbol"
@@ -1609,6 +1688,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.015801390310248103,
      "inputs": [
       "close",
       "symbol"
@@ -1627,6 +1707,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.09679677185019434,
      "inputs": [
       "close",
       "symbol"
@@ -1645,6 +1726,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.19902328318954776,
      "inputs": [
       "close",
       "symbol"
@@ -1663,6 +1745,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.03139068142170093,
      "inputs": [
       "close",
       "symbol"
@@ -1681,6 +1764,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0547958280087597,
      "inputs": [
       "close",
       "symbol"
@@ -1699,6 +1783,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.10470276948528827,
      "inputs": [
       "close",
       "symbol"
@@ -1717,6 +1802,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00781585547560594,
      "inputs": [
       "close",
       "symbol"
@@ -1735,6 +1821,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "date"
      ]
@@ -1752,6 +1839,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "close",
       "symbol"
@@ -1770,6 +1858,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.002704264784639776,
      "inputs": [
       "pb_latest"
      ]
@@ -1787,6 +1876,7 @@
      ],
      "audit_status": "静态审计",
      "version": "1",
+     "null_rate": 0.0009438414346389807,
      "inputs": [
       "date",
       "high",
@@ -1807,6 +1897,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "open"
      ]
@@ -1824,6 +1915,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "volume"
      ]
@@ -1841,6 +1933,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "low"
      ]
@@ -1858,6 +1951,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.006389488363707706,
      "inputs": [
       "close",
       "volume"
@@ -1876,6 +1970,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close"
      ]
@@ -1893,6 +1988,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -1911,6 +2007,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "volume"
@@ -1929,6 +2026,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close"
      ]
@@ -1946,6 +2044,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "high"
      ]
@@ -1963,6 +2062,7 @@
      ],
      "audit_status": "未审计",
      "version": "2",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "open"
@@ -1981,6 +2081,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.09604381969447111,
      "inputs": [
       "change_pct",
       "close"
@@ -1999,6 +2100,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "high",
@@ -2019,6 +2121,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -2038,6 +2141,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close",
       "high",
@@ -2058,6 +2162,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "volume"
@@ -2076,6 +2181,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0911178158024508,
      "inputs": [
       "amount",
       "close",
@@ -2095,6 +2201,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017127010302718582,
      "inputs": [
       "change_pct",
       "close"
@@ -2113,6 +2220,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0765784157250346,
      "inputs": [
       "amount",
       "close",
@@ -2133,6 +2241,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.07699731164265528,
      "inputs": [
       "close",
       "open"
@@ -2151,6 +2260,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "open"
@@ -2169,6 +2279,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.09604381969447111,
      "inputs": [
       "change_pct",
       "close",
@@ -2188,6 +2299,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008961191149100434,
      "inputs": [
       "close",
       "volume"
@@ -2206,6 +2318,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -2224,6 +2337,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -2242,6 +2356,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.09296838131193959,
      "inputs": [
       "change_pct",
       "low",
@@ -2261,6 +2376,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.061360298211473506,
      "inputs": [
       "close",
       "high",
@@ -2280,6 +2396,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0005090380771086637,
      "inputs": [
       "close",
       "high",
@@ -2300,6 +2417,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0037435508587366313,
      "inputs": [
       "close",
       "high",
@@ -2320,6 +2438,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.005143405570785456,
      "inputs": [
       "amount"
      ]
@@ -2337,6 +2456,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.012778976727415412,
      "inputs": [
       "amount",
       "symbol",
@@ -2356,6 +2476,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "amount"
      ]
@@ -2373,6 +2494,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "high",
@@ -2393,6 +2515,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close",
       "symbol"
@@ -2411,6 +2534,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "close",
       "symbol"
@@ -2429,6 +2553,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.014687869516572902,
      "inputs": [
       "amount"
      ]
@@ -2446,6 +2571,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "amount"
      ]
@@ -2463,6 +2589,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.005143405570785456,
      "inputs": [
       "volume"
      ]
@@ -2480,6 +2607,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.014687869516572902,
      "inputs": [
       "volume"
      ]
@@ -2497,6 +2625,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.018399605495490242,
      "inputs": [
       "volume"
      ]
@@ -2514,6 +2643,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "volume"
      ]
@@ -2531,6 +2661,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.02953481343224226,
      "inputs": [
       "volume"
      ]
@@ -2548,6 +2679,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "change_pct"
      ]
@@ -2565,6 +2697,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close",
       "high",
@@ -2584,6 +2717,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.26457784305719784,
      "inputs": [
       "close",
       "mkt_ret_1d",
@@ -2603,6 +2737,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close",
       "symbol"
@@ -2621,6 +2756,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.014306090958741403,
      "inputs": [
       "close",
       "high",
@@ -2641,6 +2777,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.09642029577233271,
      "inputs": [
       "close",
       "high",
@@ -2661,6 +2798,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02285368867019105,
      "inputs": [
       "close",
       "symbol"
@@ -2679,6 +2817,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "close",
       "symbol"
@@ -2697,6 +2836,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "close",
       "symbol"
@@ -2715,6 +2855,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.09679677185019434,
      "inputs": [
       "close",
       "symbol"
@@ -2733,6 +2874,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "open",
@@ -2752,6 +2894,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "close",
       "symbol",
@@ -2769,8 +2912,9 @@
      "aliases": [
       "Git-resmom_6m"
      ],
-     "audit_status": "静态审计",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "1",
+     "null_rate": 1.0,
      "inputs": [
       "close",
       "date",
@@ -2790,6 +2934,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "close",
       "symbol"
@@ -2808,6 +2953,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.011251862496089421,
      "inputs": [
       "close",
       "symbol"
@@ -2826,6 +2972,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close"
      ]
@@ -2843,6 +2990,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "amount"
      ]
@@ -2860,6 +3008,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0010764034338860285,
      "inputs": [
       "close",
       "high",
@@ -2879,6 +3028,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close",
       "high",
@@ -2899,6 +3049,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol",
@@ -2918,6 +3069,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "high",
       "open"
@@ -2936,6 +3088,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "amount",
       "high",
@@ -2956,6 +3109,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002470955665964972,
      "inputs": [
       "high",
       "low",
@@ -2975,6 +3129,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -2993,6 +3148,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.004088212056778956,
      "inputs": [
       "close",
       "high",
@@ -3013,6 +3169,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "amount",
       "close",
@@ -3033,6 +3190,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close"
      ]
@@ -3050,6 +3208,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "amount",
       "symbol",
@@ -3069,6 +3228,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "amount",
       "volume"
@@ -3087,6 +3247,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "amount",
       "symbol",
@@ -3106,6 +3267,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close"
      ]
@@ -3123,6 +3285,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -3141,6 +3304,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close"
      ]
@@ -3158,6 +3322,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.09604381969447111,
      "inputs": [
       "close",
       "volume"
@@ -3176,6 +3341,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0911178158024508,
      "inputs": [
       "amount",
       "close",
@@ -3195,6 +3361,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "amount",
       "symbol",
@@ -3214,6 +3381,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "close",
       "volume"
@@ -3232,6 +3400,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close"
      ]
@@ -3249,6 +3418,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.09296838131193959,
      "inputs": [
       "close",
       "low",
@@ -3268,6 +3438,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close"
      ]
@@ -3285,6 +3456,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.005525184128616954,
      "inputs": [
       "close",
       "open",
@@ -3304,6 +3476,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.005525184128616954,
      "inputs": [
       "close",
       "open"
@@ -3322,6 +3495,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "high"
      ]
@@ -3339,6 +3513,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0927615845931142,
      "inputs": [
       "amount",
       "close",
@@ -3359,6 +3534,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.009342969706931933,
      "inputs": [
       "close",
       "symbol",
@@ -3378,6 +3554,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "volume"
@@ -3396,6 +3573,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close",
       "symbol",
@@ -3415,6 +3593,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00972474826476343,
      "inputs": [
       "amount",
       "low",
@@ -3434,6 +3613,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.06149816269069044,
      "inputs": [
       "amount",
       "close",
@@ -3454,6 +3634,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close"
      ]
@@ -3471,6 +3652,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "volume"
@@ -3489,6 +3671,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "high",
       "low"
@@ -3507,6 +3690,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.009342969706931933,
      "inputs": [
       "close",
       "high",
@@ -3526,6 +3710,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "symbol"
@@ -3544,6 +3729,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "open"
@@ -3562,6 +3748,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.02582307745332492,
      "inputs": [
       "high",
       "low",
@@ -3581,6 +3768,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -3601,6 +3789,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.01430078847877152,
      "inputs": [
       "close",
       "high",
@@ -3621,6 +3810,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close"
      ]
@@ -3638,6 +3828,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close"
      ]
@@ -3655,6 +3846,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008961191149100434,
      "inputs": [
       "close"
      ]
@@ -3672,6 +3864,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.005525184128616954,
      "inputs": [
       "high",
       "low",
@@ -3691,6 +3884,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "amount"
      ]
@@ -3708,6 +3902,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close"
      ]
@@ -3725,6 +3920,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.012778976727415412,
      "inputs": [
       "amount",
       "close",
@@ -3744,6 +3940,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close",
       "volume"
@@ -3762,6 +3959,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "amount",
       "high",
@@ -3782,6 +3980,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "close",
       "high",
@@ -3801,6 +4000,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close"
      ]
@@ -3818,6 +4018,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "volume"
      ]
@@ -3835,6 +4036,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol",
@@ -3854,6 +4056,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.014306090958741403,
      "inputs": [
       "close",
       "volume"
@@ -3872,6 +4075,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.17004523015414308,
      "inputs": [
       "amount",
       "high",
@@ -3893,6 +4097,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.01617256390813984,
      "inputs": [
       "close",
       "low",
@@ -3912,6 +4117,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "amount",
       "close",
@@ -3931,6 +4137,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "low",
       "open",
@@ -3950,6 +4157,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "close",
       "symbol",
@@ -3969,6 +4177,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "volume"
      ]
@@ -3986,6 +4195,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "volume"
      ]
@@ -4003,6 +4213,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "volume"
      ]
@@ -4020,6 +4231,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -4039,6 +4251,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close"
      ]
@@ -4056,6 +4269,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -4075,6 +4289,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close"
      ]
@@ -4092,6 +4307,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.01617256390813984,
      "inputs": [
       "close",
       "volume"
@@ -4110,6 +4326,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "close",
       "high",
@@ -4129,6 +4346,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.012015419611752417,
      "inputs": [
       "close",
       "high",
@@ -4149,6 +4367,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "high",
       "low",
@@ -4168,6 +4387,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -4186,6 +4406,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0321330286174844,
      "inputs": [
       "high",
       "low",
@@ -4205,6 +4426,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "close"
      ]
@@ -4222,6 +4444,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "close"
      ]
@@ -4239,6 +4462,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "high",
@@ -4260,6 +4484,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close"
      ]
@@ -4277,6 +4502,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "volume"
@@ -4295,6 +4521,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "open",
@@ -4314,6 +4541,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0005620628768074828,
      "inputs": [
       "close"
      ]
@@ -4331,6 +4559,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close"
      ]
@@ -4348,6 +4577,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "volume"
      ]
@@ -4365,6 +4595,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.009342969706931933,
      "inputs": [
       "volume"
      ]
@@ -4382,6 +4613,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "open",
       "volume"
@@ -4400,6 +4632,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -4420,6 +4653,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.014687869516572902,
      "inputs": [
       "close"
      ]
@@ -4437,6 +4671,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close",
       "high",
@@ -4456,6 +4691,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.05228245250303567,
      "inputs": [
       "close"
      ]
@@ -4473,6 +4709,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close"
      ]
@@ -4490,6 +4727,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "volume"
      ]
@@ -4507,6 +4745,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close"
      ]
@@ -4524,6 +4763,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high"
@@ -4542,6 +4782,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close",
       "high",
@@ -4561,6 +4802,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "volume"
@@ -4579,6 +4821,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.006389488363707706,
      "inputs": [
       "close",
       "volume"
@@ -4597,6 +4840,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02582307745332492,
      "inputs": [
       "close",
       "symbol"
@@ -4615,6 +4859,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "high",
       "open"
@@ -4633,6 +4878,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "close"
      ]
@@ -4650,6 +4896,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close",
       "high",
@@ -4668,8 +4915,9 @@
      "aliases": [
       "IDIO20_特质波动率20日"
      ],
-     "audit_status": "静态审计",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "1",
+     "null_rate": 1.0,
      "inputs": [
       "close",
       "date",
@@ -4689,6 +4937,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.01654373750603157,
      "inputs": [
       "close"
      ]
@@ -4706,6 +4955,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0005620628768074828,
      "inputs": [
       "volume"
      ]
@@ -4723,6 +4973,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "open"
@@ -4741,6 +4992,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "high",
       "low",
@@ -4760,6 +5012,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "high",
       "low",
@@ -4779,6 +5032,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "high",
       "low",
@@ -4798,6 +5052,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "high",
       "low",
@@ -4818,6 +5073,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0009438414346389807,
      "inputs": [
       "close",
       "low",
@@ -4840,6 +5096,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "ma20",
@@ -4860,6 +5117,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -4881,6 +5139,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "amount",
       "close",
@@ -4901,6 +5160,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "low",
@@ -4921,6 +5181,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "high",
@@ -4941,6 +5202,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0005620628768074828,
      "inputs": [
       "close",
       "high",
@@ -4960,6 +5222,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "close",
       "high",
@@ -4981,6 +5244,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.008961191149100434,
      "inputs": [
       "close",
       "ma20",
@@ -5002,6 +5266,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0005620628768074828,
      "inputs": [
       "symbol",
       "vol_ma5",
@@ -5021,6 +5286,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "low",
@@ -5040,6 +5306,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "high",
@@ -5059,6 +5326,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "open",
       "volume"
@@ -5077,6 +5345,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5097,6 +5366,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close",
       "high",
@@ -5116,6 +5386,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "high",
       "low",
@@ -5136,6 +5407,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "low",
@@ -5157,6 +5429,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5176,6 +5449,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "ma20",
@@ -5196,6 +5470,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5217,6 +5492,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5238,6 +5514,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00022270415873504039,
      "inputs": [
       "close",
       "high",
@@ -5258,6 +5535,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0055676039683760096,
      "inputs": [
       "close",
       "high",
@@ -5278,6 +5556,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5298,6 +5577,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5318,6 +5598,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5338,6 +5619,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5358,6 +5640,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -5379,6 +5662,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "symbol"
@@ -5397,6 +5681,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "close",
       "symbol"
@@ -5415,6 +5700,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "close",
       "symbol"
@@ -5433,6 +5719,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "symbol"
@@ -5451,6 +5738,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "close",
       "symbol"
@@ -5469,6 +5757,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "close",
       "symbol"
@@ -5487,6 +5776,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -5507,6 +5797,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0005090380771086637,
      "inputs": [
       "close",
       "high",
@@ -5528,6 +5819,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "symbol"
@@ -5546,6 +5838,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5564,6 +5857,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5582,6 +5876,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5600,6 +5895,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5618,6 +5914,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -5638,6 +5935,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -5658,6 +5956,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5676,6 +5975,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00022270415873504039,
      "inputs": [
       "close",
       "high",
@@ -5696,6 +5996,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5714,6 +6015,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -5732,6 +6034,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "symbol"
@@ -5750,6 +6053,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "symbol"
@@ -5768,6 +6072,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "symbol"
@@ -5786,6 +6091,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "symbol"
@@ -5804,6 +6110,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "symbol"
@@ -5822,6 +6129,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -5840,6 +6148,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.011251862496089421,
      "inputs": [
       "close",
       "symbol"
@@ -5858,6 +6167,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "close",
       "symbol"
@@ -5876,6 +6186,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -5894,6 +6205,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "high",
       "symbol"
@@ -5912,6 +6224,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "high",
       "symbol"
@@ -5930,6 +6243,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close",
       "high",
@@ -5951,6 +6265,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.014687869516572902,
      "inputs": [
       "close",
       "high",
@@ -5972,6 +6287,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "close",
       "high",
@@ -5993,6 +6309,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -6011,6 +6328,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -6029,6 +6347,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "low",
       "symbol"
@@ -6047,6 +6366,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "low",
       "symbol"
@@ -6065,6 +6385,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6085,6 +6406,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6105,6 +6427,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "close",
       "symbol"
@@ -6123,6 +6446,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "close",
       "symbol"
@@ -6141,6 +6465,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6161,6 +6486,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6181,6 +6507,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6201,6 +6528,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6221,6 +6549,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6241,6 +6570,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -6259,6 +6589,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.044768838385712995,
      "inputs": [
       "close",
       "symbol"
@@ -6277,6 +6608,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -6295,6 +6627,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -6313,6 +6646,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "symbol"
@@ -6331,6 +6665,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.04439236230785138,
      "inputs": [
       "close",
       "symbol"
@@ -6349,6 +6684,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "close",
       "symbol"
@@ -6367,6 +6703,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "close",
       "high",
@@ -6387,6 +6724,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "close",
       "high",
@@ -6407,6 +6745,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -6425,6 +6764,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -6443,6 +6783,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -6461,6 +6802,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -6479,6 +6821,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -6497,6 +6840,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -6515,6 +6859,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -6533,6 +6878,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "symbol"
@@ -6551,6 +6897,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010106526822594927,
      "inputs": [
       "close",
       "high",
@@ -6571,6 +6918,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -6589,6 +6937,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "high",
@@ -6609,6 +6958,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "close",
       "high",
@@ -6629,6 +6979,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "close",
       "high",
@@ -6649,6 +7000,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "close",
       "high",
@@ -6669,6 +7021,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.011633641053920918,
      "inputs": [
       "close",
       "symbol"
@@ -6687,6 +7040,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "close",
       "symbol"
@@ -6705,6 +7059,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.02285368867019105,
      "inputs": [
       "close",
       "symbol"
@@ -6723,6 +7078,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0005620628768074828,
      "inputs": [
       "close",
       "high",
@@ -6744,6 +7100,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.002470955665964972,
      "inputs": [
       "close",
       "high",
@@ -6765,6 +7122,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6785,6 +7143,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -6805,6 +7164,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.002470955665964972,
      "inputs": [
       "close",
       "symbol"
@@ -6823,6 +7183,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "close",
       "symbol"
@@ -6841,6 +7202,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.005906962686448452,
      "inputs": [
       "close",
       "symbol"
@@ -6859,6 +7221,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.009342969706931933,
      "inputs": [
       "high",
       "low",
@@ -6879,6 +7242,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.009342969706931933,
      "inputs": [
       "close",
       "high",
@@ -6899,6 +7263,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.00972474826476343,
      "inputs": [
       "close",
       "high",
@@ -6919,6 +7284,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.014306090958741403,
      "inputs": [
       "close",
       "high",
@@ -6939,6 +7305,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -6959,6 +7326,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.018399605495490242,
      "inputs": [
       "close",
       "symbol"
@@ -6977,6 +7345,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.021740167876515847,
      "inputs": [
       "close",
       "symbol"
@@ -6995,6 +7364,7 @@
      ],
      "audit_status": "静态审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -7015,6 +7385,7 @@
      ],
      "audit_status": "静态审计",
      "version": "2",
+     "null_rate": 0.005143405570785456,
      "inputs": [
       "close",
       "high",
@@ -7035,6 +7406,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.011251862496089421,
      "inputs": [
       "close",
       "symbol"
@@ -7053,6 +7425,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.01316075528524691,
      "inputs": [
       "close",
       "symbol"
@@ -7071,6 +7444,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7089,6 +7463,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7107,6 +7482,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7125,6 +7501,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "amount",
       "high",
@@ -7145,6 +7522,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.005143405570785456,
      "inputs": [
       "amount",
       "high",
@@ -7165,6 +7543,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "high",
       "symbol"
@@ -7183,6 +7562,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "high",
       "symbol"
@@ -7201,6 +7581,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "high",
@@ -7221,6 +7602,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "high",
@@ -7241,6 +7623,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "close",
       "high",
@@ -7261,6 +7644,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -7282,6 +7666,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "high",
@@ -7303,6 +7688,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "low",
       "symbol"
@@ -7321,6 +7707,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "low",
       "symbol"
@@ -7339,6 +7726,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.04439236230785138,
      "inputs": [
       "close",
       "symbol"
@@ -7357,6 +7745,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.09566734361660949,
      "inputs": [
       "close",
       "symbol"
@@ -7375,6 +7764,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.012015419611752417,
      "inputs": [
       "high",
       "low",
@@ -7394,6 +7784,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.008961191149100434,
      "inputs": [
       "high",
       "low",
@@ -7413,6 +7804,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "close",
       "high",
@@ -7434,6 +7826,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "symbol"
@@ -7452,6 +7845,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close",
       "symbol"
@@ -7470,6 +7864,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol",
@@ -7489,6 +7884,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.005906962686448452,
      "inputs": [
       "close",
       "symbol"
@@ -7507,6 +7903,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close",
       "symbol"
@@ -7525,6 +7922,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.010488305380426425,
      "inputs": [
       "close",
       "symbol"
@@ -7543,6 +7941,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -7561,6 +7960,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "close",
       "symbol"
@@ -7579,6 +7979,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close",
       "symbol"
@@ -7597,6 +7998,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close",
       "symbol"
@@ -7615,6 +8017,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.00628874124427995,
      "inputs": [
       "close",
       "symbol"
@@ -7633,6 +8036,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "close",
       "symbol"
@@ -7651,6 +8055,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7669,6 +8074,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7687,6 +8093,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7705,6 +8112,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "symbol"
@@ -7723,6 +8131,7 @@
      ],
      "audit_status": "值级审计",
      "version": "4",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -7741,6 +8150,7 @@
      ],
      "audit_status": "值级审计",
      "version": "4",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "close",
       "symbol"
@@ -7759,6 +8169,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "high",
       "low",
@@ -7778,6 +8189,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "close",
       "symbol"
@@ -7796,6 +8208,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "close",
       "symbol"
@@ -7814,6 +8227,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.009342969706931933,
      "inputs": [
       "close",
       "symbol",
@@ -7833,6 +8247,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.014687869516572902,
      "inputs": [
       "close",
       "symbol",
@@ -7852,6 +8267,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "symbol"
@@ -7870,6 +8286,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -7888,6 +8305,7 @@
      ],
      "audit_status": "值级审计",
      "version": "2",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "high",
@@ -7908,6 +8326,7 @@
      ],
      "audit_status": "值级审计",
      "version": "4",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -7926,6 +8345,7 @@
      ],
      "audit_status": "值级审计",
      "version": "4",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "symbol"
@@ -7944,6 +8364,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "amihud_20d"
      ]
@@ -7961,6 +8382,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "amount_mean_20d"
      ]
@@ -7978,6 +8400,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "amount_ratio_5d"
      ]
@@ -7995,6 +8418,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "amplitude_trend_20_60"
      ]
@@ -8012,6 +8436,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "atr_pct"
      ]
@@ -8029,6 +8454,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "boll_position"
      ]
@@ -8046,6 +8472,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "boll_width"
      ]
@@ -8063,6 +8490,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0005090380771086637,
      "inputs": [
       "close_position"
      ]
@@ -8080,6 +8508,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "distance_from_low_60d"
      ]
@@ -8097,6 +8526,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0927615845931142,
      "inputs": [
       "distance_to_high_240d"
      ]
@@ -8114,6 +8544,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "distance_to_high_60d"
      ]
@@ -8131,6 +8562,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "downside_vol_20d"
      ]
@@ -8148,6 +8580,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema10_bias"
      ]
@@ -8165,6 +8598,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema20_bias"
      ]
@@ -8182,6 +8616,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema30_bias"
      ]
@@ -8199,6 +8634,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema5_bias"
      ]
@@ -8216,6 +8652,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "ema60_bias"
      ]
@@ -8233,6 +8670,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": [
       "gap_return"
      ]
@@ -8250,6 +8688,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "intraday_ret_20d"
      ]
@@ -8267,6 +8706,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "intraday_return"
      ]
@@ -8284,6 +8724,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "kdj_kd_diff"
      ]
@@ -8301,6 +8742,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "limit_up_count_20d"
      ]
@@ -8318,6 +8760,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "limit_up_count_60d"
      ]
@@ -8335,6 +8778,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "log_amount"
      ]
@@ -8352,6 +8796,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "log_float_mv"
      ]
@@ -8369,6 +8814,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "ma10_bias"
      ]
@@ -8386,6 +8832,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "ma20_bias"
      ]
@@ -8403,6 +8850,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.010870083938257924,
      "inputs": [
       "ma30_bias"
      ]
@@ -8420,6 +8868,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "ma5_bias"
      ]
@@ -8437,6 +8886,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "ma60_bias"
      ]
@@ -8454,6 +8904,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "macd_dea_pct"
      ]
@@ -8471,6 +8922,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "macd_dif_pct"
      ]
@@ -8488,6 +8940,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "macd_hist_pct"
      ]
@@ -8505,6 +8958,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "max_ret_20d"
      ]
@@ -8522,6 +8976,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "mom_accel_20_60"
      ]
@@ -8539,6 +8994,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.044768838385712995,
      "inputs": [
       "momentum_120d"
      ]
@@ -8556,6 +9012,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "obv_trend_20d"
      ]
@@ -8573,6 +9030,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "overnight_ret_20d"
      ]
@@ -8590,6 +9048,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0927615845931142,
      "inputs": [
       "position_240d"
      ]
@@ -8607,6 +9066,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "ret_skew_20d"
      ]
@@ -8624,6 +9084,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "rsi_14_delta_5d"
      ]
@@ -8641,6 +9102,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "turnover_mean_20d"
      ]
@@ -8658,6 +9120,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "turnover_ratio_5d"
      ]
@@ -8675,6 +9138,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "turnover_std_20d"
      ]
@@ -8692,6 +9156,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "turnover_z_60d"
      ]
@@ -8709,6 +9174,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "vwap_bias"
      ]
@@ -8726,6 +9192,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "up_days_20d"
      ]
@@ -8743,6 +9210,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "vol_price_corr_20d"
      ]
@@ -8760,6 +9228,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "vol_ratio_10d"
      ]
@@ -8777,6 +9246,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "vol_regime_5_60"
      ]
@@ -8794,6 +9264,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "vol_trend_5_10"
      ]
@@ -8811,6 +9282,7 @@
      ],
      "audit_status": "值级审计",
      "version": "1",
+     "null_rate": 0.02211134147440758,
      "inputs": [
       "vol_trend_5_60"
      ]
@@ -8828,6 +9300,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.07699731164265528,
      "inputs": [
       "date"
      ]
@@ -8845,6 +9318,7 @@
      ],
      "audit_status": "值级审计",
      "version": "3",
+     "null_rate": 0.0046290650137069105,
      "inputs": [
       "symbol",
       "uf_csr_open",
@@ -8864,6 +9338,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "uf_csr_low"
      ]
@@ -8881,6 +9356,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "close",
       "open",
@@ -8900,6 +9376,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0009438414346389807,
      "inputs": [
       "close",
       "volume",
@@ -8919,6 +9396,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "uf_csr_close",
       "uf_csr_volume"
@@ -8937,6 +9415,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "uf_csr_high",
       "uf_csr_volume"
@@ -8955,6 +9434,7 @@
      ],
      "audit_status": "未审计",
      "version": "3",
+     "null_rate": 0.007163650439310465,
      "inputs": [
       "close"
      ]
@@ -8972,6 +9452,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "amount",
       "change_pct",
@@ -8993,6 +9474,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "vwap_bias"
@@ -9011,6 +9493,7 @@
      ],
      "audit_status": "未审计",
      "version": "2",
+     "null_rate": 0.0032345127816279674,
      "inputs": [
       "high"
      ]
@@ -9028,6 +9511,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -9048,6 +9532,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "high",
       "uf_csr_volume"
@@ -9066,6 +9551,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -9085,6 +9571,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -9107,6 +9594,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -9129,6 +9617,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -9149,6 +9638,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "low",
@@ -9169,6 +9659,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.020997820680732377,
      "inputs": [
       "amount",
       "close",
@@ -9191,6 +9682,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002470955665964972,
      "inputs": [
       "close",
       "low",
@@ -9211,6 +9703,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "high",
@@ -9230,6 +9723,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "amount",
       "close",
@@ -9251,6 +9745,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "amount",
       "close",
@@ -9272,6 +9767,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0025982151852421377,
      "inputs": [
       "close",
       "high",
@@ -9293,6 +9789,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -9312,6 +9809,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.012015419611752417,
      "inputs": [
       "close",
       "high",
@@ -9334,6 +9832,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": []
     },
     "uf_gtja_005": {
@@ -9349,6 +9848,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": []
     },
     "uf_rank_corr_hv3": {
@@ -9364,6 +9864,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0005620628768074828,
      "inputs": [
       "uf_csr_high",
       "uf_csr_volume"
@@ -9382,6 +9883,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.004379848455122461,
      "inputs": [
       "amount",
       "volume"
@@ -9400,6 +9902,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "high"
      ]
@@ -9417,6 +9920,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": []
     },
     "uf_gtja_069": {
@@ -9432,6 +9936,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "uf_gtja_074": {
@@ -9447,6 +9952,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.02396720946386625,
      "inputs": [
       "amount",
       "low",
@@ -9466,6 +9972,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.02953481343224226,
      "inputs": [
       "close",
       "volume"
@@ -9484,6 +9991,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.020626647082840645,
      "inputs": [
       "close",
       "uf_csr_mv15",
@@ -9505,6 +10013,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.011251862496089421,
      "inputs": [
       "close",
       "uf_rank_maxc30",
@@ -9524,6 +10033,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.04363941015212815,
      "inputs": [
       "close",
       "volume",
@@ -9543,6 +10053,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.04401588622998977,
      "inputs": [
       "close",
       "low",
@@ -9563,6 +10074,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002470955665964972,
      "inputs": [
       "close",
       "uf_csr_close",
@@ -9585,6 +10097,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008197634033437439,
      "inputs": [
       "uf_csr_high",
       "uf_csr_mv15"
@@ -9603,6 +10116,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "uf_rank_d2_142",
       "uf_rank_tsrc10_142",
@@ -9622,6 +10136,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close"
      ]
@@ -9639,6 +10154,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "close",
       "vwap_bias"
@@ -9657,6 +10173,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008579412591268936,
      "inputs": [
       "close"
      ]
@@ -9674,6 +10191,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.014687869516572902,
      "inputs": []
     },
     "uf_rank_r3_170": {
@@ -9689,6 +10207,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "close",
       "vwap_bias"
@@ -9707,6 +10226,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.006670519802111447,
      "inputs": []
     },
     "uf_gtja_176": {
@@ -9722,6 +10242,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.005906962686448452,
      "inputs": [
       "uf_csr_stochk",
       "uf_csr_volume"
@@ -9740,6 +10261,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "close",
       "uf_csr_low",
@@ -9761,6 +10283,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008961191149100434,
      "inputs": []
     },
     "uf_kst_signal": {
@@ -9776,6 +10299,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.019513126289165444,
      "inputs": [
       "uf_kst"
      ]
@@ -9793,6 +10317,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.008961191149100434,
      "inputs": [
       "date"
      ]
@@ -9810,6 +10335,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "date"
      ]
@@ -9827,6 +10353,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": [
       "date"
      ]
@@ -9844,6 +10371,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "date"
      ]
@@ -9861,6 +10389,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.004761627012953958,
      "inputs": [
       "date"
      ]
@@ -9878,6 +10407,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003616291339459465,
      "inputs": [
       "date"
      ]
@@ -9895,6 +10425,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "close",
       "date"
@@ -9913,6 +10444,7 @@
      ],
      "audit_status": "未审计",
      "version": "2",
+     "null_rate": 0.022482515072299314,
      "inputs": [
       "symbol"
      ]
@@ -9930,6 +10462,7 @@
      ],
      "audit_status": "未审计",
      "version": "2",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "uf_alpha101_027": {
@@ -9945,6 +10478,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "uf_csr_volume",
       "uf_csr_vwap"
@@ -9963,6 +10497,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "amount",
       "close",
@@ -9983,6 +10518,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "uf_csr_volume",
       "uf_csr_vwap"
@@ -10001,6 +10537,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": [
       "uf_rank_corr_hv3"
      ]
@@ -10018,6 +10555,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0017073985503019762,
      "inputs": [
       "uf_csr_volume",
       "uf_csr_vwap"
@@ -10036,6 +10574,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.018399605495490242,
      "inputs": [
       "close",
       "open"
@@ -10054,6 +10593,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0009438414346389807,
      "inputs": [
       "close"
      ]
@@ -10071,6 +10611,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0025982151852421377,
      "inputs": [
       "uf_csr_volume",
       "uf_rank_pd114"
@@ -10089,6 +10630,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.020997820680732377,
      "inputs": [
       "high",
       "low",
@@ -10110,6 +10652,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "uf_gtja_154": {
@@ -10125,6 +10668,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "uf_gtja_157": {
@@ -10140,6 +10684,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.003998069897290963,
      "inputs": [
       "close"
      ]
@@ -10157,6 +10702,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "uf_gtja_170": {
@@ -10172,6 +10718,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "high",
       "uf_rank_r1_170",
@@ -10193,6 +10740,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0070522983599429455,
      "inputs": [
       "close",
       "open"
@@ -10211,6 +10759,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.00853699275150988,
      "inputs": []
     },
     "uf_kst_hist": {
@@ -10226,6 +10775,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.019513126289165444,
      "inputs": [
       "uf_kst",
       "uf_kst_signal"
@@ -10244,6 +10794,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0,
      "inputs": [
       "uf_kst",
       "uf_kst_signal"
@@ -10262,6 +10813,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0028527342237964696,
      "inputs": [
       "uf_rank_corr_vv5"
      ]
@@ -10279,6 +10831,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.002089177108133474,
      "inputs": [
       "uf_rank_corr_vv6"
      ]
@@ -10296,6 +10849,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.007434076917774443,
      "inputs": []
     },
     "uf_gtja_090": {
@@ -10311,6 +10865,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "uf_gtja_181": {
@@ -10326,6 +10881,7 @@
      ],
      "audit_status": "未审计",
      "version": "1",
+     "null_rate": 0.014687869516572902,
      "inputs": []
     }
    }
@@ -10362,6 +10918,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -10377,6 +10934,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_rb_mk": {
@@ -10392,6 +10950,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_rb_ret": {
@@ -10407,6 +10966,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_a5_va10": {
@@ -10422,6 +10982,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "mid_a5_r2": {
@@ -10437,6 +10998,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_a052_dmin5": {
@@ -10452,6 +11014,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.002470955665964972,
      "inputs": []
     },
     "mid_a052_longret": {
@@ -10467,6 +11030,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.07699731164265528,
      "inputs": []
     },
     "mid_a052_tsrv": {
@@ -10482,6 +11046,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "mid_022_delta": {
@@ -10497,6 +11062,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0033458648609954876,
      "inputs": []
     },
     "mid_040_corr": {
@@ -10512,6 +11078,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0032345127816279674,
      "inputs": []
     },
     "mid_709caf11": {
@@ -10527,6 +11094,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_b660f8e5": {
@@ -10542,6 +11110,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_b850fd75": {
@@ -10557,6 +11126,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0028527342237964696,
      "inputs": []
     },
     "mid_abshc": {
@@ -10572,6 +11142,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_abslc": {
@@ -10587,6 +11158,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_p3_55": {
@@ -10602,6 +11174,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_p4_55": {
@@ -10617,6 +11190,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_num137": {
@@ -10632,6 +11206,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_c6984c61": {
@@ -10647,6 +11222,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0321330286174844,
      "inputs": []
     },
     "mid_3f2a4f93": {
@@ -10662,6 +11238,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_21c1d760": {
@@ -10677,6 +11254,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_3615043f": {
@@ -10692,6 +11270,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_6634eeb8": {
@@ -10707,6 +11286,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_fa80feb2": {
@@ -10722,6 +11302,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.02211134147440758,
      "inputs": []
     },
     "mid_sdbm_69": {
@@ -10737,6 +11318,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "mid_sdtm_69": {
@@ -10752,6 +11334,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "mid_98_s100": {
@@ -10767,6 +11350,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.036958285390076936,
      "inputs": []
     },
     "mid_58939b52": {
@@ -10782,6 +11366,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_abshl": {
@@ -10797,6 +11382,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_absco": {
@@ -10812,6 +11398,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_144_ar": {
@@ -10827,6 +11414,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_156_bin": {
@@ -10842,6 +11430,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_157_rrd": {
@@ -10857,6 +11446,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0017073985503019762,
      "inputs": []
     },
     "mid_159_p1": {
@@ -10872,6 +11462,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_159_p2": {
@@ -10887,6 +11478,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_166_centered": {
@@ -10902,6 +11494,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.007434076917774443,
      "inputs": []
     },
     "mid_166_mp": {
@@ -10917,6 +11510,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.007434076917774443,
      "inputs": []
     },
     "mid_pos_hd14": {
@@ -10932,6 +11526,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.004761627012953958,
      "inputs": []
     },
     "mid_pos_ld14": {
@@ -10947,6 +11542,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.004761627012953958,
      "inputs": []
     },
     "mid_sum_tr14": {
@@ -10962,6 +11558,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.004761627012953958,
      "inputs": []
     },
     "mid_181_ret": {
@@ -10977,6 +11574,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_p1_190": {
@@ -10992,6 +11590,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_p2_190": {
@@ -11007,6 +11606,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "mid_006_corr": {
@@ -11022,6 +11622,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0032345127816279674,
      "inputs": []
     },
     "mid_0ab7cb7d": {
@@ -11037,6 +11638,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.003616291339459465,
      "inputs": []
     },
     "mid_107128b3": {
@@ -11052,6 +11654,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.08118627081886198,
      "inputs": []
     },
     "mid_114_part": {
@@ -11067,6 +11670,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "mid_114_pd": {
@@ -11082,6 +11686,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.002089177108133474,
      "inputs": []
     },
     "mid_3722c3c1": {
@@ -11097,6 +11702,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.04178354216266948,
      "inputs": []
     },
     "mid_40df53e8": {
@@ -11112,6 +11718,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0009438414346389807,
      "inputs": []
     },
     "mid_489cd829": {
@@ -11127,6 +11734,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.010870083938257924,
      "inputs": []
     },
     "mid_922fb1da": {
@@ -11142,6 +11750,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0009438414346389807,
      "inputs": []
     },
     "mid_a5391fed": {
@@ -11157,6 +11766,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.006670519802111447,
      "inputs": []
     },
     "mid_a55_inner": {
@@ -11172,6 +11782,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.002470955665964972,
      "inputs": []
     },
     "mid_a90d26ef": {
@@ -11187,6 +11798,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.023224862268082784,
      "inputs": []
     },
     "mid_b3a9f9f9": {
@@ -11202,6 +11814,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "mid_cd82e698": {
@@ -11217,6 +11830,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0005620628768074828,
      "inputs": []
     },
     "mid_db2e1336": {
@@ -11232,6 +11846,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.022482515072299314,
      "inputs": []
     },
     "mid_dbm_69": {
@@ -11247,6 +11862,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_din_69": {
@@ -11262,6 +11878,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_dtm_69": {
@@ -11277,6 +11894,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_efee085a": {
@@ -11292,6 +11910,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0032345127816279674,
      "inputs": []
     },
     "mid_fec9eed5": {
@@ -11307,6 +11926,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0343600702048348,
      "inputs": []
     },
     "mid_quan_bp_corr": {
@@ -11322,6 +11942,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.008961191149100434,
      "inputs": []
     },
     "mid_quan_go_gapma": {
@@ -11337,6 +11958,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0017073985503019762,
      "inputs": []
     },
     "mid_quan_hfpv_corr": {
@@ -11352,6 +11974,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.007434076917774443,
      "inputs": []
     },
     "mid_quan_lvlh2_sig": {
@@ -11367,6 +11990,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_quan_qgpt_rvdl": {
@@ -11382,6 +12006,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.004761627012953958,
      "inputs": []
     },
     "mid_quan_str_ratio": {
@@ -11397,6 +12022,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.003616291339459465,
      "inputs": []
     },
     "mid_sequ_hh60": {
@@ -11412,6 +12038,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.02211134147440758,
      "inputs": []
     },
     "mid_sequ_r120": {
@@ -11427,6 +12054,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.044768838385712995,
      "inputs": []
     },
     "mid_sequ_r60": {
@@ -11442,6 +12070,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.022482515072299314,
      "inputs": []
     },
     "mid_tr14": {
@@ -11457,6 +12086,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_rb_mr": {
@@ -11472,6 +12102,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_a5_r1": {
@@ -11487,6 +12118,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "mid_conda_55": {
@@ -11502,6 +12134,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_condb_55": {
@@ -11517,6 +12150,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_var1_55": {
@@ -11532,6 +12166,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_var2_55": {
@@ -11547,6 +12182,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_var3_55": {
@@ -11562,6 +12198,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_98_cond": {
@@ -11577,6 +12214,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0765784157250346,
      "inputs": []
     },
     "mid_114_den": {
@@ -11592,6 +12230,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "mid_conda_137": {
@@ -11607,6 +12246,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_condb_137": {
@@ -11622,6 +12262,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_var1_137": {
@@ -11637,6 +12278,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_var2_137": {
@@ -11652,6 +12294,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_var3_137": {
@@ -11667,6 +12310,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_154_a": {
@@ -11682,6 +12326,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.005525184128616954,
      "inputs": []
     },
     "mid_154_c": {
@@ -11697,6 +12342,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.07532172797217258,
      "inputs": []
     },
     "mid_157_lhs": {
@@ -11712,6 +12358,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.002089177108133474,
      "inputs": []
     },
     "mid_163_inner": {
@@ -11727,6 +12374,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "mid_sq_190": {
@@ -11742,6 +12390,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0070522983599429455,
      "inputs": []
     },
     "mid_002_corr": {
@@ -11757,6 +12406,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.002470955665964972,
      "inputs": []
     },
     "mid_042_den": {
@@ -11772,6 +12422,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_042_num": {
@@ -11787,6 +12438,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "mid_a55_ri": {
@@ -11802,6 +12454,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.002470955665964972,
      "inputs": []
     },
     "mid_denom_55": {
@@ -11817,6 +12470,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.00018028431897598507,
      "inputs": []
     },
     "mid_corr_wv5": {
@@ -11832,6 +12486,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0013256199924704785,
      "inputs": []
     },
     "mid_181_bcent": {
@@ -11847,6 +12502,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.007434076917774443,
      "inputs": []
     },
     "mid_042_div": {
@@ -11862,6 +12518,7 @@
      ],
      "audit_status": "已审计(重构拆分)",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -11898,6 +12555,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "period_end": {
@@ -11911,6 +12569,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "report_date": {
@@ -11926,6 +12585,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "total_assets": {
@@ -11939,6 +12599,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0001178734247430186,
      "inputs": []
     },
     "total_current_assets": {
@@ -11952,6 +12613,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.024160585206885195,
      "inputs": []
     },
     "total_non_current_assets": {
@@ -11965,6 +12627,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.02457660905891938,
      "inputs": []
     },
     "cash_and_equivalents": {
@@ -11978,6 +12641,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.014557367955762797,
      "inputs": []
     },
     "accounts_receivable": {
@@ -11991,6 +12655,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.03306696250585033,
      "inputs": []
     },
     "total_liabilities": {
@@ -12004,6 +12669,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0014872852710222052,
      "inputs": []
     },
     "total_equity": {
@@ -12017,6 +12683,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0005096292187418745,
      "inputs": []
     },
     "announce_date": {
@@ -12032,6 +12699,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -12068,6 +12736,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "period_end": {
@@ -12081,6 +12750,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "report_date": {
@@ -12096,6 +12766,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "net_operating_cash_flow": {
@@ -12109,6 +12780,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.00015426997245179063,
      "inputs": []
     },
     "net_investing_cash_flow": {
@@ -12122,6 +12794,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.005238882329791421,
      "inputs": []
     },
     "net_financing_cash_flow": {
@@ -12135,6 +12808,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.030979929161747344,
      "inputs": []
     },
     "capex": {
@@ -12148,6 +12822,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.010902794175521448,
      "inputs": []
     },
     "net_cash_change": {
@@ -12161,6 +12836,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.000919323101141283,
      "inputs": []
     },
     "announce_date": {
@@ -12176,6 +12852,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -12212,6 +12889,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "period_end": {
@@ -12225,6 +12903,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "report_date": {
@@ -12240,6 +12919,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "revenue": {
@@ -12253,6 +12933,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0013995566204626374,
      "inputs": []
     },
     "operating_cost": {
@@ -12266,6 +12947,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.027159795776697943,
      "inputs": []
     },
     "selling_expense": {
@@ -12279,6 +12961,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.04966186712049623,
      "inputs": []
     },
     "admin_expense": {
@@ -12292,6 +12975,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.010387509237073695,
      "inputs": []
     },
     "rd_expense": {
@@ -12305,6 +12989,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.5423785744676086,
      "inputs": []
     },
     "operating_profit": {
@@ -12318,6 +13003,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.004184674295183286,
      "inputs": []
     },
     "financial_expense": {
@@ -12331,6 +13017,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.025623082607429966,
      "inputs": []
     },
     "total_profit": {
@@ -12344,6 +13031,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.00244642497256869,
      "inputs": []
     },
     "income_tax": {
@@ -12357,6 +13045,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0391931835994357,
      "inputs": []
     },
     "net_income": {
@@ -12370,6 +13059,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.002617170880265132,
      "inputs": []
     },
     "net_income_attributable": {
@@ -12383,6 +13073,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0008229392928320308,
      "inputs": []
     },
     "basic_eps": {
@@ -12396,6 +13087,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.11412824417224623,
      "inputs": []
     },
     "announce_date": {
@@ -12411,6 +13103,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -12447,6 +13140,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "period_end": {
@@ -12460,6 +13154,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "report_date": {
@@ -12475,6 +13170,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "roe": {
@@ -12488,6 +13184,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.016482428580501272,
      "inputs": []
     },
     "roa": {
@@ -12501,6 +13198,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.026169404398551997,
      "inputs": []
     },
     "gross_margin": {
@@ -12514,6 +13212,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.028676138210319075,
      "inputs": []
     },
     "net_margin": {
@@ -12527,6 +13226,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.006646020046398859,
      "inputs": []
     },
     "debt_to_asset_ratio": {
@@ -12540,6 +13240,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.030529103889360018,
      "inputs": []
     },
     "revenue_yoy": {
@@ -12553,6 +13254,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.05523033185270417,
      "inputs": []
     },
     "net_income_yoy": {
@@ -12566,6 +13268,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.05377336287120021,
      "inputs": []
     },
     "operating_cash_to_revenue": {
@@ -12577,8 +13280,9 @@
      "causal": true,
      "missing_semantics": "",
      "aliases": [],
-     "audit_status": "已审计",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "r16b.1",
+     "null_rate": 1.0,
      "inputs": []
     },
     "current_ratio": {
@@ -12592,6 +13296,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.048251824013090305,
      "inputs": []
     },
     "quick_ratio": {
@@ -12605,6 +13310,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.049174571034709486,
      "inputs": []
     },
     "basic_eps": {
@@ -12618,6 +13324,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.047904392948270126,
      "inputs": []
     },
     "bps": {
@@ -12631,6 +13338,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.03357753129681447,
      "inputs": []
     },
     "announce_date": {
@@ -12646,6 +13354,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -12682,6 +13391,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "period_end": {
@@ -12695,6 +13405,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "float_shares": {
@@ -12710,6 +13421,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "announce_date": {
@@ -12725,6 +13437,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -12759,6 +13472,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "name": {
@@ -12772,6 +13486,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "code": {
@@ -12785,6 +13500,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "exchange": {
@@ -12798,6 +13514,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "region": {
@@ -12811,6 +13528,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "type": {
@@ -12824,6 +13542,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "listing_date": {
@@ -12837,6 +13556,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0005056463846283499,
      "inputs": []
     },
     "total_shares": {
@@ -12850,6 +13570,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "float_shares": {
@@ -12863,6 +13584,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "tick_size": {
@@ -12876,6 +13598,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "limit_up": {
@@ -12887,8 +13610,9 @@
      "causal": true,
      "missing_semantics": "100% 空（设计如此）",
      "aliases": [],
-     "audit_status": "已审计(空列)",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "r16b.1",
+     "null_rate": 1.0,
      "inputs": []
     },
     "limit_down": {
@@ -12900,8 +13624,9 @@
      "causal": true,
      "missing_semantics": "100% 空（设计如此）",
      "aliases": [],
-     "audit_status": "已审计(空列)",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "r16b.1",
+     "null_rate": 1.0,
      "inputs": []
     },
     "as_of": {
@@ -12915,6 +13640,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -12951,6 +13677,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -12966,6 +13693,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -12981,6 +13709,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -12996,6 +13725,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -13011,6 +13741,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -13026,6 +13757,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "volume": {
@@ -13041,6 +13773,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -13056,6 +13789,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "quote_ts": {
@@ -13073,6 +13807,7 @@
      "version": "r16b.1",
      "epoch_unit": "ms",
      "timezone": "Asia/Shanghai",
+     "null_rate": null,
      "inputs": []
     }
    }
@@ -13109,6 +13844,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -13124,6 +13860,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -13139,6 +13876,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -13154,6 +13892,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -13169,6 +13908,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -13184,6 +13924,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "volume": {
@@ -13199,6 +13940,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -13214,6 +13956,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_close": {
@@ -13229,6 +13972,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_high": {
@@ -13244,6 +13988,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_low": {
@@ -13259,6 +14004,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "turnover_rate": {
@@ -13274,6 +14020,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": [
       "announce_date",
       "float_shares",
@@ -13293,6 +14040,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "consecutive_limit_downs": {
@@ -13308,6 +14056,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "quote_ts": {
@@ -13321,10 +14070,11 @@
      "aliases": [
       "std_quote_ts"
      ],
-     "audit_status": "有已知缺口",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "r16b.1",
      "epoch_unit": "ms",
      "timezone": "Asia/Shanghai",
+     "null_rate": 1.0,
      "inputs": []
     }
    }
@@ -13360,6 +14110,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "trade_date": {
@@ -13375,6 +14126,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -13390,6 +14142,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -13405,6 +14158,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -13420,6 +14174,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -13435,6 +14190,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "pre_close": {
@@ -13448,6 +14204,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "change": {
@@ -13461,6 +14218,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "pct_chg": {
@@ -13474,6 +14232,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "vol": {
@@ -13487,6 +14246,7 @@
      "aliases": [],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -13502,6 +14262,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -13537,6 +14298,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -13552,6 +14314,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -13567,6 +14330,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -13582,6 +14346,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -13597,6 +14362,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -13612,6 +14378,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "volume": {
@@ -13627,6 +14394,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -13642,6 +14410,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -13677,6 +14446,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -13692,6 +14462,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -13707,6 +14478,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -13722,6 +14494,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -13737,6 +14510,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -13752,6 +14526,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "volume": {
@@ -13767,6 +14542,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -13782,6 +14558,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     }
    }
@@ -13818,6 +14595,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "date": {
@@ -13833,6 +14611,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "open": {
@@ -13848,6 +14627,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "high": {
@@ -13863,6 +14643,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "low": {
@@ -13878,6 +14659,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "close": {
@@ -13893,6 +14675,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "volume": {
@@ -13908,6 +14691,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "amount": {
@@ -13923,6 +14707,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_close": {
@@ -13938,6 +14723,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_high": {
@@ -13953,6 +14739,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "raw_low": {
@@ -13968,6 +14755,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "turnover_rate": {
@@ -13983,6 +14771,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": [
       "announce_date",
       "float_shares",
@@ -14002,6 +14791,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "consecutive_limit_downs": {
@@ -14017,6 +14807,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.0,
      "inputs": []
     },
     "quote_ts": {
@@ -14030,10 +14821,11 @@
      "aliases": [
       "std_quote_ts"
      ],
-     "audit_status": "有已知缺口",
+     "audit_status": "已审计（全空列，不可用）",
      "version": "r16b.1",
      "epoch_unit": "ms",
      "timezone": "Asia/Shanghai",
+     "null_rate": 1.0,
      "inputs": []
     },
     "mkt_ret_1d": {
@@ -14049,6 +14841,7 @@
      ],
      "audit_status": "已审计",
      "version": "r16b.1",
+     "null_rate": 0.004236681495935649,
      "inputs": [
       "close",
       "date"

@@ -195,6 +195,17 @@ def _extract_cols(formula: str, known: set[str]) -> list[str]:
     return sorted(c for c in cs if c in known)
 
 
+def _null_rates() -> dict[str, dict]:
+    """B9：读实测空值率（scripts/r28_null_rate.py 产出）。读不到就返回空。"""
+    fp = OUT / "field_null_rate.json"
+    if not fp.is_file():
+        return {}
+    try:
+        return json.loads(fp.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def _providers() -> dict[str, str]:
     """实际生效的数据源（读 preferences.json，不写死）。
 
@@ -395,6 +406,7 @@ def _meta(col: str, fidx: dict[str, dict]) -> dict:
 
 def build_source() -> dict:
     act = actual_schemas()
+    null_rates = _null_rates()
     fidx = _factor_index()
     tables: dict[str, dict] = {}
     for name, meta in TABLES.items():
@@ -404,6 +416,14 @@ def build_source() -> dict:
         for c, extra in COLUMN_EXTRA.items():
             if c in cols_meta:
                 cols_meta[c].update(extra)
+        # B9：空值率与「全空列」标记。用户禁止删字段，因此只能显式标注。
+        nr = null_rates.get(name) or {}
+        for c, m in cols_meta.items():
+            rate = (nr.get("null_rate") or {}).get(c)
+            m["null_rate"] = rate
+            if rate is not None and rate >= 1.0:
+                m["audit_status"] = "已审计（全空列，不可用）"
+
         # A7：派生字段的输入列（公式里引用到的列）。源列没有公式 → inputs=[]
         known_all = {cc for vv in act.values() for cc in vv}
         for c, m in cols_meta.items():

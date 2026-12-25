@@ -344,15 +344,24 @@ def main() -> int:
 
     counts = Counter(e["kind"] for e in entries)
     alias_groups = [e for e in entries if e.get("aliases")]  # noqa: F841
-    dup_notes = [
-        {"primary": "tv_ulcer", "alias": ["tv_c_ulcer"], "note": "同公式（ti.ulcer）→ 值完全相同"},
-        {"primary": "tv_stoch", "alias": ["tv_wpr"], "note": "线性等价：wpr = stoch - 100 → ρ=1"},
-        {"primary": "tv_ao", "alias": ["tv_c_ao"], "note": "社区脚本与指标层同源公式"},
-        {"primary": "tv_cmo", "alias": ["tv_c_cmo"], "note": "社区脚本与指标层同源公式"},
-        {"primary": "tv_ppo", "alias": ["tv_c_ppo"], "note": "社区脚本与指标层同源公式"},
-        {"primary": "tv_pgo", "alias": ["tv_c_pgo"], "note": "社区脚本与指标层同源公式"},
-        {"primary": "tv_alma", "alias": ["tv_c_alma"], "note": "社区脚本与指标层同源公式"},
-    ]
+    # B12：重复/等价清单必须由实测产物派生，不能硬编码。
+    # 来源 1：r19_fixed.json 的 pairs（tv_exp_* ≡ tv_c_*，实测 maxdiff=0.0）
+    # 来源 2：R17 的静态线性等价（tv_stoch ≡ tv_wpr）
+    dup_notes: list[dict] = []
+    r19_p = OUT / "r19_fixed.json"
+    if r19_p.exists():
+        try:
+            r19 = json.loads(r19_p.read_text(encoding="utf-8"))
+            for pr in r19.get("pairs", []):
+                dup_notes.append({
+                    "primary": pr["canonical"], "alias": [pr["alias"]],
+                    "note": (f"实测 max_abs_diff={pr.get('max_abs_diff')}"
+                             f"（来源 {pr.get('source_path') or 'r19'}）"),
+                })
+        except Exception as exc:
+            print("WARN r19_fixed 读取失败:", exc)
+    dup_notes.append({"primary": "tv_stoch", "alias": ["tv_wpr"],
+                      "note": "静态线性等价：wpr = stoch − 100 → ρ=1"})
 
     out = {
         "round": "R16", "generated_at": "2026-12-21",

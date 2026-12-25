@@ -116,7 +116,7 @@ layer=`L4` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=�
 | turnover_rate | Float64 | % | - | L4 | 换手率（百分比；5.0=5%） | volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐） | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
 | consecutive_limit_ups | UInt32 | 天 | - | L4 | 连续涨停天数（0=非涨停） |  | 0 | Y |  | std_consecutive_limit_ups | 已审计 | r16b.1 |
 | consecutive_limit_downs | UInt32 | 天 | - | L4 | 连续跌停天数（0=非跌停） |  | 0 | Y |  | std_consecutive_limit_downs | 已审计 | r16b.1 |
-| quote_ts | Int64 | epoch | - | L4 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |
+| quote_ts | Int64 | epoch | - | L4 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 已审计（全空列，不可用） | r16b.1 |
 | mkt_ret_1d | Float64 | 比例 | - | L4 | 全市场等权均价日收益（按 date 截面均价后 shift(1)） | mean(close over date) / shift(1) - 1 | 1 | Y |  | std_mkt_ret_1d | 已审计 | r16b.1 |
 | prev_close | Float64 | 元 | 复权价（raw × ex_factor；ex_factor 为除权日归一前复权） | L4 | 前收盘价（复权序列内） |  | 1 | Y |  | std_prev_close | 已审计 | r16b.1 |
 | ma5 | Float64 | 无量纲 | - | L4 | 基础技术因子 ma5 | factor_values[ma5] | 0 | Y | NaN=暖机不足/无数据 | ma5 | 值级审计 | 1 |
@@ -298,7 +298,7 @@ rl = r.shift(1).over("symbol")
 vl = vc.shift(1).over("symbol")
 pl.rolling_corr(rl, vl, window_size=21, min_samples=21).over("symbol") | 1 | Y | NaN=暖机不足/无数据 | Git-pvcorr_21 | 值级审计 | 3 |
 | uf_gith_resmom_6m | Float64 | 无量纲 | 复权价（同列 close） | L4 | GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] \| 2026-12-13 改为分步物化: 原单表达式形式在 polars 中形成嵌套窗口(截面 over 套时序窗口), 静默返回全 null。 | mom = ctx.col("close").shift(21).over("symbol") / ctx.col("close").shift(126).over("symbol") - 1.0
-mom - mom.mean().over("date") | 126 | Y | NaN=暖机不足/无数据 | Git-resmom_6m | 静态审计 | 1 |
+mom - mom.mean().over("date") | 126 | Y | NaN=暖机不足/无数据 | Git-resmom_6m | 已审计（全空列，不可用） | 1 |
 | uf_gith_skew21_lottery | Float64 | 无量纲 | 复权价（同列 close） | L4 | 从 factorlib 等价移植 | v_ret = (ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1.0)
 v_ret_lag = v_ret.shift(1).over("symbol")
 v_ret_lag.rolling_skew(21).over("symbol") | 21 | Y | NaN=暖机不足/无数据 | Git-skew21_lottery | 值级审计 | 1 |
@@ -496,7 +496,7 @@ hi - lo / sd | 24 | Y | NaN=暖机不足/无数据 | GTJA183 偏离和区间/波
 | uf_idio20 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
 rm = r.mean().over("date")
 idio = (r - rm).rolling_std(20, min_samples=20).over("symbol")
-idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 静态审计 | 1 |
+idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 已审计（全空列，不可用） | 1 |
 | uf_kst | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(clos | 1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(close, 15), 10) + 3 * ts_mean(100 * ts_delta(close, 20) / ts_delay(close, 20), 10) + 4 * ts_mean(100 * ts_delta(close, 30) / ts_delay(close, 30), 15) | 0 | Y | NaN=暖机不足/无数据 | KST 确然指标 | 未审计 | 1 |
 | uf_rank_dlogvol2 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(log(volume), 2)) | rank(ts_delta(log(volume), 2)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量变化排名 | 未审计 | 1 |
 | uf_rank_ocratio | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - open) / open) | rank((close - open) / open) | 0 | Y | NaN=暖机不足/无数据 | 中间_开收比排名 | 未审计 | 1 |
@@ -1861,7 +1861,7 @@ layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_
 | debt_to_asset_ratio | Float64 | % | - | L2 财务 | 资产负债率（%） |  | 0 | Y |  |  | 已审计 | r16b.1 |
 | revenue_yoy | Float64 | % | - | L2 财务 | 营业收入同比增速（%） |  | 0 | Y |  |  | 已审计 | r16b.1 |
 | net_income_yoy | Float64 | % | - | L2 财务 | 归母净利润同比增速（%） |  | 0 | Y |  |  | 已审计 | r16b.1 |
-| operating_cash_to_revenue | Null | - | - | L2 财务 | 经营活动现金流 / 营业收入 |  | 0 | Y |  |  | 已审计 | r16b.1 |
+| operating_cash_to_revenue | Null | - | - | L2 财务 | 经营活动现金流 / 营业收入 |  | 0 | Y |  |  | 已审计（全空列，不可用） | r16b.1 |
 | current_ratio | Float64 | - | - | L2 财务 | 流动比率 |  | 0 | Y |  |  | 已审计 | r16b.1 |
 | quick_ratio | Float64 | - | - | L2 财务 | 速动比率 |  | 0 | Y |  |  | 已审计 | r16b.1 |
 | basic_eps | Float64 | 元 | - | L2 财务 | 基本每股收益（元） |  | 0 | Y |  |  | 已审计 | r16b.1 |
@@ -1895,8 +1895,8 @@ layer=`L0 维表` · frequency=静态维表（日更） · dedup_key=symbol · p
 | total_shares | Float64 | 股 | - | L0 维表 | 总股本（股） |  | 0 | Y |  |  | 已审计 | r16b.1 |
 | float_shares | Float64 | 股 | - | L0 维表 | 流通股本（股） |  | 0 | Y |  |  | 已审计 | r16b.1 |
 | tick_size | Float64 | 元 | - | L0 维表 | 最小变动价位 |  | 0 | Y |  |  | 已审计 | r16b.1 |
-| limit_up | Null | 元 | - | L0 维表 | 涨停价（设计上该列为空，由 pipeline 理论价降级推算） |  | 0 | Y | 100% 空（设计如此） |  | 已审计(空列) | r16b.1 |
-| limit_down | Null | 元 | - | L0 维表 | 跌停价（同 limit_up，空列） |  | 0 | Y | 100% 空（设计如此） |  | 已审计(空列) | r16b.1 |
+| limit_up | Null | 元 | - | L0 维表 | 涨停价（设计上该列为空，由 pipeline 理论价降级推算） |  | 0 | Y | 100% 空（设计如此） |  | 已审计（全空列，不可用） | r16b.1 |
+| limit_down | Null | 元 | - | L0 维表 | 跌停价（同 limit_up，空列） |  | 0 | Y | 100% 空（设计如此） |  | 已审计（全空列，不可用） | r16b.1 |
 | as_of | Date | - | - | L0 维表 | 维表快照日期 |  | 0 | Y |  |  | 已审计 | r16b.1 |
 
 ## kline_daily
@@ -1935,7 +1935,7 @@ layer=`L2` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=�
 | turnover_rate | Float64 | % | - | L2 | 换手率（百分比；5.0=5%） | volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐） | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
 | consecutive_limit_ups | UInt32 | 天 | - | L2 | 连续涨停天数（0=非涨停） |  | 0 | Y |  | std_consecutive_limit_ups | 已审计 | r16b.1 |
 | consecutive_limit_downs | UInt32 | 天 | - | L2 | 连续跌停天数（0=非跌停） |  | 0 | Y |  | std_consecutive_limit_downs | 已审计 | r16b.1 |
-| quote_ts | Int64 | epoch | - | L2 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |
+| quote_ts | Int64 | epoch | - | L2 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 已审计（全空列，不可用） | r16b.1 |
 
 ## kline_daily_raw
 
@@ -2005,5 +2005,5 @@ layer=`L3` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=�
 | turnover_rate | Float64 | % | - | L3 | 换手率（百分比；5.0=5%） | volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐） | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
 | consecutive_limit_ups | UInt32 | 天 | - | L3 | 连续涨停天数（0=非涨停） |  | 0 | Y |  | std_consecutive_limit_ups | 已审计 | r16b.1 |
 | consecutive_limit_downs | UInt32 | 天 | - | L3 | 连续跌停天数（0=非跌停） |  | 0 | Y |  | std_consecutive_limit_downs | 已审计 | r16b.1 |
-| quote_ts | Int64 | epoch | - | L3 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |
+| quote_ts | Int64 | epoch | - | L3 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 已审计（全空列，不可用） | r16b.1 |
 | mkt_ret_1d | Float64 | 比例 | - | L3 | 全市场等权均价日收益（按 date 截面均价后 shift(1)） | mean(close over date) / shift(1) - 1 | 1 | Y |  | std_mkt_ret_1d | 已审计 | r16b.1 |

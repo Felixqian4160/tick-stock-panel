@@ -240,3 +240,31 @@ def test_a7_derived_columns_have_inputs(field_dict):
             if not fml.startswith("factor_values["):
                 assert col not in (m.get("inputs") or []), (name, col, "自引用")
     assert checked > 100, f"带公式的列太少，用例可能失效: {checked}"
+
+
+def test_b9_all_null_columns_marked_not_deleted(field_dict):
+    """B9 回归：全空列必须标「不可用」，且**不许删**（用户禁止删字段）。
+
+    实测 8 个全空字段：quote_ts ×3、uf_gith_resmom_6m、uf_idio20、
+    instruments.limit_up/limit_down（设计如此）、operating_cash_to_revenue。
+    """
+    nulls = []
+    for name, meta in field_dict["tables"].items():
+        for col, m in meta["columns"].items():
+            if m.get("null_rate") is not None and m["null_rate"] >= 1.0:
+                nulls.append((name, col))
+                assert "不可用" in m["audit_status"], (name, col, m["audit_status"])
+    assert nulls, "没有检测到任何全空列，用例可能失效"
+    # 字段必须还在（没被删）
+    cols = {c for v in field_dict["tables"].values() for c in v["columns"]}
+    assert "quote_ts" in cols
+    assert "limit_up" in cols and "limit_down" in cols
+
+
+def test_b12_dup_notes_derived_from_measurement():
+    """B12 回归：等价清单必须带实测差值，不能是手写的「同源公式」口号。"""
+    d = json.loads((HERE / "out" / "r16_factor_dictionary.json").read_text(encoding="utf-8"))
+    notes = d.get("duplicates_as_alias") or []
+    assert notes
+    measured = [x for x in notes if "max_abs_diff" in (x.get("note") or "")]
+    assert measured, "没有任何条目带实测差值"

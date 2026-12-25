@@ -40,13 +40,14 @@
 
 | primary | alias | 说明 |
 |---|---|---|
-| tv_ulcer | tv_c_ulcer | 同公式（ti.ulcer）→ 值完全相同 |
-| tv_stoch | tv_wpr | 线性等价：wpr = stoch - 100 → ρ=1 |
-| tv_ao | tv_c_ao | 社区脚本与指标层同源公式 |
-| tv_cmo | tv_c_cmo | 社区脚本与指标层同源公式 |
-| tv_ppo | tv_c_ppo | 社区脚本与指标层同源公式 |
-| tv_pgo | tv_c_pgo | 社区脚本与指标层同源公式 |
-| tv_alma | tv_c_alma | 社区脚本与指标层同源公式 |
+| tv_c_ao | tv_exp_ao | 实测 max_abs_diff=0.0（来源 oscillators/awesome_oscillator.pine） |
+| tv_c_cmo | tv_exp_cmo | 实测 max_abs_diff=0.0（来源 oscillators/chande_momentum_oscillator.pine） |
+| tv_c_coppock | tv_exp_coppock | 实测 max_abs_diff=0.0（来源 oscillators/coppock_curve.pine） |
+| tv_c_dema | tv_exp_dema | 实测 max_abs_diff=0.0（来源 movings/double_exponential_moving_average.pine） |
+| tv_c_demarker | tv_exp_demarker | 实测 max_abs_diff=0.0（来源 oscillators/demarker.pine） |
+| tv_c_kairi | tv_exp_kri | 实测 max_abs_diff=0.0（来源 oscillators/kairi_relative_index.pine） |
+| tv_c_lwma | tv_exp_lwma | 实测 max_abs_diff=0.0（来源 movings/linear_weighted_moving_average.pine） |
+| tv_stoch | tv_wpr | 静态线性等价：wpr = stoch − 100 → ρ=1 |
 
 ## 各族条目数
 

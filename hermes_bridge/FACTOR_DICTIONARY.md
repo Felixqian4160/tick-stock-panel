@@ -24,6 +24,12 @@
 | redundancy | 与哪些因子 \|ρ\|>0.8 |
 | audit_status | 已审计/待审计/废弃 |
 | version | 版本 |
+| schema | 条目 schema 版本（tsp.factor.v2） |
+| frequency | 计算频率 |
+| adjust_basis | 复权口径 |
+| panel_column | 对应的 factor_values 列名 |
+| panel_table | 所在面板表 |
+| in_panel | 是否真有面板列（false=不可评估） |
 
 ## 重复 / 线性等价 → alias
 
@@ -56,7 +62,7 @@
 | 市场状态 | 1 |
 | 市值 | 1 |
 
-## uf_* 因子（433）
+## uf_* 因子（434）
 
 | id | family | definition | units | lookback | causal |
 |---|---|---|---|---|---|
@@ -495,7 +501,7 @@
 | uf_gtja_090 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
 | uf_gtja_181 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
 
-## TV 因子（77）
+## TV 因子（218，panel 无列 → in_panel=false）
 
 | id | aliases | family | definition | implementation | params |
 |---|---|---|---|---|---|
@@ -718,120 +724,120 @@
 | tv_exp_esam | exp_esam, Ehlers Smoothed Adaptive Momen | 动量 | Ehlers Smoothed Adaptive Momentum | scripts/tv_expand.py::exp_esam | {"n": {"min": 8, "max": 8, "step": 0, "default": 8}, "alpha": {"min": 0.7, "max" |
 | tv_exp_halftrend | exp_halftrend, HalfTrend (ht) | 技术 | HalfTrend (ht) | scripts/tv_expand.py::exp_halftrend | {"amplitude": {"min": 2, "max": 2, "step": 0, "default": 2}, "dev_mult": {"min": |
 
-## std_* 基础因子（103）
+## std_* 基础因子（110）
 
-| id | aliases | units | definition |
-|---|---|---|---|
-| std_open | open | 元 | 复权开盘价 |
-| std_high | high | 元 | 复权最高价 |
-| std_low | low | 元 | 复权最低价 |
-| std_close | close | 元 | 复权收盘价（= kline_daily close × ex_factor） |
-| std_volume | volume | 股 | 成交量 |
-| std_amount | amount | 元 | 成交额 |
-| std_raw_close | raw_close | 元 | 原始收盘价 |
-| std_raw_high | raw_high | 元 | 原始最高价 |
-| std_raw_low | raw_low | 元 | 原始最低价 |
-| std_turnover_rate | turnover_rate | % | 换手率 |
-| std_consecutive_limit_ups | consecutive_limit_ups | 次日 | 连续涨停天数 |
-| std_consecutive_limit_downs | consecutive_limit_downs | 次日 | 连续跌停天数 |
-| std_quote_ts | quote_ts | ms | 行情时间戳 |
-| std_mkt_ret_1d | mkt_ret_1d | 比例 | 全市场等权均价日收益 |
-| std_prev_close | prev_close | 元 | 前收盘（复权口径） |
-| std_ma5 | ma5 | 无量纲 | 基础技术因子 ma5 |
-| std_ma10 | ma10 | 无量纲 | 基础技术因子 ma10 |
-| std_ma20 | ma20 | 无量纲 | 基础技术因子 ma20 |
-| std_ma30 | ma30 | 无量纲 | 基础技术因子 ma30 |
-| std_ma60 | ma60 | 无量纲 | 基础技术因子 ma60 |
-| std_ema5 | ema5 | 无量纲 | 基础技术因子 ema5 |
-| std_ema10 | ema10 | 无量纲 | 基础技术因子 ema10 |
-| std_ema20 | ema20 | 无量纲 | 基础技术因子 ema20 |
-| std_ema30 | ema30 | 无量纲 | 基础技术因子 ema30 |
-| std_ema60 | ema60 | 无量纲 | 基础技术因子 ema60 |
-| std_vol_ma5 | vol_ma5 | 无量纲 | 基础技术因子 vol_ma5 |
-| std_vol_ma10 | vol_ma10 | 无量纲 | 基础技术因子 vol_ma10 |
-| std_high_60d | high_60d | 无量纲 | 基础技术因子 high_60d |
-| std_low_60d | low_60d | 无量纲 | 基础技术因子 low_60d |
-| std_macd_dif | macd_dif | 无量纲 | 基础技术因子 macd_dif |
-| std_boll_upper | boll_upper | 无量纲 | 基础技术因子 boll_upper |
-| std_boll_lower | boll_lower | 无量纲 | 基础技术因子 boll_lower |
-| std_macd_dea | macd_dea | 无量纲 | 基础技术因子 macd_dea |
-| std_macd_hist | macd_hist | 无量纲 | 基础技术因子 macd_hist |
-| std_kdj_k | kdj_k | 无量纲 | 基础技术因子 kdj_k |
-| std_kdj_d | kdj_d | 无量纲 | 基础技术因子 kdj_d |
-| std_kdj_j | kdj_j | 无量纲 | 基础技术因子 kdj_j |
-| std_atr_14 | atr_14 | 无量纲 | 基础技术因子 atr_14 |
-| std_vol_ratio_5d | vol_ratio_5d | 无量纲 | 基础技术因子 vol_ratio_5d |
-| std_momentum_5d | momentum_5d | 无量纲 | 基础技术因子 momentum_5d |
-| std_momentum_10d | momentum_10d | 无量纲 | 基础技术因子 momentum_10d |
-| std_momentum_20d | momentum_20d | 无量纲 | 基础技术因子 momentum_20d |
-| std_momentum_30d | momentum_30d | 无量纲 | 基础技术因子 momentum_30d |
-| std_momentum_60d | momentum_60d | 无量纲 | 基础技术因子 momentum_60d |
-| std_change_pct | change_pct | 比例 | 日涨跌幅（小数，0.05=5%；= close/prev_close-1） |
-| std_change_amount | change_amount | 无量纲 | 基础技术因子 change_amount |
-| std_amplitude | amplitude | 比例 | 振幅（小数；= (high-low)/prev_close） |
-| std_annual_vol_20d | annual_vol_20d | 无量纲 | 基础技术因子 annual_vol_20d |
-| std_rsi_6 | rsi_6 | 无量纲 | 基础技术因子 rsi_6 |
-| std_rsi_14 | rsi_14 | 无量纲 | 基础技术因子 rsi_14 |
-| std_rsi_24 | rsi_24 | 无量纲 | 基础技术因子 rsi_24 |
-| std_debt_ratio_latest | debt_ratio_latest | 无量纲 | 基础技术因子 debt_ratio_latest |
-| std_gross_margin_latest | gross_margin_latest | 无量纲 | 基础技术因子 gross_margin_latest |
-| std_net_income_yoy_latest | net_income_yoy_latest | 无量纲 | 基础技术因子 net_income_yoy_latest |
-| std_net_margin_latest | net_margin_latest | 无量纲 | 基础技术因子 net_margin_latest |
-| std_pb_latest | pb_latest | 无量纲 | 基础技术因子 pb_latest |
-| std_revenue_yoy_latest | revenue_yoy_latest | 无量纲 | 基础技术因子 revenue_yoy_latest |
-| std_roe_latest | roe_latest | 无量纲 | 基础技术因子 roe_latest |
-| std_amihud_20d | amihud_20d | 无量纲 | 基础技术因子 amihud_20d |
-| std_amount_mean_20d | amount_mean_20d | 无量纲 | 基础技术因子 amount_mean_20d |
-| std_amount_ratio_5d | amount_ratio_5d | 无量纲 | 基础技术因子 amount_ratio_5d |
-| std_amplitude_trend_20_60 | amplitude_trend_20_60 | 无量纲 | 基础技术因子 amplitude_trend_20_60 |
-| std_atr_pct | atr_pct | 无量纲 | 基础技术因子 atr_pct |
-| std_boll_position | boll_position | 无量纲 | 基础技术因子 boll_position |
-| std_boll_width | boll_width | 无量纲 | 基础技术因子 boll_width |
-| std_close_position | close_position | 无量纲 | 基础技术因子 close_position |
-| std_distance_from_low_60d | distance_from_low_60d | 无量纲 | 基础技术因子 distance_from_low_60d |
-| std_distance_to_high_240d | distance_to_high_240d | 无量纲 | 基础技术因子 distance_to_high_240d |
-| std_distance_to_high_60d | distance_to_high_60d | 无量纲 | 基础技术因子 distance_to_high_60d |
-| std_downside_vol_20d | downside_vol_20d | 无量纲 | 基础技术因子 downside_vol_20d |
-| std_ema10_bias | ema10_bias | 无量纲 | 基础技术因子 ema10_bias |
-| std_ema20_bias | ema20_bias | 无量纲 | 基础技术因子 ema20_bias |
-| std_ema30_bias | ema30_bias | 无量纲 | 基础技术因子 ema30_bias |
-| std_ema5_bias | ema5_bias | 无量纲 | 基础技术因子 ema5_bias |
-| std_ema60_bias | ema60_bias | 无量纲 | 基础技术因子 ema60_bias |
-| std_gap_return | gap_return | 无量纲 | 基础技术因子 gap_return |
-| std_intraday_ret_20d | intraday_ret_20d | 无量纲 | 基础技术因子 intraday_ret_20d |
-| std_intraday_return | intraday_return | 无量纲 | 基础技术因子 intraday_return |
-| std_kdj_kd_diff | kdj_kd_diff | 无量纲 | 基础技术因子 kdj_kd_diff |
-| std_limit_up_count_20d | limit_up_count_20d | 无量纲 | 基础技术因子 limit_up_count_20d |
-| std_limit_up_count_60d | limit_up_count_60d | 无量纲 | 基础技术因子 limit_up_count_60d |
-| std_log_amount | log_amount | log(元) | log 成交额 |
-| std_log_float_mv | log_float_mv | log(元) | log 流通市值 |
-| std_ma10_bias | ma10_bias | 无量纲 | 基础技术因子 ma10_bias |
-| std_ma20_bias | ma20_bias | 无量纲 | 基础技术因子 ma20_bias |
-| std_ma30_bias | ma30_bias | 无量纲 | 基础技术因子 ma30_bias |
-| std_ma5_bias | ma5_bias | 无量纲 | 基础技术因子 ma5_bias |
-| std_ma60_bias | ma60_bias | 无量纲 | 基础技术因子 ma60_bias |
-| std_macd_dea_pct | macd_dea_pct | 无量纲 | 基础技术因子 macd_dea_pct |
-| std_macd_dif_pct | macd_dif_pct | 无量纲 | 基础技术因子 macd_dif_pct |
-| std_macd_hist_pct | macd_hist_pct | 无量纲 | 基础技术因子 macd_hist_pct |
-| std_max_ret_20d | max_ret_20d | 无量纲 | 基础技术因子 max_ret_20d |
-| std_mom_accel_20_60 | mom_accel_20_60 | 无量纲 | 基础技术因子 mom_accel_20_60 |
-| std_momentum_120d | momentum_120d | 无量纲 | 基础技术因子 momentum_120d |
-| std_obv_trend_20d | obv_trend_20d | 无量纲 | 基础技术因子 obv_trend_20d |
-| std_overnight_ret_20d | overnight_ret_20d | 无量纲 | 基础技术因子 overnight_ret_20d |
-| std_position_240d | position_240d | 无量纲 | 基础技术因子 position_240d |
-| std_ret_skew_20d | ret_skew_20d | 无量纲 | 基础技术因子 ret_skew_20d |
-| std_rsi_14_delta_5d | rsi_14_delta_5d | 无量纲 | 基础技术因子 rsi_14_delta_5d |
-| std_turnover_mean_20d | turnover_mean_20d | 无量纲 | 基础技术因子 turnover_mean_20d |
-| std_turnover_ratio_5d | turnover_ratio_5d | 无量纲 | 基础技术因子 turnover_ratio_5d |
-| std_turnover_std_20d | turnover_std_20d | 无量纲 | 基础技术因子 turnover_std_20d |
-| std_turnover_z_60d | turnover_z_60d | 无量纲 | 基础技术因子 turnover_z_60d |
-| std_vwap_bias | vwap_bias | 无量纲 | 基础技术因子 vwap_bias |
-| std_up_days_20d | up_days_20d | 无量纲 | 基础技术因子 up_days_20d |
-| std_vol_price_corr_20d | vol_price_corr_20d | 无量纲 | 基础技术因子 vol_price_corr_20d |
-| std_vol_ratio_10d | vol_ratio_10d | 无量纲 | 基础技术因子 vol_ratio_10d |
-| std_vol_regime_5_60 | vol_regime_5_60 | 无量纲 | 基础技术因子 vol_regime_5_60 |
-| std_vol_trend_5_10 | vol_trend_5_10 | 无量纲 | 基础技术因子 vol_trend_5_10 |
-| std_vol_trend_5_60 | vol_trend_5_60 | 无量纲 | 基础技术因子 vol_trend_5_60 |
+| id | aliases | units | panel_column | definition |
+|---|---|---|---|---|
+| std_open | open | 元 | open | 复权开盘价 |
+| std_high | high | 元 | high | 复权最高价 |
+| std_low | low | 元 | low | 复权最低价 |
+| std_close | close | 元 | close | 复权收盘价（= kline_daily close × ex_factor） |
+| std_volume | volume | 股 | volume | 成交量 |
+| std_amount | amount | 元 | amount | 成交额 |
+| std_raw_close | raw_close | 元 | raw_close | 原始收盘价 |
+| std_raw_high | raw_high | 元 | raw_high | 原始最高价 |
+| std_raw_low | raw_low | 元 | raw_low | 原始最低价 |
+| std_turnover_rate | turnover_rate | % | turnover_rate | 换手率 |
+| std_consecutive_limit_ups | consecutive_limit_ups | 次日 | consecutive_limit_ups | 连续涨停天数 |
+| std_consecutive_limit_downs | consecutive_limit_downs | 次日 | consecutive_limit_downs | 连续跌停天数 |
+| std_quote_ts | quote_ts | ms | quote_ts | 行情时间戳 |
+| std_mkt_ret_1d | mkt_ret_1d | 比例 | mkt_ret_1d | 全市场等权均价日收益 |
+| std_prev_close | prev_close | 元 | prev_close | 前收盘（复权口径） |
+| std_ma5 | ma5 | 无量纲 | ma5 | 基础技术因子 ma5 |
+| std_ma10 | ma10 | 无量纲 | ma10 | 基础技术因子 ma10 |
+| std_ma20 | ma20 | 无量纲 | ma20 | 基础技术因子 ma20 |
+| std_ma30 | ma30 | 无量纲 | ma30 | 基础技术因子 ma30 |
+| std_ma60 | ma60 | 无量纲 | ma60 | 基础技术因子 ma60 |
+| std_ema5 | ema5 | 无量纲 | ema5 | 基础技术因子 ema5 |
+| std_ema10 | ema10 | 无量纲 | ema10 | 基础技术因子 ema10 |
+| std_ema20 | ema20 | 无量纲 | ema20 | 基础技术因子 ema20 |
+| std_ema30 | ema30 | 无量纲 | ema30 | 基础技术因子 ema30 |
+| std_ema60 | ema60 | 无量纲 | ema60 | 基础技术因子 ema60 |
+| std_vol_ma5 | vol_ma5 | 无量纲 | vol_ma5 | 基础技术因子 vol_ma5 |
+| std_vol_ma10 | vol_ma10 | 无量纲 | vol_ma10 | 基础技术因子 vol_ma10 |
+| std_high_60d | high_60d | 无量纲 | high_60d | 基础技术因子 high_60d |
+| std_low_60d | low_60d | 无量纲 | low_60d | 基础技术因子 low_60d |
+| std_macd_dif | macd_dif | 无量纲 | macd_dif | 基础技术因子 macd_dif |
+| std_boll_upper | boll_upper | 无量纲 | boll_upper | 基础技术因子 boll_upper |
+| std_boll_lower | boll_lower | 无量纲 | boll_lower | 基础技术因子 boll_lower |
+| std_macd_dea | macd_dea | 无量纲 | macd_dea | 基础技术因子 macd_dea |
+| std_macd_hist | macd_hist | 无量纲 | macd_hist | 基础技术因子 macd_hist |
+| std_kdj_k | kdj_k | 无量纲 | kdj_k | 基础技术因子 kdj_k |
+| std_kdj_d | kdj_d | 无量纲 | kdj_d | 基础技术因子 kdj_d |
+| std_kdj_j | kdj_j | 无量纲 | kdj_j | 基础技术因子 kdj_j |
+| std_atr_14 | atr_14 | 无量纲 | atr_14 | 基础技术因子 atr_14 |
+| std_vol_ratio_5d | vol_ratio_5d | 无量纲 | vol_ratio_5d | 基础技术因子 vol_ratio_5d |
+| std_momentum_5d | momentum_5d | 无量纲 | momentum_5d | 基础技术因子 momentum_5d |
+| std_momentum_10d | momentum_10d | 无量纲 | momentum_10d | 基础技术因子 momentum_10d |
+| std_momentum_20d | momentum_20d | 无量纲 | momentum_20d | 基础技术因子 momentum_20d |
+| std_momentum_30d | momentum_30d | 无量纲 | momentum_30d | 基础技术因子 momentum_30d |
+| std_momentum_60d | momentum_60d | 无量纲 | momentum_60d | 基础技术因子 momentum_60d |
+| std_change_pct | change_pct | 比例 | change_pct | 日涨跌幅（小数，0.05=5%；= close/prev_close-1） |
+| std_change_amount | change_amount | 无量纲 | change_amount | 基础技术因子 change_amount |
+| std_amplitude | amplitude | 比例 | amplitude | 振幅（小数；= (high-low)/prev_close） |
+| std_annual_vol_20d | annual_vol_20d | 无量纲 | annual_vol_20d | 基础技术因子 annual_vol_20d |
+| std_rsi_6 | rsi_6 | 无量纲 | rsi_6 | 基础技术因子 rsi_6 |
+| std_rsi_14 | rsi_14 | 无量纲 | rsi_14 | 基础技术因子 rsi_14 |
+| std_rsi_24 | rsi_24 | 无量纲 | rsi_24 | 基础技术因子 rsi_24 |
+| std_debt_ratio_latest | debt_ratio_latest | 无量纲 | debt_ratio_latest | 基础技术因子 debt_ratio_latest |
+| std_gross_margin_latest | gross_margin_latest | 无量纲 | gross_margin_latest | 基础技术因子 gross_margin_latest |
+| std_net_income_yoy_latest | net_income_yoy_latest | 无量纲 | net_income_yoy_latest | 基础技术因子 net_income_yoy_latest |
+| std_net_margin_latest | net_margin_latest | 无量纲 | net_margin_latest | 基础技术因子 net_margin_latest |
+| std_pb_latest | pb_latest | 无量纲 | pb_latest | 基础技术因子 pb_latest |
+| std_revenue_yoy_latest | revenue_yoy_latest | 无量纲 | revenue_yoy_latest | 基础技术因子 revenue_yoy_latest |
+| std_roe_latest | roe_latest | 无量纲 | roe_latest | 基础技术因子 roe_latest |
+| std_amihud_20d | amihud_20d | 无量纲 | amihud_20d | 基础技术因子 amihud_20d |
+| std_amount_mean_20d | amount_mean_20d | 无量纲 | amount_mean_20d | 基础技术因子 amount_mean_20d |
+| std_amount_ratio_5d | amount_ratio_5d | 无量纲 | amount_ratio_5d | 基础技术因子 amount_ratio_5d |
+| std_amplitude_trend_20_60 | amplitude_trend_20_60 | 无量纲 | amplitude_trend_20_60 | 基础技术因子 amplitude_trend_20_60 |
+| std_atr_pct | atr_pct | 无量纲 | atr_pct | 基础技术因子 atr_pct |
+| std_boll_position | boll_position | 无量纲 | boll_position | 基础技术因子 boll_position |
+| std_boll_width | boll_width | 无量纲 | boll_width | 基础技术因子 boll_width |
+| std_close_position | close_position | 无量纲 | close_position | 基础技术因子 close_position |
+| std_distance_from_low_60d | distance_from_low_60d | 无量纲 | distance_from_low_60d | 基础技术因子 distance_from_low_60d |
+| std_distance_to_high_240d | distance_to_high_240d | 无量纲 | distance_to_high_240d | 基础技术因子 distance_to_high_240d |
+| std_distance_to_high_60d | distance_to_high_60d | 无量纲 | distance_to_high_60d | 基础技术因子 distance_to_high_60d |
+| std_downside_vol_20d | downside_vol_20d | 无量纲 | downside_vol_20d | 基础技术因子 downside_vol_20d |
+| std_ema10_bias | ema10_bias | 无量纲 | ema10_bias | 基础技术因子 ema10_bias |
+| std_ema20_bias | ema20_bias | 无量纲 | ema20_bias | 基础技术因子 ema20_bias |
+| std_ema30_bias | ema30_bias | 无量纲 | ema30_bias | 基础技术因子 ema30_bias |
+| std_ema5_bias | ema5_bias | 无量纲 | ema5_bias | 基础技术因子 ema5_bias |
+| std_ema60_bias | ema60_bias | 无量纲 | ema60_bias | 基础技术因子 ema60_bias |
+| std_gap_return | gap_return | 无量纲 | gap_return | 基础技术因子 gap_return |
+| std_intraday_ret_20d | intraday_ret_20d | 无量纲 | intraday_ret_20d | 基础技术因子 intraday_ret_20d |
+| std_intraday_return | intraday_return | 无量纲 | intraday_return | 基础技术因子 intraday_return |
+| std_kdj_kd_diff | kdj_kd_diff | 无量纲 | kdj_kd_diff | 基础技术因子 kdj_kd_diff |
+| std_limit_up_count_20d | limit_up_count_20d | 无量纲 | limit_up_count_20d | 基础技术因子 limit_up_count_20d |
+| std_limit_up_count_60d | limit_up_count_60d | 无量纲 | limit_up_count_60d | 基础技术因子 limit_up_count_60d |
+| std_log_amount | log_amount | log(元) | log_amount | log 成交额 |
+| std_log_float_mv | log_float_mv | log(元) | log_float_mv | log 流通市值 |
+| std_ma10_bias | ma10_bias | 无量纲 | ma10_bias | 基础技术因子 ma10_bias |
+| std_ma20_bias | ma20_bias | 无量纲 | ma20_bias | 基础技术因子 ma20_bias |
+| std_ma30_bias | ma30_bias | 无量纲 | ma30_bias | 基础技术因子 ma30_bias |
+| std_ma5_bias | ma5_bias | 无量纲 | ma5_bias | 基础技术因子 ma5_bias |
+| std_ma60_bias | ma60_bias | 无量纲 | ma60_bias | 基础技术因子 ma60_bias |
+| std_macd_dea_pct | macd_dea_pct | 无量纲 | macd_dea_pct | 基础技术因子 macd_dea_pct |
+| std_macd_dif_pct | macd_dif_pct | 无量纲 | macd_dif_pct | 基础技术因子 macd_dif_pct |
+| std_macd_hist_pct | macd_hist_pct | 无量纲 | macd_hist_pct | 基础技术因子 macd_hist_pct |
+| std_max_ret_20d | max_ret_20d | 无量纲 | max_ret_20d | 基础技术因子 max_ret_20d |
+| std_mom_accel_20_60 | mom_accel_20_60 | 无量纲 | mom_accel_20_60 | 基础技术因子 mom_accel_20_60 |
+| std_momentum_120d | momentum_120d | 无量纲 | momentum_120d | 基础技术因子 momentum_120d |
+| std_obv_trend_20d | obv_trend_20d | 无量纲 | obv_trend_20d | 基础技术因子 obv_trend_20d |
+| std_overnight_ret_20d | overnight_ret_20d | 无量纲 | overnight_ret_20d | 基础技术因子 overnight_ret_20d |
+| std_position_240d | position_240d | 无量纲 | position_240d | 基础技术因子 position_240d |
+| std_ret_skew_20d | ret_skew_20d | 无量纲 | ret_skew_20d | 基础技术因子 ret_skew_20d |
+| std_rsi_14_delta_5d | rsi_14_delta_5d | 无量纲 | rsi_14_delta_5d | 基础技术因子 rsi_14_delta_5d |
+| std_turnover_mean_20d | turnover_mean_20d | 无量纲 | turnover_mean_20d | 基础技术因子 turnover_mean_20d |
+| std_turnover_ratio_5d | turnover_ratio_5d | 无量纲 | turnover_ratio_5d | 基础技术因子 turnover_ratio_5d |
+| std_turnover_std_20d | turnover_std_20d | 无量纲 | turnover_std_20d | 基础技术因子 turnover_std_20d |
+| std_turnover_z_60d | turnover_z_60d | 无量纲 | turnover_z_60d | 基础技术因子 turnover_z_60d |
+| std_vwap_bias | vwap_bias | 无量纲 | vwap_bias | 基础技术因子 vwap_bias |
+| std_up_days_20d | up_days_20d | 无量纲 | up_days_20d | 基础技术因子 up_days_20d |
+| std_vol_price_corr_20d | vol_price_corr_20d | 无量纲 | vol_price_corr_20d | 基础技术因子 vol_price_corr_20d |
+| std_vol_ratio_10d | vol_ratio_10d | 无量纲 | vol_ratio_10d | 基础技术因子 vol_ratio_10d |
+| std_vol_regime_5_60 | vol_regime_5_60 | 无量纲 | vol_regime_5_60 | 基础技术因子 vol_regime_5_60 |
+| std_vol_trend_5_10 | vol_trend_5_10 | 无量纲 | vol_trend_5_10 | 基础技术因子 vol_trend_5_10 |
+| std_vol_trend_5_60 | vol_trend_5_60 | 无量纲 | vol_trend_5_60 | 基础技术因子 vol_trend_5_60 |
 <!-- LEGACY_2010_2018_START -->
 
 ## 旧代际 2010-2018（F1）：95 个 uf_mid_* → mid_* 映射

@@ -3,42 +3,44 @@
 > 单一真相源 `registry/field_definitions.json`（19 张表 / 806 个字段）
 > 由 `scripts/r16_field_dictionary.py --generate` 生成；`--check` 断言与 parquet 列集一致。
 
+timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
+
 ## 数据分层
 
 - **L0** — 源站原样落盘（未标准化 / 未复权）
 - **L1** — 标准化日线（复权价、volume=股、amount=元、symbol=CODE.EXCH）
 - **L2** — 富化层（+ raw_* / turnover_rate / 涨跌停计数 / quote_ts / 财务）
 - **L3** — 按年分片 + PIT 宇宙过滤 + mkt_ret_1d
-- **L4** — 因子值面板（+ 89 内置 + 433 uf_*）；侧的 ext_data 评分表
+- **L4** — 因子值面板（内置因子 + uf_* 自定义因子，具体条目数见 FACTOR_DICTIONARY.md）；侧的 ext_data 评分表
 
 ## 表清单
 
-| 表 | 层 | 列数 | 路径 |
-|---|---|---:|---|
-| adj_factor | L1 辅表 | 10 | `data/adj_factor/all.parquet` |
-| ext_data/dyn_ic_score | L4 侧表 | 3 | `data/ext_data/dyn_ic_score/timeseries/date=*/part.parquet` |
-| ext_data/ext_auction_scan | L4 侧表 | 0 | `data/ext_data/ext_auction_scan/timeseries/date=*/part.parquet` |
-| ext_data/ext_gn_ths | L4 侧表 | 5 | `data/ext_data/ext_gn_ths/timeseries/date=*/part.parquet` |
-| ext_data/ext_hy_ths | L4 侧表 | 5 | `data/ext_data/ext_hy_ths/timeseries/date=*/part.parquet` |
-| factor_values | L4 | 546 | `data/factor_values/{year}.parquet` |
-| factor_values_mid | L4 | 101 | `data/factor_values_mid/{year}.parquet` |
-| financials_balance_sheet | L2 财务 | 11 | `data/financials/balance_sheet/part.parquet` |
-| financials_cash_flow | L2 财务 | 9 | `data/financials/cash_flow/part.parquet` |
-| financials_income | L2 财务 | 16 | `data/financials/income/part.parquet` |
-| financials_metrics | L2 财务 | 16 | `data/financials/metrics/part.parquet` |
-| financials_shares | L2 财务 | 4 | `data/financials/shares/part.parquet` |
-| instruments | L0 维表 | 13 | `data/instruments/instruments.parquet` |
-| kline_daily | L1 | 9 | `data/kline_daily/date=*/part.parquet` |
-| kline_daily_enriched | L2 | 15 | `data/kline_daily_enriched/date=*/part.parquet` |
-| kline_daily_raw | L0 | 11 | `data/kline_daily_raw/date=*/part.parquet` |
-| kline_etf_daily | L1(ETF) | 8 | `data/kline_etf_daily/date=*/part.parquet` |
-| kline_index_daily | L1(指数) | 8 | `data/kline_index_daily/date=*/part.parquet` |
-| yearly | L3 | 16 | `data/yearly/{year}.parquet` |
+| 表 | 层 | 频率 | 去重键 | 列数 | 路径 |
+|---|---|---|---|---:|---|
+| adj_factor | L1 辅表 | 1d（事件+日频） | symbol,date | 10 | `data/adj_factor/all.parquet` |
+| ext_data/dyn_ic_score | L4 侧表 | 1d（按日分区） | symbol,date | 3 | `data/ext_data/dyn_ic_score/timeseries/date=*/part.parquet` |
+| ext_data/ext_auction_scan | L4 侧表 | 1d（按日分区） | symbol,date | 0 | `data/ext_data/ext_auction_scan/timeseries/date=*/part.parquet` |
+| ext_data/ext_gn_ths | L4 侧表 | 1d（按日分区） | symbol,date | 5 | `data/ext_data/ext_gn_ths/timeseries/date=*/part.parquet` |
+| ext_data/ext_hy_ths | L4 侧表 | 1d（按日分区） | symbol,date | 5 | `data/ext_data/ext_hy_ths/timeseries/date=*/part.parquet` |
+| factor_values | L4 | 1d | symbol,date | 546 | `data/factor_values/{year}.parquet` |
+| factor_values_mid | L4 | 1d | symbol,date | 101 | `data/factor_values_mid/{year}.parquet` |
+| financials_balance_sheet | L2 财务 | 1q+event | symbol,period_end,announce_date | 11 | `data/financials/balance_sheet/part.parquet` |
+| financials_cash_flow | L2 财务 | 1q+event | symbol,period_end,announce_date | 9 | `data/financials/cash_flow/part.parquet` |
+| financials_income | L2 财务 | 1q+event | symbol,period_end,announce_date | 16 | `data/financials/income/part.parquet` |
+| financials_metrics | L2 财务 | 1q+event | symbol,period_end,announce_date | 16 | `data/financials/metrics/part.parquet` |
+| financials_shares | L2 财务 | 1q+event | symbol,period_end,announce_date | 4 | `data/financials/shares/part.parquet` |
+| instruments | L0 维表 | 静态维表（日更） | symbol | 13 | `data/instruments/instruments.parquet` |
+| kline_daily | L1 | 1d | symbol,date | 9 | `data/kline_daily/date=*/part.parquet` |
+| kline_daily_enriched | L2 | 1d | symbol,date | 15 | `data/kline_daily_enriched/date=*/part.parquet` |
+| kline_daily_raw | L0 | 1d | symbol,date | 11 | `data/kline_daily_raw/date=*/part.parquet` |
+| kline_etf_daily | L1(ETF) | 1d | symbol,date | 8 | `data/kline_etf_daily/date=*/part.parquet` |
+| kline_index_daily | L1(指数) | 1d | symbol,date | 8 | `data/kline_index_daily/date=*/part.parquet` |
+| yearly | L3 | 1d | symbol,date | 16 | `data/yearly/{year}.parquet` |
 
 
 ## adj_factor
 
-layer=`L1 辅表` · adjust_basis=既有源站累积 adj_factor 也有派生 ex_factor · missing=覆盖全市场约 15,013,848 行
+layer=`L1 辅表` · frequency=1d（事件+日频） · dedup_key=symbol,date · adjust_basis=既有源站累积 adj_factor 也有派生 ex_factor · missing=覆盖全市场约 15,013,848 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -55,7 +57,7 @@ layer=`L1 辅表` · adjust_basis=既有源站累积 adj_factor 也有派生 ex_
 
 ## ext_data/dyn_ic_score
 
-layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -65,14 +67,14 @@ layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=�
 
 ## ext_data/ext_auction_scan
 
-layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
 
 ## ext_data/ext_gn_ths
 
-layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -84,7 +86,7 @@ layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=�
 
 ## ext_data/ext_hy_ths
 
-layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -96,7 +98,7 @@ layer=`L4 侧表` · adjust_basis=- · missing=按日期分区；缺失日期=�
 
 ## factor_values
 
-layer=`L4` · adjust_basis=同 yearly + 因子列 · missing=NaN=因子暖机不足/无数据；不在行=不在 PIT 宇宙
+layer=`L4` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 yearly + 因子列 · missing=NaN=因子暖机不足/无数据；不在行=不在 PIT 宇宙
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -111,7 +113,7 @@ layer=`L4` · adjust_basis=同 yearly + 因子列 · missing=NaN=因子暖机不
 | raw_close | Float64 | 元 | 未复权 | L4 | 未复权收盘价（源站原始价） |  | 0 | Y |  | std_raw_close | 已审计 | r16b.1 |
 | raw_high | Float64 | 元 | 未复权 | L4 | 未复权最高价 |  | 0 | Y |  | std_raw_high | 已审计 | r16b.1 |
 | raw_low | Float64 | 元 | 未复权 | L4 | 未复权最低价 |  | 0 | Y |  | std_raw_low | 已审计 | r16b.1 |
-| turnover_rate | Float64 | % | - | L4 | 换手率（百分比；5.0=5%） | volume * 100 / float_shares | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
+| turnover_rate | Float64 | % | - | L4 | 换手率（百分比；5.0=5%） | volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐） | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
 | consecutive_limit_ups | UInt32 | 天 | - | L4 | 连续涨停天数（0=非涨停） |  | 0 | Y |  | std_consecutive_limit_ups | 已审计 | r16b.1 |
 | consecutive_limit_downs | UInt32 | 天 | - | L4 | 连续跌停天数（0=非跌停） |  | 0 | Y |  | std_consecutive_limit_downs | 已审计 | r16b.1 |
 | quote_ts | Int64 | epoch | - | L4 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |
@@ -1680,7 +1682,7 @@ raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 已审计 |
 
 ## factor_values_mid
 
-layer=`L4` · adjust_basis=同 yearly + 中间量列 · missing=NaN=暖机不足
+layer=`L4` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 yearly + 中间量列 · missing=NaN=暖机不足
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1788,7 +1790,7 @@ layer=`L4` · adjust_basis=同 yearly + 中间量列 · missing=NaN=暖机不足
 
 ## financials_balance_sheet
 
-layer=`L2 财务` · adjust_basis=- · missing=去重后 288,445 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=去重后 288,445 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1806,7 +1808,7 @@ layer=`L2 财务` · adjust_basis=- · missing=去重后 288,445 行
 
 ## financials_cash_flow
 
-layer=`L2 财务` · adjust_basis=- · missing=去重后 317,625 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=去重后 317,625 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1822,7 +1824,7 @@ layer=`L2 财务` · adjust_basis=- · missing=去重后 317,625 行
 
 ## financials_income
 
-layer=`L2 财务` · adjust_basis=- · missing=去重后 357,256 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=去重后 357,256 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1845,7 +1847,7 @@ layer=`L2 财务` · adjust_basis=- · missing=去重后 357,256 行
 
 ## financials_metrics
 
-layer=`L2 财务` · adjust_basis=- · missing=按 (symbol, period_end, announce_date) 去重后 267,679 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=按 (symbol, period_end, announce_date) 去重后 267,679 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1868,7 +1870,7 @@ layer=`L2 财务` · adjust_basis=- · missing=按 (symbol, period_end, announce
 
 ## financials_shares
 
-layer=`L2 财务` · adjust_basis=- · missing=299,764 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=299,764 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1879,7 +1881,7 @@ layer=`L2 财务` · adjust_basis=- · missing=299,764 行
 
 ## instruments
 
-layer=`L0 维表` · adjust_basis=- · missing=5931 行；limit_up/limit_down 全空（设计）
+layer=`L0 维表` · frequency=静态维表（日更） · dedup_key=symbol · adjust_basis=- · missing=5931 行；limit_up/limit_down 全空（设计）
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1899,7 +1901,7 @@ layer=`L0 维表` · adjust_basis=- · missing=5931 行；limit_up/limit_down �
 
 ## kline_daily
 
-layer=`L1` · adjust_basis=复权价（ex_factor） · missing=停牌=无行；该日不在 PIT 宇宙=无行
+layer=`L1` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价（ex_factor） · missing=停牌=无行；该日不在 PIT 宇宙=无行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1915,7 +1917,7 @@ layer=`L1` · adjust_basis=复权价（ex_factor） · missing=停牌=无行；�
 
 ## kline_daily_enriched
 
-layer=`L2` · adjust_basis=复权价 + raw_* 原始价并存 · missing=停牌=无行；quote_ts 多为 null
+layer=`L2` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 + raw_* 原始价并存 · missing=停牌=无行；quote_ts 多为 null
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1930,14 +1932,14 @@ layer=`L2` · adjust_basis=复权价 + raw_* 原始价并存 · missing=停牌=�
 | raw_close | Float64 | 元 | 未复权 | L2 | 未复权收盘价（源站原始价） |  | 0 | Y |  | std_raw_close | 已审计 | r16b.1 |
 | raw_high | Float64 | 元 | 未复权 | L2 | 未复权最高价 |  | 0 | Y |  | std_raw_high | 已审计 | r16b.1 |
 | raw_low | Float64 | 元 | 未复权 | L2 | 未复权最低价 |  | 0 | Y |  | std_raw_low | 已审计 | r16b.1 |
-| turnover_rate | Float64 | % | - | L2 | 换手率（百分比；5.0=5%） | volume * 100 / float_shares | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
+| turnover_rate | Float64 | % | - | L2 | 换手率（百分比；5.0=5%） | volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐） | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
 | consecutive_limit_ups | UInt32 | 天 | - | L2 | 连续涨停天数（0=非涨停） |  | 0 | Y |  | std_consecutive_limit_ups | 已审计 | r16b.1 |
 | consecutive_limit_downs | UInt32 | 天 | - | L2 | 连续跌停天数（0=非跌停） |  | 0 | Y |  | std_consecutive_limit_downs | 已审计 | r16b.1 |
 | quote_ts | Int64 | epoch | - | L2 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |
 
 ## kline_daily_raw
 
-layer=`L0` · adjust_basis=未复权（源站原样） · missing=缺失日期=未同步（12-15~12-18 缺）
+layer=`L0` · frequency=1d · dedup_key=symbol,date · adjust_basis=未复权（源站原样） · missing=缺失日期=未同步（12-15~12-18 缺）
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1955,7 +1957,7 @@ layer=`L0` · adjust_basis=未复权（源站原样） · missing=缺失日期=�
 
 ## kline_etf_daily
 
-layer=`L1(ETF)` · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
+layer=`L1(ETF)` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1970,7 +1972,7 @@ layer=`L1(ETF)` · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个�
 
 ## kline_index_daily
 
-layer=`L1(指数)` · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
+layer=`L1(指数)` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1985,7 +1987,7 @@ layer=`L1(指数)` · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 �
 
 ## yearly
 
-layer=`L3` · adjust_basis=同 enriched + mkt_ret_1d · missing=按 PIT 宇宙过滤；停牌=无行
+layer=`L3` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 enriched + mkt_ret_1d · missing=按 PIT 宇宙过滤；停牌=无行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -2000,7 +2002,7 @@ layer=`L3` · adjust_basis=同 enriched + mkt_ret_1d · missing=按 PIT 宇宙�
 | raw_close | Float64 | 元 | 未复权 | L3 | 未复权收盘价（源站原始价） |  | 0 | Y |  | std_raw_close | 已审计 | r16b.1 |
 | raw_high | Float64 | 元 | 未复权 | L3 | 未复权最高价 |  | 0 | Y |  | std_raw_high | 已审计 | r16b.1 |
 | raw_low | Float64 | 元 | 未复权 | L3 | 未复权最低价 |  | 0 | Y |  | std_raw_low | 已审计 | r16b.1 |
-| turnover_rate | Float64 | % | - | L3 | 换手率（百分比；5.0=5%） | volume * 100 / float_shares | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
+| turnover_rate | Float64 | % | - | L3 | 换手率（百分比；5.0=5%） | volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐） | 0 | Y |  | std_turnover_rate | 已审计 | r16b.1 |
 | consecutive_limit_ups | UInt32 | 天 | - | L3 | 连续涨停天数（0=非涨停） |  | 0 | Y |  | std_consecutive_limit_ups | 已审计 | r16b.1 |
 | consecutive_limit_downs | UInt32 | 天 | - | L3 | 连续跌停天数（0=非跌停） |  | 0 | Y |  | std_consecutive_limit_downs | 已审计 | r16b.1 |
 | quote_ts | Int64 | epoch | - | L3 | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |

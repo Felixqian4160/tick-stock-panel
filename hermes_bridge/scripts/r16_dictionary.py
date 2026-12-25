@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
+PROJECT = HERE.parent
 OUT = HERE / "out"
 REG = HERE / "registry"
 DEFS = REG / "factor_definitions.json"
@@ -178,6 +179,29 @@ def build_definitions(force: bool = False) -> list[dict]:
     return defs
 
 
+ADJUST_BASIS_FACTOR = "前复权（close = raw_close × ex_factor；ex_factor 为除权日归一方案）"
+
+
+def _panel_columns() -> set[str]:
+    """factor_values 的列名集合。只读 parquet schema，不读数据（秒级）。"""
+    import polars as pl
+
+    p = PROJECT / "data" / "factor_values" / "2023.parquet"
+    if not p.is_file():
+        return set()
+    return set(pl.scan_parquet(p).collect_schema().names())
+
+
+def _panel_column(entry: dict, panel_cols: set[str]) -> str | None:
+    """因子条目对应哪个面板列：先认 id，再按 aliases 找（A5/B13）。"""
+    if entry["id"] in panel_cols:
+        return entry["id"]
+    for a in entry.get("aliases") or []:
+        if a in panel_cols:
+            return a
+    return None
+
+
 def main() -> int:
     force = "--rebuild-defs" in sys.argv
     defs = build_definitions(force=force)
@@ -197,6 +221,20 @@ def main() -> int:
         e["redundancy"] = sorted(set(redund.get(d["id"], [])))
         e.setdefault("audit_status", "已审计")
         entries.append(e)
+
+    # A5 / B11 / B13：条目级 schema、面板列解析、频率与复权口径。
+    # 218 条 tv_* 在面板里没有列，必须显式标 in_panel=false，
+    # 否则「762 条定义」会被误当成 762 个可评估因子。
+    panel_cols = _panel_columns()
+    for e in entries:
+        e["schema"] = "tsp.factor.v2"
+        e["frequency"] = "1d"
+        e["adjust_basis"] = ADJUST_BASIS_FACTOR
+        e["panel_column"] = _panel_column(e, panel_cols)
+        e["panel_table"] = "factor_values" if e["panel_column"] else None
+        e["in_panel"] = e["panel_column"] is not None
+    n_in = sum(1 for e in entries if e["in_panel"])
+    print(f"panel_column 解析: {n_in}/{len(entries)} 命中面板列")
 
     # redundancy 必须持久化回真相源：`factor_api.redundancy_map()` 读的是
     # registry/factor_definitions.json 而不是 out/*.json。此前只写 out/，
@@ -233,7 +271,8 @@ def main() -> int:
         "duplicates_as_alias": dup_notes,
         "fields": ["id", "name", "aliases", "family", "definition", "formula", "implementation",
                    "params", "data_source", "units", "lookback", "causal", "tv_origin",
-                   "redundancy", "audit_status", "version"],
+                   "redundancy", "audit_status", "version", "schema", "frequency",
+                   "adjust_basis", "panel_column", "panel_table", "in_panel"],
         "entries": entries,
     }
     (OUT / "r16_factor_dictionary.json").write_text(
@@ -250,25 +289,28 @@ def main() -> int:
              "| params | 参数空间 min/max/step/default |", "| data_source | 输入字段 |", "| units | 单位 |",
              "| lookback | 最小回看 |", "| causal | 是否因果 |", "| tv_origin | TV 来源 id |",
              "| redundancy | 与哪些因子 \\|ρ\\|>0.8 |", "| audit_status | 已审计/待审计/废弃 |", "| version | 版本 |",
+             "| schema | 条目 schema 版本（tsp.factor.v2） |", "| frequency | 计算频率 |",
+             "| adjust_basis | 复权口径 |", "| panel_column | 对应的 factor_values 列名 |",
+             "| panel_table | 所在面板表 |", "| in_panel | 是否真有面板列（false=不可评估） |",
              "", "## 重复 / 线性等价 → alias", "", "| primary | alias | 说明 |", "|---|---|---|"]
     for x in dup_notes:
         lines.append(f"| {x['primary']} | {', '.join(x['alias'])} | {x['note']} |")
     lines += ["", "## 各族条目数", "", "| family | n |", "|---|---|"]
     for f, n in Counter(e["family"] for e in entries).most_common():
         lines.append(f"| {f} | {n} |")
-    lines += ["", "## uf_* 因子（433）", "", "| id | family | definition | units | lookback | causal |", "|---|---|---|---|---|---|"]
+    lines += ["", f"## uf_* 因子（{counts.get('uf', 0)}）", "", "| id | family | definition | units | lookback | causal |", "|---|---|---|---|---|---|"]
     for e in entries:
         if e["kind"] == "uf":
             d = (e["definition"] or "").replace("|", "/")[:60]
             lines.append(f"| {e['id']} | {e['family']} | {d} | {e['units']} | {e['lookback']} | {e['causal']} |")
-    lines += ["", "## TV 因子（77）", "", "| id | aliases | family | definition | implementation | params |", "|---|---|---|---|---|---|"]
+    lines += ["", f"## TV 因子（{counts.get('tv', 0)}，panel 无列 → in_panel=false）", "", "| id | aliases | family | definition | implementation | params |", "|---|---|---|---|---|---|"]
     for e in entries:
         if e["kind"] == "tv":
             lines.append(f"| {e['id']} | {', '.join(e['aliases'])[:40]} | {e['family']} | {e['definition'][:50]} | {e['implementation']} | {json.dumps(e['params'], ensure_ascii=False)[:80]} |")
-    lines += ["", "## std_* 基础因子（103）", "", "| id | aliases | units | definition |", "|---|---|---|---|"]
+    lines += ["", f"## std_* 基础因子（{counts.get('base', 0)}）", "", "| id | aliases | units | panel_column | definition |", "|---|---|---|---|---|"]
     for e in entries:
         if e["kind"] == "base":
-            lines.append(f"| {e['id']} | {', '.join(e['aliases'])} | {e['units']} | {e['definition']} |")
+            lines.append(f"| {e['id']} | {', '.join(e['aliases'])} | {e['units']} | {e.get('panel_column') or '-'} | {e['definition']} |")
     (HERE / "FACTOR_DICTIONARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # 生成的 drift 测试

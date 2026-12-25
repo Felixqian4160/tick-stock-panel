@@ -1,5 +1,6 @@
 {
  "schema": "hermes_bridge.field_definitions.v1",
+ "timezone": "Asia/Shanghai",
  "round": "R16B",
  "note": "单一真相源：列集来自实际 parquet schema（actual_schemas），元数据来自本脚本的 CORE 表 + factor dictionary",
  "layers": {
@@ -7,7 +8,7 @@
   "L1": "标准化日线（复权价、volume=股、amount=元、symbol=CODE.EXCH）",
   "L2": "富化层（+ raw_* / turnover_rate / 涨跌停计数 / quote_ts / 财务）",
   "L3": "按年分片 + PIT 宇宙过滤 + mkt_ret_1d",
-  "L4": "因子值面板（+ 89 内置 + 433 uf_*）；侧的 ext_data 评分表"
+  "L4": "因子值面板（内置因子 + uf_* 自定义因子，具体条目数见 FACTOR_DICTIONARY.md）；侧的 ext_data 评分表"
  },
  "n_tables": 19,
  "n_fields": 806,
@@ -17,6 +18,11 @@
    "layer": "L1 辅表",
    "adjust_basis": "既有源站累积 adj_factor 也有派生 ex_factor",
    "missing_semantics": "覆盖全市场约 15,013,848 行",
+   "frequency": "1d（事件+日频）",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 10,
    "columns": {
     "symbol": {
@@ -155,6 +161,11 @@
    "layer": "L4 侧表",
    "adjust_basis": "-",
    "missing_semantics": "按日期分区；缺失日期=无数据",
+   "frequency": "1d（按日分区）",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 3,
    "columns": {
     "symbol": {
@@ -203,6 +214,11 @@
    "layer": "L4 侧表",
    "adjust_basis": "-",
    "missing_semantics": "按日期分区；缺失日期=无数据",
+   "frequency": "1d（按日分区）",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 0,
    "columns": {}
   },
@@ -211,6 +227,11 @@
    "layer": "L4 侧表",
    "adjust_basis": "-",
    "missing_semantics": "按日期分区；缺失日期=无数据",
+   "frequency": "1d（按日分区）",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 5,
    "columns": {
     "股票代码": {
@@ -283,6 +304,11 @@
    "layer": "L4 侧表",
    "adjust_basis": "-",
    "missing_semantics": "按日期分区；缺失日期=无数据",
+   "frequency": "1d（按日分区）",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 5,
    "columns": {
     "股票代码": {
@@ -355,6 +381,11 @@
    "layer": "L4",
    "adjust_basis": "同 yearly + 因子列",
    "missing_semantics": "NaN=因子暖机不足/无数据；不在行=不在 PIT 宇宙",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 546,
    "columns": {
     "symbol": {
@@ -516,7 +547,7 @@
      "unit": "%",
      "adjust_basis": "-",
      "definition": "换手率（百分比；5.0=5%）",
-     "formula_if_derived": "volume * 100 / float_shares",
+     "formula_if_derived": "volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐）",
      "lookback": 0,
      "causal": true,
      "missing_semantics": "",
@@ -566,7 +597,9 @@
       "std_quote_ts"
      ],
      "audit_status": "有已知缺口",
-     "version": "r16b.1"
+     "version": "r16b.1",
+     "epoch_unit": "ms",
+     "timezone": "Asia/Shanghai"
     },
     "mkt_ret_1d": {
      "unit": "比例",
@@ -8009,6 +8042,11 @@
    "layer": "L4",
    "adjust_basis": "同 yearly + 中间量列",
    "missing_semantics": "NaN=暖机不足",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 101,
    "columns": {
     "symbol": {
@@ -9433,6 +9471,12 @@
    "layer": "L2 财务",
    "adjust_basis": "-",
    "missing_semantics": "去重后 288,445 行",
+   "frequency": "1q+event",
+   "dedup_key": [
+    "symbol",
+    "period_end",
+    "announce_date"
+   ],
    "n_columns": 11,
    "columns": {
     "symbol": {
@@ -9581,6 +9625,12 @@
    "layer": "L2 财务",
    "adjust_basis": "-",
    "missing_semantics": "去重后 317,625 行",
+   "frequency": "1q+event",
+   "dedup_key": [
+    "symbol",
+    "period_end",
+    "announce_date"
+   ],
    "n_columns": 9,
    "columns": {
     "symbol": {
@@ -9705,6 +9755,12 @@
    "layer": "L2 财务",
    "adjust_basis": "-",
    "missing_semantics": "去重后 357,256 行",
+   "frequency": "1q+event",
+   "dedup_key": [
+    "symbol",
+    "period_end",
+    "announce_date"
+   ],
    "n_columns": 16,
    "columns": {
     "symbol": {
@@ -9913,6 +9969,12 @@
    "layer": "L2 财务",
    "adjust_basis": "-",
    "missing_semantics": "按 (symbol, period_end, announce_date) 去重后 267,679 行",
+   "frequency": "1q+event",
+   "dedup_key": [
+    "symbol",
+    "period_end",
+    "announce_date"
+   ],
    "n_columns": 16,
    "columns": {
     "symbol": {
@@ -10121,6 +10183,12 @@
    "layer": "L2 财务",
    "adjust_basis": "-",
    "missing_semantics": "299,764 行",
+   "frequency": "1q+event",
+   "dedup_key": [
+    "symbol",
+    "period_end",
+    "announce_date"
+   ],
    "n_columns": 4,
    "columns": {
     "symbol": {
@@ -10185,6 +10253,10 @@
    "layer": "L0 维表",
    "adjust_basis": "-",
    "missing_semantics": "5931 行；limit_up/limit_down 全空（设计）",
+   "frequency": "静态维表（日更）",
+   "dedup_key": [
+    "symbol"
+   ],
    "n_columns": 13,
    "columns": {
     "symbol": {
@@ -10353,6 +10425,11 @@
    "layer": "L1",
    "adjust_basis": "复权价（ex_factor）",
    "missing_semantics": "停牌=无行；该日不在 PIT 宇宙=无行",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 9,
    "columns": {
     "symbol": {
@@ -10480,7 +10557,9 @@
       "std_quote_ts"
      ],
      "audit_status": "有已知缺口",
-     "version": "r16b.1"
+     "version": "r16b.1",
+     "epoch_unit": "ms",
+     "timezone": "Asia/Shanghai"
     }
    }
   },
@@ -10489,6 +10568,11 @@
    "layer": "L2",
    "adjust_basis": "复权价 + raw_* 原始价并存",
    "missing_semantics": "停牌=无行；quote_ts 多为 null",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 15,
    "columns": {
     "symbol": {
@@ -10650,7 +10734,7 @@
      "unit": "%",
      "adjust_basis": "-",
      "definition": "换手率（百分比；5.0=5%）",
-     "formula_if_derived": "volume * 100 / float_shares",
+     "formula_if_derived": "volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐）",
      "lookback": 0,
      "causal": true,
      "missing_semantics": "",
@@ -10700,7 +10784,9 @@
       "std_quote_ts"
      ],
      "audit_status": "有已知缺口",
-     "version": "r16b.1"
+     "version": "r16b.1",
+     "epoch_unit": "ms",
+     "timezone": "Asia/Shanghai"
     }
    }
   },
@@ -10709,6 +10795,11 @@
    "layer": "L0",
    "adjust_basis": "未复权（源站原样）",
    "missing_semantics": "缺失日期=未同步（12-15~12-18 缺）",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 11,
    "columns": {
     "ts_code": {
@@ -10864,6 +10955,11 @@
    "layer": "L1(ETF)",
    "adjust_basis": "复权价",
    "missing_semantics": "仅 2025-08-04 起 335 个分区",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 8,
    "columns": {
     "symbol": {
@@ -10986,6 +11082,11 @@
    "layer": "L1(指数)",
    "adjust_basis": "复权价",
    "missing_semantics": "仅 2025-08-04 起 335 个分区",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 8,
    "columns": {
     "symbol": {
@@ -11108,6 +11209,11 @@
    "layer": "L3",
    "adjust_basis": "同 enriched + mkt_ret_1d",
    "missing_semantics": "按 PIT 宇宙过滤；停牌=无行",
+   "frequency": "1d",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
    "n_columns": 16,
    "columns": {
     "symbol": {
@@ -11269,7 +11375,7 @@
      "unit": "%",
      "adjust_basis": "-",
      "definition": "换手率（百分比；5.0=5%）",
-     "formula_if_derived": "volume * 100 / float_shares",
+     "formula_if_derived": "volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐）",
      "lookback": 0,
      "causal": true,
      "missing_semantics": "",
@@ -11319,7 +11425,9 @@
       "std_quote_ts"
      ],
      "audit_status": "有已知缺口",
-     "version": "r16b.1"
+     "version": "r16b.1",
+     "epoch_unit": "ms",
+     "timezone": "Asia/Shanghai"
     },
     "mkt_ret_1d": {
      "unit": "比例",

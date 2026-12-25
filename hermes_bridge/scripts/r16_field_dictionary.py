@@ -38,6 +38,45 @@ def _f(unit, adj, defn, formula="", lookback=0, causal=True, miss="", aliases=No
                 aliases=aliases or [], audit_status=audit, version=VERSION)
 
 
+# ---- A1/A3：表级频率与去重键（审计缺口 A1/A3） ----
+# 规则化而非逐表硬编码：新增表若落不进规则会直接抛异常，不会静默得到错元数据。
+_SYMBOL_DATE = ["symbol", "date"]
+_FIN_KEY = ["symbol", "period_end", "announce_date"]
+
+
+def _frequency_of(name: str) -> str:
+    if name.startswith("financials_"):
+        return "1q+event"
+    if name == "instruments":
+        return "静态维表（日更）"
+    if name.startswith("ext_data/"):
+        return "1d（按日分区）"
+    if name == "adj_factor":
+        return "1d（事件+日频）"
+    if name in ("kline_daily", "kline_daily_raw", "kline_daily_enriched", "yearly",
+                "factor_values", "factor_values_mid", "kline_etf_daily", "kline_index_daily"):
+        return "1d"
+    raise ValueError(f"未登记频率的表: {name}")
+
+
+def _dedup_key_of(name: str) -> list[str]:
+    if name.startswith("financials_"):
+        return list(_FIN_KEY)
+    if name == "instruments":
+        return ["symbol"]
+    if name in ("kline_daily", "kline_daily_raw", "kline_daily_enriched", "yearly",
+                "factor_values", "factor_values_mid", "kline_etf_daily", "kline_index_daily",
+                "adj_factor") or name.startswith("ext_data/"):
+        return list(_SYMBOL_DATE)
+    raise ValueError(f"未登记去重键的表: {name}")
+
+
+# A2：列级时间语义（quote_ts 是 epoch 毫秒，不是字符串）
+COLUMN_EXTRA = {
+    "quote_ts": {"epoch_unit": "ms", "timezone": "Asia/Shanghai"},
+}
+
+
 O_ = "复权价（raw × ex_factor；ex_factor 为除权日归一前复权）"
 
 CORE = {
@@ -54,7 +93,7 @@ CORE = {
     "raw_close": _f("元", "未复权", "未复权收盘价（源站原始价）", aliases=["std_raw_close"]),
     "raw_high": _f("元", "未复权", "未复权最高价", aliases=["std_raw_high"]),
     "raw_low": _f("元", "未复权", "未复权最低价", aliases=["std_raw_low"]),
-    "turnover_rate": _f("%", D, "换手率（百分比；5.0=5%）", "volume * 100 / float_shares", aliases=["std_turnover_rate"]),
+    "turnover_rate": _f("%", D, "换手率（百分比；5.0=5%）", "volume(股) / float_shares(股) * 100（float_shares 由 financials_shares 万股×1e4 按 announce_date 因果对齐）", aliases=["std_turnover_rate"]),
     "consecutive_limit_ups": _f("天", D, "连续涨停天数（0=非涨停）", aliases=["std_consecutive_limit_ups"]),
     "consecutive_limit_downs": _f("天", D, "连续跌停天数（0=非跌停）", aliases=["std_consecutive_limit_downs"]),
     "quote_ts": _f("epoch", D, "行情快照时间戳（源站报价时间；停牌/无快照为 null）", miss="大量 null；部分分区缺该列（schema 漂移）", aliases=["std_quote_ts"], audit="有已知缺口"),
@@ -182,7 +221,7 @@ LAYERS = {
     "L1": "标准化日线（复权价、volume=股、amount=元、symbol=CODE.EXCH）",
     "L2": "富化层（+ raw_* / turnover_rate / 涨跌停计数 / quote_ts / 财务）",
     "L3": "按年分片 + PIT 宇宙过滤 + mkt_ret_1d",
-    "L4": "因子值面板（+ 89 内置 + 433 uf_*）；侧的 ext_data 评分表",
+    "L4": "因子值面板（内置因子 + uf_* 自定义因子，具体条目数见 FACTOR_DICTIONARY.md）；侧的 ext_data 评分表",
 }
 
 
@@ -278,12 +317,18 @@ def build_source() -> dict:
     tables: dict[str, dict] = {}
     for name, meta in TABLES.items():
         cols = act.get(name, {})
+        cols_meta = {c: {**_meta(c, fidx), **TABLE_COLUMN_OVERRIDES.get((name, c), {})}
+                     for c in cols}
+        for c, extra in COLUMN_EXTRA.items():
+            if c in cols_meta:
+                cols_meta[c].update(extra)
         tables[name] = {
             "path": meta["path"], "layer": meta["layer"], "adjust_basis": meta["adjust_basis"],
             "missing_semantics": meta["missing_semantics"],
+            "frequency": _frequency_of(name),
+            "dedup_key": _dedup_key_of(name),
             "n_columns": len(cols),
-            "columns": {c: {**_meta(c, fidx), **TABLE_COLUMN_OVERRIDES.get((name, c), {})}
-                    for c in cols},
+            "columns": cols_meta,
         }
     # financials: adjust layer key prefix mapping done above via TABLES names
     # ext_data
@@ -301,12 +346,15 @@ def build_source() -> dict:
             "path": f"data/ext_data/{name}/timeseries/date=*/part.parquet",
             "layer": "L4 侧表", "adjust_basis": D,
             "missing_semantics": "按日期分区；缺失日期=无数据",
+            "frequency": _frequency_of(f"ext_data/{name}"),
+            "dedup_key": _dedup_key_of(f"ext_data/{name}"),
             "n_columns": len(cols),
             "columns": {c: dict(ext_meta.get(c, _meta(c, fidx))) for c in cols},
         }
     tables_sorted = dict(sorted(tables.items()))
     return {
         "schema": "hermes_bridge.field_definitions.v1",
+        "timezone": "Asia/Shanghai",
         "round": "R16B",
         "note": "单一真相源：列集来自实际 parquet schema（actual_schemas），元数据来自本脚本的 CORE 表 + factor dictionary",
         "layers": LAYERS,
@@ -359,16 +407,21 @@ def generate() -> int:
     lines = ["# DATA_FIELD_DICTIONARY — R16B 字段字典", "",
              f"> 单一真相源 `registry/field_definitions.json`（{src['n_tables']} 张表 / {src['n_fields']} 个字段）",
              "> 由 `scripts/r16_field_dictionary.py --generate` 生成；`--check` 断言与 parquet 列集一致。", "",
+             f"timezone: **{src.get('timezone', '')}**（全局；epoch 列另见 epoch_unit）", "",
              "## 数据分层", ""]
     for k, v in src["layers"].items():
         lines.append(f"- **{k}** — {v}")
-    lines += ["", "## 表清单", "", "| 表 | 层 | 列数 | 路径 |", "|---|---|---:|---|"]
+    lines += ["", "## 表清单", "", "| 表 | 层 | 频率 | 去重键 | 列数 | 路径 |",
+              "|---|---|---|---|---:|---|"]
     for tname, t in src["tables"].items():
-        lines.append(f"| {tname} | {t.get('layer','')} | {len(t['columns'])} | `{t.get('path','')}` |")
+        dk = ",".join(t.get("dedup_key") or [])
+        lines.append(f"| {tname} | {t.get('layer','')} | {t.get('frequency','')} | {dk} | {len(t['columns'])} | `{t.get('path','')}` |")
     lines.append("")
     for tname, t in src["tables"].items():
         lines += ["", f"## {tname}", "",
-                  f"layer=`{t.get('layer','')}` · adjust_basis={t.get('adjust_basis','')} · missing={t.get('missing_semantics','')}", "",
+                  f"layer=`{t.get('layer','')}` · frequency={t.get('frequency','')} · "
+                  f"dedup_key={','.join(t.get('dedup_key') or [])} · "
+                  f"adjust_basis={t.get('adjust_basis','')} · missing={t.get('missing_semantics','')}", "",
                   "| column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |",
                   "|---|---|---|---|---|---|---|---:|---|---|---|---|---|"]
         for col, m in t["columns"].items():

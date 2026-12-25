@@ -15,32 +15,32 @@ timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
 
 ## 表清单
 
-| 表 | 层 | 频率 | 去重键 | 列数 | 路径 |
-|---|---|---|---|---:|---|
-| adj_factor | L1 辅表 | 1d（事件+日频） | symbol,date | 10 | `data/adj_factor/all.parquet` |
-| ext_data/dyn_ic_score | L4 侧表 | 1d（按日分区） | symbol,date | 3 | `data/ext_data/dyn_ic_score/timeseries/date=*/part.parquet` |
-| ext_data/ext_auction_scan | L4 侧表 | 1d（按日分区） | symbol,date | 0 | `data/ext_data/ext_auction_scan/timeseries/date=*/part.parquet` |
-| ext_data/ext_gn_ths | L4 侧表 | 1d（按日分区） | symbol,date | 5 | `data/ext_data/ext_gn_ths/timeseries/date=*/part.parquet` |
-| ext_data/ext_hy_ths | L4 侧表 | 1d（按日分区） | symbol,date | 5 | `data/ext_data/ext_hy_ths/timeseries/date=*/part.parquet` |
-| factor_values | L4 | 1d | symbol,date | 546 | `data/factor_values/{year}.parquet` |
-| factor_values_mid | L4 | 1d | symbol,date | 101 | `data/factor_values_mid/{year}.parquet` |
-| financials_balance_sheet | L2 财务 | 1q+event | symbol,period_end,announce_date | 11 | `data/financials/balance_sheet/part.parquet` |
-| financials_cash_flow | L2 财务 | 1q+event | symbol,period_end,announce_date | 9 | `data/financials/cash_flow/part.parquet` |
-| financials_income | L2 财务 | 1q+event | symbol,period_end,announce_date | 16 | `data/financials/income/part.parquet` |
-| financials_metrics | L2 财务 | 1q+event | symbol,period_end,announce_date | 16 | `data/financials/metrics/part.parquet` |
-| financials_shares | L2 财务 | 1q+event | symbol,period_end,announce_date | 4 | `data/financials/shares/part.parquet` |
-| instruments | L0 维表 | 静态维表（日更） | symbol | 13 | `data/instruments/instruments.parquet` |
-| kline_daily | L1 | 1d | symbol,date | 9 | `data/kline_daily/date=*/part.parquet` |
-| kline_daily_enriched | L2 | 1d | symbol,date | 15 | `data/kline_daily_enriched/date=*/part.parquet` |
-| kline_daily_raw | L0 | 1d | symbol,date | 11 | `data/kline_daily_raw/date=*/part.parquet` |
-| kline_etf_daily | L1(ETF) | 1d | symbol,date | 8 | `data/kline_etf_daily/date=*/part.parquet` |
-| kline_index_daily | L1(指数) | 1d | symbol,date | 8 | `data/kline_index_daily/date=*/part.parquet` |
-| yearly | L3 | 1d | symbol,date | 16 | `data/yearly/{year}.parquet` |
+| 表 | 层 | 频率 | 去重键 | PIT | 列数 | 路径 |
+|---|---|---|---|---|---:|---|
+| adj_factor | L1 辅表 | 1d（事件+日频） | symbol,date | n/a | 10 | `data/adj_factor/all.parquet` |
+| ext_data/dyn_ic_score | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 3 | `data/ext_data/dyn_ic_score/timeseries/date=*/part.parquet` |
+| ext_data/ext_auction_scan | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 0 | `data/ext_data/ext_auction_scan/timeseries/date=*/part.parquet` |
+| ext_data/ext_gn_ths | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 5 | `data/ext_data/ext_gn_ths/timeseries/date=*/part.parquet` |
+| ext_data/ext_hy_ths | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 5 | `data/ext_data/ext_hy_ths/timeseries/date=*/part.parquet` |
+| factor_values | L4 | 1d | symbol,date | n/a | 546 | `data/factor_values/{year}.parquet` |
+| factor_values_mid | L4 | 1d | symbol,date | n/a | 101 | `data/factor_values_mid/{year}.parquet` |
+| financials_balance_sheet | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 11 | `data/financials/balance_sheet/part.parquet` |
+| financials_cash_flow | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 9 | `data/financials/cash_flow/part.parquet` |
+| financials_income | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 16 | `data/financials/income/part.parquet` |
+| financials_metrics | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 16 | `data/financials/metrics/part.parquet` |
+| financials_shares | L2 财务 | 1q+event | symbol,period_end,announce_date | period_end(近似，非真实披露日) | 4 | `data/financials/shares/part.parquet` |
+| instruments | L0 维表 | 静态维表（日更） | symbol | n/a | 13 | `data/instruments/instruments.parquet` |
+| kline_daily | L1 | 1d | symbol,date | n/a | 9 | `data/kline_daily/date=*/part.parquet` |
+| kline_daily_enriched | L2 | 1d | symbol,date | n/a | 15 | `data/kline_daily_enriched/date=*/part.parquet` |
+| kline_daily_raw | L0 | 1d | symbol,date | n/a | 11 | `data/kline_daily_raw/date=*/part.parquet` |
+| kline_etf_daily | L1(ETF) | 1d | symbol,date | n/a | 8 | `data/kline_etf_daily/date=*/part.parquet` |
+| kline_index_daily | L1(指数) | 1d | symbol,date | n/a | 8 | `data/kline_index_daily/date=*/part.parquet` |
+| yearly | L3 | 1d | symbol,date | n/a | 16 | `data/yearly/{year}.parquet` |
 
 
 ## adj_factor
 
-layer=`L1 辅表` · frequency=1d（事件+日频） · dedup_key=symbol,date · adjust_basis=既有源站累积 adj_factor 也有派生 ex_factor · missing=覆盖全市场约 15,013,848 行
+layer=`L1 辅表` · frequency=1d（事件+日频） · dedup_key=symbol,date · pit=n/a · adjust_basis=既有源站累积 adj_factor 也有派生 ex_factor · missing=覆盖全市场约 15,013,848 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -57,7 +57,7 @@ layer=`L1 辅表` · frequency=1d（事件+日频） · dedup_key=symbol,date ·
 
 ## ext_data/dyn_ic_score
 
-layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · pit=n/a · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -67,14 +67,14 @@ layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · 
 
 ## ext_data/ext_auction_scan
 
-layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · pit=n/a · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
 
 ## ext_data/ext_gn_ths
 
-layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · pit=n/a · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -86,7 +86,7 @@ layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · 
 
 ## ext_data/ext_hy_ths
 
-layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · adjust_basis=- · missing=按日期分区；缺失日期=无数据
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · pit=n/a · adjust_basis=- · missing=按日期分区；缺失日期=无数据
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -98,7 +98,7 @@ layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · 
 
 ## factor_values
 
-layer=`L4` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 yearly + 因子列 · missing=NaN=因子暖机不足/无数据；不在行=不在 PIT 宇宙
+layer=`L4` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=同 yearly + 因子列 · missing=NaN=因子暖机不足/无数据；不在行=不在 PIT 宇宙
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -194,32 +194,32 @@ c5 = (mxy0 - mx0 * my0) / (sx0 * sy0)
 raw = -1 * c5.rolling_max(3, min_samples=2).over("symbol")
 raw
  | 5 | Y | NaN=暖机不足/无数据 | A2-alpha026_v2 | 静态审计 | 1 |
-| uf_csr_open | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(open) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_开盘 | 未审计 | 1 |
-| uf_csr_volume | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(volume) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_成交量 | 未审计 | 1 |
-| uf_csr_low | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(low) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_最低 | 未审计 | 1 |
-| uf_alpha101_007 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(ts_mean(volume, 20) < volume, -1 * ts_rank(abs(ts_delta(close, 7)), 60) * sign(ts_delta(close, 7)), -1) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_007 放量反转 | 未审计 | 1 |
-| uf_alpha101_009 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(0 < ts_min(ts_delta(close, 1), 5), ts_delta(close, 1), if_else(ts_max(ts_delta(close, 1), 5) < 0, ts_delta(close, 1), -ts_delta(close, 1))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_009 短期动量 | 未审计 | 1 |
+| uf_csr_open | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open) | rank(open) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_开盘 | 未审计 | 1 |
+| uf_csr_volume | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(volume) | rank(volume) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_成交量 | 未审计 | 1 |
+| uf_csr_low | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(low) | rank(low) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_最低 | 未审计 | 1 |
+| uf_alpha101_007 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_mean(volume, 20) < volume, -1 * ts_rank(abs(ts_delta(close, 7)), 60) * sign(ts_delta(close, 7)), -1) | if_else(ts_mean(volume, 20) < volume, -1 * ts_rank(abs(ts_delta(close, 7)), 60) * sign(ts_delta(close, 7)), -1) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_007 放量反转 | 未审计 | 1 |
+| uf_alpha101_009 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(0 < ts_min(ts_delta(close, 1), 5), ts_delta(close, 1), if_else(ts_max(ts_delta(close, 1), 5) < 0, ts_delta(close | if_else(0 < ts_min(ts_delta(close, 1), 5), ts_delta(close, 1), if_else(ts_max(ts_delta(close, 1), 5) < 0, ts_delta(close, 1), -ts_delta(close, 1))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_009 短期动量 | 未审计 | 1 |
 | uf_alpha101_010 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 由 factorlib/alpha/alpha010.py 等价改写，并与其 compute() 逐值/秩比对通过 | c = ctx.col("close")
 d1 = c - c.shift(1).over("symbol")
 mx = d1.rolling_max(4, min_samples=4).over("symbol")
 mn = d1.rolling_min(4, min_samples=4).over("symbol")
 pl.when(mx < 0.0).then(d1).otherwise(pl.when(mn > 0.0).then(d1).otherwise(-1.0 * d1)) | 4 | Y | NaN=暖机不足/无数据 | Alpha010 趋势确认变化 | 值级审计 | 1 |
-| uf_alpha101_012 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | sign(ts_delta(volume,1)) * (-1 * ts_delta(close,1)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_012 量价方向 | 未审计 | 1 |
-| uf_csr_close | Float64 | 无量纲 | - | L4 | 两段注册试验 | rank(close) | 0 | Y | NaN=暖机不足/无数据 | 收盘截面排名 | 值级审计 | 1 |
-| uf_csr_high | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(high) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_最高 | 未审计 | 1 |
-| uf_alpha101_018 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_std(abs(close - open), 5) + (close - open) + ts_corr(close, open, 10)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_018 日内反转 | 未审计 | 2 |
-| uf_alpha101_019 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (-1 * sign(close - ts_delay(close, 7) + ts_delta(close, 7))) * (1 + rank(1 + ts_sum(change_pct, 250))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_019 长期反转 | 未审计 | 1 |
-| uf_alpha101_020 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (-1 * rank(open - ts_delay(high, 1))) * rank(open - ts_delay(close, 1)) * rank(open - ts_delay(low, 1)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_020 跳空反转 | 未审计 | 1 |
-| uf_alpha101_021 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(ts_sum(close,8)/8 + ts_std(close,8) < ts_sum(close,2)/2, -1, if_else(ts_sum(close,2)/2 < ts_sum(close,8)/8 - ts_std(close,8), 1, if_else(volume/ts_mean(amount,20) >= 1, 1, -1))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_021 波动动量切换 | 未审计 | 1 |
-| uf_alpha101_028 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | scale(ts_corr(ts_mean(volume, 20), low, 5) + (high + low) / 2 - close) | 0 | Y | NaN=暖机不足/无数据 | A101-28 | 未审计 | 1 |
-| uf_alpha101_030 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (1 - rank(sign(ts_delta(close,1)) + sign(ts_delta(close,2)) + sign(ts_delta(close,3)))) * ts_sum(volume, 5) / ts_sum(volume, 20) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_030 量能方向 | 未审计 | 1 |
-| uf_alpha101_032 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | scale((ts_sum(close, 7) / 7 - close)) + 20 * scale(ts_corr((amount / (volume * 100)), ts_delay(close, 5), 230)) | 0 | Y | NaN=暖机不足/无数据 | A101-32 | 未审计 | 1 |
-| uf_alpha101_034 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank((1 - rank(ts_std(change_pct, 2) / ts_std(change_pct, 5))) + (1 - rank(ts_delta(close, 1)))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_034 波动比反转 | 未审计 | 1 |
-| uf_alpha101_036 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | 2.21 * rank(ts_corr((close - open), ts_delay(volume, 1), 15)) + 0.7 * rank(open - close) + 0.73 * rank(ts_rank(ts_delay(-1 * (close / ts_delay(close, 1) - 1), 6), 5)) + rank(abs(ts_corr((amount / (volume * 100)), ts_mean(volume, 20), 6))) + 0.6 * rank((ts_sum(close, 200) / 200 - open) * (close - open)) | 0 | Y | NaN=暖机不足/无数据 | A101-36 | 未审计 | 1 |
-| uf_alpha101_037 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(ts_delay(open - close, 1), close, 200)) + rank(open - close) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_037 开收时序 | 未审计 | 1 |
-| uf_alpha101_038 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_rank(close, 10)) * rank(close / open) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_038 收盘反转 | 未审计 | 1 |
-| uf_alpha101_039 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_delta(close, 7) * (1 - rank(decay_linear(volume / ts_mean(volume, 20), 9)))) * (1 + rank(ts_sum(change_pct, 250))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_039 缩量反转 | 未审计 | 1 |
-| uf_alpha101_045 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * (rank(ts_sum(ts_delay(close, 5), 20) / 20) * ts_corr(close, volume, 2) * rank(ts_corr(ts_sum(close, 5), ts_sum(close, 20), 2))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_045 量价多层 | 未审计 | 1 |
+| uf_alpha101_012 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：sign(ts_delta(volume,1)) * (-1 * ts_delta(close,1)) | sign(ts_delta(volume,1)) * (-1 * ts_delta(close,1)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_012 量价方向 | 未审计 | 1 |
+| uf_csr_close | Float64 | 无量纲 | 复权价（同列 close） | L4 | 两段注册试验 | rank(close) | 0 | Y | NaN=暖机不足/无数据 | 收盘截面排名 | 值级审计 | 1 |
+| uf_csr_high | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(high) | rank(high) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_最高 | 未审计 | 1 |
+| uf_alpha101_018 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_std(abs(close - open), 5) + (close - open) + ts_corr(close, open, 10)) | -1 * rank(ts_std(abs(close - open), 5) + (close - open) + ts_corr(close, open, 10)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_018 日内反转 | 未审计 | 2 |
+| uf_alpha101_019 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * sign(close - ts_delay(close, 7) + ts_delta(close, 7))) * (1 + rank(1 + ts_sum(change_pct, 250))) | (-1 * sign(close - ts_delay(close, 7) + ts_delta(close, 7))) * (1 + rank(1 + ts_sum(change_pct, 250))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_019 长期反转 | 未审计 | 1 |
+| uf_alpha101_020 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * rank(open - ts_delay(high, 1))) * rank(open - ts_delay(close, 1)) * rank(open - ts_delay(low, 1)) | (-1 * rank(open - ts_delay(high, 1))) * rank(open - ts_delay(close, 1)) * rank(open - ts_delay(low, 1)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_020 跳空反转 | 未审计 | 1 |
+| uf_alpha101_021 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_sum(close,8)/8 + ts_std(close,8) < ts_sum(close,2)/2, -1, if_else(ts_sum(close,2)/2 < ts_sum(close,8)/8 - ts_ | if_else(ts_sum(close,8)/8 + ts_std(close,8) < ts_sum(close,2)/2, -1, if_else(ts_sum(close,2)/2 < ts_sum(close,8)/8 - ts_std(close,8), 1, if_else(volume/ts_mean(amount,20) >= 1, 1, -1))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_021 波动动量切换 | 未审计 | 1 |
+| uf_alpha101_028 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：scale(ts_corr(ts_mean(volume, 20), low, 5) + (high + low) / 2 - close) | scale(ts_corr(ts_mean(volume, 20), low, 5) + (high + low) / 2 - close) | 0 | Y | NaN=暖机不足/无数据 | A101-28 | 未审计 | 1 |
+| uf_alpha101_030 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(1 - rank(sign(ts_delta(close,1)) + sign(ts_delta(close,2)) + sign(ts_delta(close,3)))) * ts_sum(volume, 5) / ts_sum(vol | (1 - rank(sign(ts_delta(close,1)) + sign(ts_delta(close,2)) + sign(ts_delta(close,3)))) * ts_sum(volume, 5) / ts_sum(volume, 20) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_030 量能方向 | 未审计 | 1 |
+| uf_alpha101_032 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：scale((ts_sum(close, 7) / 7 - close)) + 20 * scale(ts_corr((amount / (volume * 100)), ts_delay(close, 5), 230)) | scale((ts_sum(close, 7) / 7 - close)) + 20 * scale(ts_corr((amount / (volume * 100)), ts_delay(close, 5), 230)) | 0 | Y | NaN=暖机不足/无数据 | A101-32 | 未审计 | 1 |
+| uf_alpha101_034 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((1 - rank(ts_std(change_pct, 2) / ts_std(change_pct, 5))) + (1 - rank(ts_delta(close, 1)))) | rank((1 - rank(ts_std(change_pct, 2) / ts_std(change_pct, 5))) + (1 - rank(ts_delta(close, 1)))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_034 波动比反转 | 未审计 | 1 |
+| uf_alpha101_036 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：2.21 * rank(ts_corr((close - open), ts_delay(volume, 1), 15)) + 0.7 * rank(open - close) + 0.73 * rank(ts_rank(ts_delay( | 2.21 * rank(ts_corr((close - open), ts_delay(volume, 1), 15)) + 0.7 * rank(open - close) + 0.73 * rank(ts_rank(ts_delay(-1 * (close / ts_delay(close, 1) - 1), 6), 5)) + rank(abs(ts_corr((amount / (volume * 100)), ts_mean(volume, 20), 6))) + 0.6 * rank((ts_sum(close, 200) / 200 - open) * (close - open)) | 0 | Y | NaN=暖机不足/无数据 | A101-36 | 未审计 | 1 |
+| uf_alpha101_037 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(ts_delay(open - close, 1), close, 200)) + rank(open - close) | rank(ts_corr(ts_delay(open - close, 1), close, 200)) + rank(open - close) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_037 开收时序 | 未审计 | 1 |
+| uf_alpha101_038 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_rank(close, 10)) * rank(close / open) | -1 * rank(ts_rank(close, 10)) * rank(close / open) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_038 收盘反转 | 未审计 | 1 |
+| uf_alpha101_039 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_delta(close, 7) * (1 - rank(decay_linear(volume / ts_mean(volume, 20), 9)))) * (1 + rank(ts_sum(change_pct, | -1 * rank(ts_delta(close, 7) * (1 - rank(decay_linear(volume / ts_mean(volume, 20), 9)))) * (1 + rank(ts_sum(change_pct, 250))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_039 缩量反转 | 未审计 | 1 |
+| uf_alpha101_045 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * (rank(ts_sum(ts_delay(close, 5), 20) / 20) * ts_corr(close, volume, 2) * rank(ts_corr(ts_sum(close, 5), ts_sum(clos | -1 * (rank(ts_sum(ts_delay(close, 5), 20) / 20) * ts_corr(close, volume, 2) * rank(ts_corr(ts_sum(close, 5), ts_sum(close, 20), 2))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_045 量价多层 | 未审计 | 1 |
 | uf_alpha101_049 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 [repair2: per-symbol grouping] | c = ctx.col("close")
 cond = ((c.shift(20).over("symbol") - c.shift(10).over("symbol")) / 10 - (c.shift(10).over("symbol") - c) / 10) < -0.1
 pl.when(cond).then(1.0).otherwise(-1.0 * (c - c.shift(1).over("symbol"))) | 20 | Y | NaN=暖机不足/无数据 | ALPHA101_049 | 值级审计 | 1 |
@@ -231,19 +231,19 @@ sa = (p20 - p10) / 10.0
 sb = (p10 - c) / 10.0
 cur = sa - sb
 pl.when(cur < -0.05).then(1.0).otherwise(-1.0 * (c - p1)) | 20 | Y | NaN=暖机不足/无数据 | Alpha051 曲率反转 | 值级审计 | 1 |
-| uf_alpha101_052 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ((-1 * ts_min(low, 5) + ts_delay(ts_min(low, 5), 5)) * rank((ts_sum(change_pct, 240) - ts_sum(change_pct, 20)) / 220)) * ts_rank(volume, 5) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_052 低点动量 | 未审计 | 1 |
-| uf_alpha101_053 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ts_delta(((close - low) - (high - close)) / (close - low), 9) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_053 收盘位置 | 未审计 | 1 |
-| uf_alpha101_054 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ((low - close) * (power(open,4) * open)) / ((low - high) * (power(close,4) * close)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_054 位置反转 | 未审计 | 1 |
-| uf_alpha101_060 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ( 2 * scale(rank(((close - low) - (high - close)) / (high - low) * volume)) - scale(rank(ts_argmax(close, 10))) ) | 0 | Y | NaN=暖机不足/无数据 | A101-60 | 未审计 | 1 |
-| uf_csr_adv15 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(amount, 15)) | 0 | Y | NaN=暖机不足/无数据 | 中间_15日均额排名 | 未审计 | 1 |
+| uf_alpha101_052 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：((-1 * ts_min(low, 5) + ts_delay(ts_min(low, 5), 5)) * rank((ts_sum(change_pct, 240) - ts_sum(change_pct, 20)) / 220)) * | ((-1 * ts_min(low, 5) + ts_delay(ts_min(low, 5), 5)) * rank((ts_sum(change_pct, 240) - ts_sum(change_pct, 20)) / 220)) * ts_rank(volume, 5) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_052 低点动量 | 未审计 | 1 |
+| uf_alpha101_053 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_delta(((close - low) - (high - close)) / (close - low), 9) | -1 * ts_delta(((close - low) - (high - close)) / (close - low), 9) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_053 收盘位置 | 未审计 | 1 |
+| uf_alpha101_054 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ((low - close) * (power(open,4) * open)) / ((low - high) * (power(close,4) * close)) | -1 * ((low - close) * (power(open,4) * open)) / ((low - high) * (power(close,4) * close)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_054 位置反转 | 未审计 | 1 |
+| uf_alpha101_060 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ( 2 * scale(rank(((close - low) - (high - close)) / (high - low) * volume)) - scale(rank(ts_argmax(close, 10))) ) | -1 * ( 2 * scale(rank(((close - low) - (high - close)) / (high - low) * volume)) - scale(rank(ts_argmax(close, 10))) ) | 0 | Y | NaN=暖机不足/无数据 | A101-60 | 未审计 | 1 |
+| uf_csr_adv15 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 15)) | rank(ts_mean(amount, 15)) | 0 | Y | NaN=暖机不足/无数据 | 中间_15日均额排名 | 未审计 | 1 |
 | uf_alpha101_084 | Float64 | 无量纲 | - | L4 | 由 factorlib/alpha/alpha084.py 等价改写，与其 compute() 逐值一致 (med_rel=0) | a = ctx.col("amount")
 v = ctx.col("volume")
 vw = a / v.clip(lower_bound=1e-9)
 mx = vw.rolling_max(15, min_samples=15).over("symbol")
 d = vw - mx
 (((d).rolling_rank(21, method="average", min_samples=21).over("symbol") - 1.0) / 20.0) | 21 | Y | NaN=暖机不足/无数据 | Alpha084 VWAP距高点时序排名 | 值级审计 | 1 |
-| uf_csr_adv30 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(amount, 30)) | 0 | Y | NaN=暖机不足/无数据 | 中间_30日均额排名 | 未审计 | 1 |
-| uf_alpha101_099 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(rank(ts_corr(ts_sum((high + low) / 2, 20), ts_sum(ts_mean(amount, 60), 20), 9)) < rank(ts_corr(low, volume, 6)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_099 均价量额 | 未审计 | 1 |
+| uf_csr_adv30 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 30)) | rank(ts_mean(amount, 30)) | 0 | Y | NaN=暖机不足/无数据 | 中间_30日均额排名 | 未审计 | 1 |
+| uf_alpha101_099 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(ts_sum((high + low) / 2, 20), ts_sum(ts_mean(amount, 60), 20), 9)) < rank(ts_corr(low, volume, 6)), | if_else(rank(ts_corr(ts_sum((high + low) / 2, 20), ts_sum(ts_mean(amount, 60), 20), 9)) < rank(ts_corr(low, volume, 6)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_099 均价量额 | 未审计 | 1 |
 | uf_alpha_custom_kurt_filter | Float64 | 无量纲 | 复权价（同列 close） | L4 | 由 factorlib/alpha/alpha_custom_kurt_filter.py 等价改写，并与其 compute() 逐值/秩比对通过 | c = ctx.col("close")
 p = c.shift(1).over("symbol")
 r = c / p - 1.0
@@ -252,15 +252,15 @@ r.rolling_kurtosis(20, min_samples=20).over("symbol") | 20 | Y | NaN=暖机不�
 m = c.rolling_mean(5, min_samples=5).over("symbol")
 s = c.rolling_std(5, min_samples=5).over("symbol")
 -1.0 * (c - m) / s | 5 | Y | NaN=暖机不足/无数据 | Alpha 5日 zscore 反转 | 值级审计 | 1 |
-| uf_csr_adv40 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(amount, 40)) | 0 | Y | NaN=暖机不足/无数据 | 40日成交额截面rank | 未审计 | 1 |
-| uf_csr_adv60 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(amount, 60)) | 0 | Y | NaN=暖机不足/无数据 | 60日成交额截面rank | 未审计 | 1 |
-| uf_csr_mv15 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(volume, 15)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv15 | 未审计 | 1 |
-| uf_csr_mv40 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(volume, 40)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv40 | 未审计 | 1 |
-| uf_csr_mv50 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(volume, 50)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv50 | 未审计 | 1 |
-| uf_csr_mv60 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(volume, 60)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv60 | 未审计 | 1 |
-| uf_csr_mv80 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_mean(volume, 80)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv80 | 未审计 | 1 |
-| uf_csr_returns | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(change_pct) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_日涨幅 | 未审计 | 1 |
-| uf_csr_stochk | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12)) * 100) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_stochk | 未审计 | 1 |
+| uf_csr_adv40 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 40)) | rank(ts_mean(amount, 40)) | 0 | Y | NaN=暖机不足/无数据 | 40日成交额截面rank | 未审计 | 1 |
+| uf_csr_adv60 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 60)) | rank(ts_mean(amount, 60)) | 0 | Y | NaN=暖机不足/无数据 | 60日成交额截面rank | 未审计 | 1 |
+| uf_csr_mv15 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 15)) | rank(ts_mean(volume, 15)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv15 | 未审计 | 1 |
+| uf_csr_mv40 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 40)) | rank(ts_mean(volume, 40)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv40 | 未审计 | 1 |
+| uf_csr_mv50 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 50)) | rank(ts_mean(volume, 50)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv50 | 未审计 | 1 |
+| uf_csr_mv60 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 60)) | rank(ts_mean(volume, 60)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv60 | 未审计 | 1 |
+| uf_csr_mv80 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 80)) | rank(ts_mean(volume, 80)) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_mv80 | 未审计 | 1 |
+| uf_csr_returns | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(change_pct) | rank(change_pct) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_日涨幅 | 未审计 | 1 |
+| uf_csr_stochk | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12)) * 100) | rank((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12)) * 100) | 0 | Y | NaN=暖机不足/无数据 | 中间: uf_csr_stochk | 未审计 | 1 |
 | uf_gith_coskew60 | Float64 | 无量纲 | 复权价（同列 close） | L4 | Git-coskew60 共偏度 = E[r_i·m²]/E[m²], m=全市场等权均价日收益(面板列 mkt_ret_1d, 按日期序列计算规避个股停牌错位) | m2 = ctx.col("mkt_ret_1d") * ctx.col("mkt_ret_1d")
 r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
 erm2 = (r * m2).rolling_mean(60, min_samples=60).over("symbol")
@@ -304,9 +304,9 @@ v_ret_lag = v_ret.shift(1).over("symbol")
 v_ret_lag.rolling_skew(21).over("symbol") | 21 | Y | NaN=暖机不足/无数据 | Git-skew21_lottery | 值级审计 | 1 |
 | uf_gith_winner_ratio | Float64 | 无量纲 | 复权价（同列 close） | L4 | 30日上涨占比 (sum_horizontal 30 项展开为单表达式) | c = ctx.col("close")
 ((c < c.shift(1).over("symbol")).cast(pl.Float64) + (c < c.shift(2).over("symbol")).cast(pl.Float64) + (c < c.shift(3).over("symbol")).cast(pl.Float64) + (c < c.shift(4).over("symbol")).cast(pl.Float64) + (c < c.shift(5).over("symbol")).cast(pl.Float64) + (c < c.shift(6).over("symbol")).cast(pl.Float64) + (c < c.shift(7).over("symbol")).cast(pl.Float64) + (c < c.shift(8).over("symbol")).cast(pl.Float64) + (c < c.shift(9).over("symbol")).cast(pl.Float64) + (c < c.shift(10).over("symbol")).cast(pl.Float64) + (c < c.shift(11).over("symbol")).cast(pl.Float64) + (c < c.shift(12).over("symbol")).cast(pl.Float64) + (c < c.shift(13).over("symbol")).cast(pl.Float64) + (c < c.shift(14).over("symbol")).cast(pl.Float64) + (c < c.shift(15).over("symbol")).cast(pl.Float64) + (c < c.shift(16).over("symbol")).cast(pl.Float64) + (c < c.shift(17).over("symbol")).cast(pl.Float64) + (c < c.shift(18).over("symbol")).cast(pl.Float64) + (c < c.shift(19).over("symbol")).cast(pl.Float64) + (c < c.shift(20).over("symbol")).cast(pl.Float64) + (c < c.shift(21).over("symbol")).cast(pl.Float64) + (c < c.shift(22).over("symbol")).cast(pl.Float64) + (c < c.shift(23).over("symbol")).cast(pl.Float64) + (c < c.shift(24).over("symbol")).cast(pl.Float64) + (c < c.shift(25).over("symbol")).cast(pl.Float64) + (c < c.shift(26).over("symbol")).cast(pl.Float64) + (c < c.shift(27).over("symbol")).cast(pl.Float64) + (c < c.shift(28).over("symbol")).cast(pl.Float64) + (c < c.shift(29).over("symbol")).cast(pl.Float64) + (c < c.shift(30).over("symbol")).cast(pl.Float64)) / 30.0 | 30 | Y | NaN=暖机不足/无数据 | winner_ratio 30日上涨占比 | 值级审计 | 1 |
-| uf_gtja086 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else((ts_delay(close, 20) - ts_delay(close, 10)) / 10 - (ts_delay(close, 10) - close) / 10 > 0.25, -1, if_else((ts_delay(close, 20) - ts_delay(close, 10)) / 10 - (ts_delay(close, 10) - close) / 10 < 0, 1, -1 * ts_delta(close, 1))) | 0 | Y | NaN=暖机不足/无数据 | GTJA086 趋势形态反转 | 未审计 | 1 |
-| uf_gtja095 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_std(amount, 20)) | 0 | Y | NaN=暖机不足/无数据 | GTJA095 成交额波动 | 未审计 | 1 |
-| uf_gtja_002 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (-1 * ts_delta((((close - low) - (high - close)) / (high - low)), 1)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-2 | 未审计 | 1 |
+| uf_gtja086 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else((ts_delay(close, 20) - ts_delay(close, 10)) / 10 - (ts_delay(close, 10) - close) / 10 > 0.25, -1, if_else((ts_de | if_else((ts_delay(close, 20) - ts_delay(close, 10)) / 10 - (ts_delay(close, 10) - close) / 10 > 0.25, -1, if_else((ts_delay(close, 20) - ts_delay(close, 10)) / 10 - (ts_delay(close, 10) - close) / 10 < 0, 1, -1 * ts_delta(close, 1))) | 0 | Y | NaN=暖机不足/无数据 | GTJA086 趋势形态反转 | 未审计 | 1 |
+| uf_gtja095 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_std(amount, 20)) | rank(ts_std(amount, 20)) | 0 | Y | NaN=暖机不足/无数据 | GTJA095 成交额波动 | 未审计 | 1 |
+| uf_gtja_002 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * ts_delta((((close - low) - (high - close)) / (high - low)), 1)) | (-1 * ts_delta((((close - low) - (high - close)) / (high - low)), 1)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-2 | 未审计 | 1 |
 | uf_gtja_003 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 | c = ctx.col("close")
 h = ctx.col("high")
 l = ctx.col("low")
@@ -321,18 +321,18 @@ s8 = c.rolling_std(8, min_samples=8).over("symbol")
 m2 = c.rolling_mean(2, min_samples=2).over("symbol")
 mv = v.rolling_mean(20, min_samples=20).over("symbol")
 pl.when(m8 + s8 < m2).then(-1.0).when(m2 < m8 - s8).then(1.0).when(v / mv >= 1.0).then(1.0).otherwise(-1.0) | 20 | Y | NaN=暖机不足/无数据 | GTJA004 波动区间择向 | 值级审计 | 1 |
-| uf_gtja_006 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (rank(sign(ts_delta((open * 0.85 + high * 0.15), 4))) * -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-6 | 未审计 | 1 |
-| uf_gtja_008 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_delta(((high+low)/2)*0.2 + (amount / (volume * 100))*0.8, 4) * -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-8 | 未审计 | 1 |
-| uf_gtja_009 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(((high+low)/2 - (ts_delay(high,1)+ts_delay(low,1))/2) * (high-low)/volume, 7, 2) | 0 | Y | NaN=暖机不足/无数据 | GTJA-9 | 未审计 | 1 |
+| uf_gtja_006 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(sign(ts_delta((open * 0.85 + high * 0.15), 4))) * -1) | (rank(sign(ts_delta((open * 0.85 + high * 0.15), 4))) * -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-6 | 未审计 | 1 |
+| uf_gtja_008 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(((high+low)/2)*0.2 + (amount / (volume * 100))*0.8, 4) * -1) | rank(ts_delta(((high+low)/2)*0.2 + (amount / (volume * 100))*0.8, 4) * -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-8 | 未审计 | 1 |
+| uf_gtja_009 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(((high+low)/2 - (ts_delay(high,1)+ts_delay(low,1))/2) * (high-low)/volume, 7, 2) | ts_sma(((high+low)/2 - (ts_delay(high,1)+ts_delay(low,1))/2) * (high-low)/volume, 7, 2) | 0 | Y | NaN=暖机不足/无数据 | GTJA-9 | 未审计 | 1 |
 | uf_gtja_010 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | c = ctx.col("close")
 p = c.shift(1).over("symbol")
 r = c / p - 1.0
 sd = r.rolling_std(20, min_samples=20).over("symbol")
 x = pl.when(r < 0.0).then(sd).otherwise(c)
 pl.max_horizontal(x * x, pl.lit(5.0)) | 20 | Y | NaN=暖机不足/无数据 | GTJA010 波动平方下限 | 值级审计 | 1 |
-| uf_gtja_011 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum((2*close - low - high) / (high - low) * volume, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA-11 | 未审计 | 1 |
-| uf_gtja_012 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(open - ts_sum((amount / (volume * 100)),10)/10) * (-1 * rank(abs(close - (amount / (volume * 100))))) | 0 | Y | NaN=暖机不足/无数据 | GTJA-12 | 未审计 | 1 |
-| uf_gtja_014 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | close - ts_delay(close, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA-14 | 未审计 | 1 |
+| uf_gtja_011 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum((2*close - low - high) / (high - low) * volume, 6) | ts_sum((2*close - low - high) / (high - low) * volume, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA-11 | 未审计 | 1 |
+| uf_gtja_012 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open - ts_sum((amount / (volume * 100)),10)/10) * (-1 * rank(abs(close - (amount / (volume * 100))))) | rank(open - ts_sum((amount / (volume * 100)),10)/10) * (-1 * rank(abs(close - (amount / (volume * 100))))) | 0 | Y | NaN=暖机不足/无数据 | GTJA-12 | 未审计 | 1 |
+| uf_gtja_014 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：close - ts_delay(close, 5) | close - ts_delay(close, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA-14 | 未审计 | 1 |
 | uf_gtja_019 | Float64 | 无量纲 | - | L4 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | a = ctx.col("amount")
 v = ctx.col("volume")
 vw = a / v.clip(lower_bound=1e-9)
@@ -344,16 +344,16 @@ v = ctx.col("volume")
 vw = a / v.clip(lower_bound=1e-9)
 y = vw.rolling_mean(6, min_samples=6).over("symbol")
 (2.5*y.shift(0).over("symbol") + 1.5*y.shift(1).over("symbol") + 0.5*y.shift(2).over("symbol") + -0.5*y.shift(3).over("symbol") + -1.5*y.shift(4).over("symbol") + -2.5*y.shift(5).over("symbol")) / 17.5 | 6 | Y | NaN=暖机不足/无数据 | GTJA021 VWAP回归斜率 | 值级审计 | 1 |
-| uf_gtja_022 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma((close - ts_mean(close,6))/ts_mean(close,6) - ts_delay((close - ts_mean(close,6))/ts_mean(close,6), 3), 12, 1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-22 | 未审计 | 1 |
+| uf_gtja_022 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma((close - ts_mean(close,6))/ts_mean(close,6) - ts_delay((close - ts_mean(close,6))/ts_mean(close,6), 3), 12, 1) | ts_sma((close - ts_mean(close,6))/ts_mean(close,6) - ts_delay((close - ts_mean(close,6))/ts_mean(close,6), 3), 12, 1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-22 | 未审计 | 1 |
 | uf_gtja_023 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 | c = ctx.col("close")
 pc = c.shift(1).over("symbol")
 s = c.rolling_std(20).over("symbol")
 up = pl.when(c > pc).then(s).otherwise(0.0).ewm_mean(alpha=1/20, adjust=False).over("symbol")
 dn = pl.when(c <= pc).then(s).otherwise(0.0).ewm_mean(alpha=1/20, adjust=False).over("symbol")
 pl.when((up + dn) > 0).then(up / (up + dn) * 100).otherwise(None) | 20 | Y | NaN=暖机不足/无数据 | GTJA_023 | 值级审计 | 1 |
-| uf_gtja_024 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(close - ts_delay(close, 5), 5, 1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-24 | 未审计 | 1 |
-| uf_gtja_025 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (-1 * rank(ts_delta(close, 7) * (1 - rank(decay_linear(volume / ts_mean(volume, 20), 9))))) * (1 + rank(ts_sum((close / ts_delay(close, 1) - 1), 250))) | 0 | Y | NaN=暖机不足/无数据 | GTJA-25 | 未审计 | 1 |
-| uf_gtja_026 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (ts_mean(close, 7) - close) + ts_corr((amount / (volume * 100)), ts_delay(close, 5), 230) | 0 | Y | NaN=暖机不足/无数据 | GTJA-26 | 未审计 | 1 |
+| uf_gtja_024 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(close - ts_delay(close, 5), 5, 1) | ts_sma(close - ts_delay(close, 5), 5, 1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-24 | 未审计 | 1 |
+| uf_gtja_025 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * rank(ts_delta(close, 7) * (1 - rank(decay_linear(volume / ts_mean(volume, 20), 9))))) * (1 + rank(ts_sum((close /  | (-1 * rank(ts_delta(close, 7) * (1 - rank(decay_linear(volume / ts_mean(volume, 20), 9))))) * (1 + rank(ts_sum((close / ts_delay(close, 1) - 1), 250))) | 0 | Y | NaN=暖机不足/无数据 | GTJA-25 | 未审计 | 1 |
+| uf_gtja_026 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(close, 7) - close) + ts_corr((amount / (volume * 100)), ts_delay(close, 5), 230) | (ts_mean(close, 7) - close) + ts_corr((amount / (volume * 100)), ts_delay(close, 5), 230) | 0 | Y | NaN=暖机不足/无数据 | GTJA-26 | 未审计 | 1 |
 | uf_gtja_027 | Float64 | 无量纲 | - | L4 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | a = ctx.col("amount")
 v = ctx.col("volume")
 vw = a / v.clip(lower_bound=1e-9)
@@ -361,37 +361,37 @@ p3 = vw.shift(3).over("symbol")
 p6 = vw.shift(6).over("symbol")
 x = (vw / p3 - 1.0) * 100.0 + (vw / p6 - 1.0) * 100.0
 x.ewm_mean(alpha=1.0/12.0, ignore_nulls=True).over("symbol") | 6 | Y | NaN=暖机不足/无数据 | GTJA027 SMA12(vwap 3d+6d 动量) | 值级审计 | 1 |
-| uf_gtja_029 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - ts_delay(close, 6)) / ts_delay(close, 6) * volume | 0 | Y | NaN=暖机不足/无数据 | GTJA-29 | 未审计 | 1 |
-| uf_gtja_031 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - ts_mean(close, 12)) / ts_mean(close, 12) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-31 | 未审计 | 1 |
-| uf_gtja_033 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (((-1 * ts_min(low, 5)) + ts_delay(ts_min(low, 5), 5)) * rank((ts_sum((close / ts_delay(close, 1) - 1), 240) - ts_sum((close / ts_delay(close, 1) - 1), 20)) / 220)) * ts_rank(volume, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA-33 | 未审计 | 1 |
-| uf_gtja_034 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(close, 12) / close | 0 | Y | NaN=暖机不足/无数据 | GTJA-34 | 未审计 | 1 |
-| uf_gtja_035 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | min( rank(decay_linear(ts_delta(open, 1), 15)), rank(decay_linear(ts_corr(volume, open*0.65 + close*0.35, 17), 7)) ) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-35 | 未审计 | 1 |
-| uf_gtja_037 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank((ts_sum(open, 5) * ts_sum((close / ts_delay(close, 1) - 1), 5)) - ts_delay(ts_sum(open, 5) * ts_sum((close / ts_delay(close, 1) - 1), 5), 10)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-37 | 未审计 | 1 |
-| uf_gtja_038 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else((ts_mean(high, 20) < high), (-1 * ts_delta(high, 2)), 0) | 0 | Y | NaN=暖机不足/无数据 | GTJA-38 | 未审计 | 1 |
-| uf_gtja_039 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (rank(decay_linear(ts_delta(close, 2), 8)) - rank(decay_linear(ts_corr((amount / (volume * 100))*0.3 + open*0.7, ts_sum(ts_mean(volume, 180), 37), 14), 12))) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-39 | 未审计 | 1 |
+| uf_gtja_029 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_delay(close, 6)) / ts_delay(close, 6) * volume | (close - ts_delay(close, 6)) / ts_delay(close, 6) * volume | 0 | Y | NaN=暖机不足/无数据 | GTJA-29 | 未审计 | 1 |
+| uf_gtja_031 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_mean(close, 12)) / ts_mean(close, 12) * 100 | (close - ts_mean(close, 12)) / ts_mean(close, 12) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-31 | 未审计 | 1 |
+| uf_gtja_033 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(((-1 * ts_min(low, 5)) + ts_delay(ts_min(low, 5), 5)) * rank((ts_sum((close / ts_delay(close, 1) - 1), 240) - ts_sum((c | (((-1 * ts_min(low, 5)) + ts_delay(ts_min(low, 5), 5)) * rank((ts_sum((close / ts_delay(close, 1) - 1), 240) - ts_sum((close / ts_delay(close, 1) - 1), 20)) / 220)) * ts_rank(volume, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA-33 | 未审计 | 1 |
+| uf_gtja_034 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(close, 12) / close | ts_mean(close, 12) / close | 0 | Y | NaN=暖机不足/无数据 | GTJA-34 | 未审计 | 1 |
+| uf_gtja_035 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：min( rank(decay_linear(ts_delta(open, 1), 15)), rank(decay_linear(ts_corr(volume, open*0.65 + close*0.35, 17), 7)) ) * - | min( rank(decay_linear(ts_delta(open, 1), 15)), rank(decay_linear(ts_corr(volume, open*0.65 + close*0.35, 17), 7)) ) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-35 | 未审计 | 1 |
+| uf_gtja_037 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank((ts_sum(open, 5) * ts_sum((close / ts_delay(close, 1) - 1), 5)) - ts_delay(ts_sum(open, 5) * ts_sum((close / t | -1 * rank((ts_sum(open, 5) * ts_sum((close / ts_delay(close, 1) - 1), 5)) - ts_delay(ts_sum(open, 5) * ts_sum((close / ts_delay(close, 1) - 1), 5), 10)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-37 | 未审计 | 1 |
+| uf_gtja_038 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else((ts_mean(high, 20) < high), (-1 * ts_delta(high, 2)), 0) | if_else((ts_mean(high, 20) < high), (-1 * ts_delta(high, 2)), 0) | 0 | Y | NaN=暖机不足/无数据 | GTJA-38 | 未审计 | 1 |
+| uf_gtja_039 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(decay_linear(ts_delta(close, 2), 8)) - rank(decay_linear(ts_corr((amount / (volume * 100))*0.3 + open*0.7, ts_sum( | (rank(decay_linear(ts_delta(close, 2), 8)) - rank(decay_linear(ts_corr((amount / (volume * 100))*0.3 + open*0.7, ts_sum(ts_mean(volume, 180), 37), 14), 12))) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-39 | 未审计 | 1 |
 | uf_gtja_040 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 | c = ctx.col("close")
 v = ctx.col("volume")
 pc = c.shift(1).over("symbol")
 a = pl.when(c > pc).then(v).otherwise(0.0).rolling_sum(26).over("symbol")
 b = pl.when(c <= pc).then(v).otherwise(0.0).rolling_sum(26).over("symbol")
 pl.when(b > 0).then(a / b * 100).otherwise(None) | 26 | Y | NaN=暖机不足/无数据 | GTJA_040 | 值级审计 | 1 |
-| uf_gtja_041 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(max(ts_delta((amount / (volume * 100)), 3), 5)) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-41 | 未审计 | 1 |
+| uf_gtja_041 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(max(ts_delta((amount / (volume * 100)), 3), 5)) * -1 | rank(max(ts_delta((amount / (volume * 100)), 3), 5)) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-41 | 未审计 | 1 |
 | uf_gtja_043 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 | c = ctx.col("close")
 v = ctx.col("volume")
 pc = c.shift(1).over("symbol")
 x = pl.when(c > pc).then(v).otherwise(pl.when(c < pc).then(-v).otherwise(0.0))
 x.rolling_sum(6).over("symbol") | 6 | Y | NaN=暖机不足/无数据 | GTJA_043 | 值级审计 | 1 |
-| uf_gtja_044 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_rank(decay_linear(ts_corr(low, ts_mean(volume, 10), 7), 6), 4) + ts_rank(decay_linear(ts_delta((amount / (volume * 100)), 3), 10), 15) | 0 | Y | NaN=暖机不足/无数据 | GTJA-44 | 未审计 | 1 |
-| uf_gtja_045 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_delta(close*0.6 + open*0.4, 1)) * rank(ts_corr((amount / (volume * 100)), ts_mean(volume, 150), 15)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-45 | 未审计 | 1 |
-| uf_gtja_046 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (ts_mean(close,3) + ts_mean(close,6) + ts_mean(close,12) + ts_mean(close,24)) / (4 * close) | 0 | Y | NaN=暖机不足/无数据 | GTJA-46 | 未审计 | 1 |
-| uf_gtja_048 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(sign(close - ts_delay(close,1)) + sign(ts_delay(close,1) - ts_delay(close,2)) + sign(ts_delay(close,2) - ts_delay(close,3))) * ts_sum(volume,5) / ts_sum(volume,20) | 0 | Y | NaN=暖机不足/无数据 | GTJA-48 | 未审计 | 1 |
-| uf_gtja_049 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), 0, max(abs(high - ts_delay(high,1)), abs(low - ts_delay(low,1)))), 12) / (ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), 0, max(abs(high - ts_delay(high,1)), abs(low - ts_delay(low,1)))), 12) + ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), max(abs(high - ts_delay(high,1)), abs(low - ts_delay(low,1))), 0), 12)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_049 下跌区间占比 | 未审计 | 1 |
-| uf_gtja_052 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(max(0, high - ts_delay((high+low+close)/3, 1)), 26) / ts_sum(max(0, ts_delay((high+low+close)/3, 1) - low), 26) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-52 | 未审计 | 1 |
+| uf_gtja_044 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_rank(decay_linear(ts_corr(low, ts_mean(volume, 10), 7), 6), 4) + ts_rank(decay_linear(ts_delta((amount / (volume * 10 | ts_rank(decay_linear(ts_corr(low, ts_mean(volume, 10), 7), 6), 4) + ts_rank(decay_linear(ts_delta((amount / (volume * 100)), 3), 10), 15) | 0 | Y | NaN=暖机不足/无数据 | GTJA-44 | 未审计 | 1 |
+| uf_gtja_045 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(close*0.6 + open*0.4, 1)) * rank(ts_corr((amount / (volume * 100)), ts_mean(volume, 150), 15)) | rank(ts_delta(close*0.6 + open*0.4, 1)) * rank(ts_corr((amount / (volume * 100)), ts_mean(volume, 150), 15)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-45 | 未审计 | 1 |
+| uf_gtja_046 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(close,3) + ts_mean(close,6) + ts_mean(close,12) + ts_mean(close,24)) / (4 * close) | (ts_mean(close,3) + ts_mean(close,6) + ts_mean(close,12) + ts_mean(close,24)) / (4 * close) | 0 | Y | NaN=暖机不足/无数据 | GTJA-46 | 未审计 | 1 |
+| uf_gtja_048 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(sign(close - ts_delay(close,1)) + sign(ts_delay(close,1) - ts_delay(close,2)) + sign(ts_delay(close,2) - ts_de | -1 * rank(sign(close - ts_delay(close,1)) + sign(ts_delay(close,1) - ts_delay(close,2)) + sign(ts_delay(close,2) - ts_delay(close,3))) * ts_sum(volume,5) / ts_sum(volume,20) | 0 | Y | NaN=暖机不足/无数据 | GTJA-48 | 未审计 | 1 |
+| uf_gtja_049 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), 0, max(abs(high - ts_delay(high,1)), abs(low - ts_del | ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), 0, max(abs(high - ts_delay(high,1)), abs(low - ts_delay(low,1)))), 12) / (ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), 0, max(abs(high - ts_delay(high,1)), abs(low - ts_delay(low,1)))), 12) + ts_sum(if_else(high + low >= ts_delay(high, 1) + ts_delay(low, 1), max(abs(high - ts_delay(high,1)), abs(low - ts_delay(low,1))), 0), 12)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_049 下跌区间占比 | 未审计 | 1 |
+| uf_gtja_052 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(max(0, high - ts_delay((high+low+close)/3, 1)), 26) / ts_sum(max(0, ts_delay((high+low+close)/3, 1) - low), 26) * | ts_sum(max(0, high - ts_delay((high+low+close)/3, 1)), 26) / ts_sum(max(0, ts_delay((high+low+close)/3, 1) - low), 26) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-52 | 未审计 | 1 |
 | uf_gtja_053 | Float64 | 无量纲 | 复权价（同列 close） | L4 | COUNT 类；修正为按股票分组滚动 | c = ctx.col("close")
 up = (c > c.shift(1).over("symbol")).cast(pl.Float64)
 up.rolling_sum(12).over("symbol") / 12 * 100 | 12 | Y | NaN=暖机不足/无数据 | GTJA-53 上涨日占比12 | 值级审计 | 2 |
-| uf_gtja_054 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_std(abs(close-open) + (close-open), 10) + ts_corr(close, open, 10)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-54 | 未审计 | 1 |
-| uf_gtja_056 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_corr(ts_sum((high+low)/2, 19), ts_sum(ts_mean(volume,40), 19), 13)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_056 高低量相关负向 | 未审计 | 1 |
+| uf_gtja_054 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_std(abs(close-open) + (close-open), 10) + ts_corr(close, open, 10)) | -1 * rank(ts_std(abs(close-open) + (close-open), 10) + ts_corr(close, open, 10)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-54 | 未审计 | 1 |
+| uf_gtja_056 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_corr(ts_sum((high+low)/2, 19), ts_sum(ts_mean(volume,40), 19), 13)) | -1 * rank(ts_corr(ts_sum((high+low)/2, 19), ts_sum(ts_mean(volume,40), 19), 13)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_056 高低量相关负向 | 未审计 | 1 |
 | uf_gtja_059 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 | c = ctx.col("close")
 h = ctx.col("high")
 l = ctx.col("low")
@@ -399,28 +399,28 @@ pc = c.shift(1).over("symbol")
 inner = pl.when(c > pc).then(pl.min_horizontal(l, pc)).otherwise(pl.max_horizontal(h, pc))
 x = pl.when(c == pc).then(0.0).otherwise(c - inner)
 x.rolling_sum(20).over("symbol") | 20 | Y | NaN=暖机不足/无数据 | GTJA_059 | 值级审计 | 1 |
-| uf_gtja_060 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(((close - low) - (high - close)) / (high - low) * volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA-60 | 未审计 | 1 |
-| uf_gtja_065 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(close, 6) / close | 0 | Y | NaN=暖机不足/无数据 | GTJA_065 6日均价/价格 | 未审计 | 1 |
-| uf_gtja_066 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - ts_mean(close, 6)) / ts_mean(close, 6) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_066 6日乖离率 | 未审计 | 1 |
-| uf_gtja_067 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(max(close-ts_delay(close,1), 0), 24, 1) / ts_sma(abs(close-ts_delay(close,1)), 24, 1) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-67 | 未审计 | 1 |
-| uf_gtja_068 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(((high+low)/2 - (ts_delay(high,1)+ts_delay(low,1))/2) * (high-low)/volume, 15, 2) | 0 | Y | NaN=暖机不足/无数据 | GTJA-68 | 未审计 | 1 |
-| uf_gtja_070 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_std(amount, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_070 6日成交额标准差 | 未审计 | 1 |
-| uf_gtja_071 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - ts_mean(close, 24)) / ts_mean(close, 24) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_071 24日乖离率 | 未审计 | 1 |
-| uf_gtja_073 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ts_rank(decay_linear(decay_linear(ts_corr(close, volume, 10), 16), 4), 5) - rank(decay_linear(ts_corr((amount / (volume * 100)), ts_mean(volume, 30), 4), 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-73 | 未审计 | 1 |
-| uf_gtja_076 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_std(abs(close / ts_delay(close, 1) - 1) / volume, 20) / ts_mean(abs(close / ts_delay(close, 1) - 1) / volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_076 波动/相对量比 | 未审计 | 1 |
-| uf_gtja_077 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | min( rank(decay_linear(((high+low)/2 + high) - ((amount / (volume * 100)) + high), 20)), rank(decay_linear(ts_corr((high+low)/2, ts_mean(volume, 40), 3), 6)) ) | 0 | Y | NaN=暖机不足/无数据 | GTJA-77 | 未审计 | 1 |
-| uf_gtja_078 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ((high+low+close)/3 - ts_mean((high+low+close)/3, 12)) / (0.015 * ts_mean(abs(close - ts_mean((high+low+close)/3, 12)), 12)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-78 | 未审计 | 1 |
-| uf_gtja_079 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(max(close-ts_delay(close,1), 0), 12, 1) / ts_sma(abs(close-ts_delay(close,1)), 12, 1) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-79 | 未审计 | 1 |
-| uf_gtja_080 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (volume - ts_delay(volume, 5)) / ts_delay(volume, 5) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_080 量5日变化率 | 未审计 | 1 |
+| uf_gtja_060 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(((close - low) - (high - close)) / (high - low) * volume, 20) | ts_sum(((close - low) - (high - close)) / (high - low) * volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA-60 | 未审计 | 1 |
+| uf_gtja_065 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(close, 6) / close | ts_mean(close, 6) / close | 0 | Y | NaN=暖机不足/无数据 | GTJA_065 6日均价/价格 | 未审计 | 1 |
+| uf_gtja_066 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_mean(close, 6)) / ts_mean(close, 6) * 100 | (close - ts_mean(close, 6)) / ts_mean(close, 6) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_066 6日乖离率 | 未审计 | 1 |
+| uf_gtja_067 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(max(close-ts_delay(close,1), 0), 24, 1) / ts_sma(abs(close-ts_delay(close,1)), 24, 1) * 100 | ts_sma(max(close-ts_delay(close,1), 0), 24, 1) / ts_sma(abs(close-ts_delay(close,1)), 24, 1) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-67 | 未审计 | 1 |
+| uf_gtja_068 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(((high+low)/2 - (ts_delay(high,1)+ts_delay(low,1))/2) * (high-low)/volume, 15, 2) | ts_sma(((high+low)/2 - (ts_delay(high,1)+ts_delay(low,1))/2) * (high-low)/volume, 15, 2) | 0 | Y | NaN=暖机不足/无数据 | GTJA-68 | 未审计 | 1 |
+| uf_gtja_070 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(amount, 6) | ts_std(amount, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_070 6日成交额标准差 | 未审计 | 1 |
+| uf_gtja_071 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_mean(close, 24)) / ts_mean(close, 24) * 100 | (close - ts_mean(close, 24)) / ts_mean(close, 24) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_071 24日乖离率 | 未审计 | 1 |
+| uf_gtja_073 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_rank(decay_linear(decay_linear(ts_corr(close, volume, 10), 16), 4), 5) - rank(decay_linear(ts_corr((amount / (vo | -1 * ts_rank(decay_linear(decay_linear(ts_corr(close, volume, 10), 16), 4), 5) - rank(decay_linear(ts_corr((amount / (volume * 100)), ts_mean(volume, 30), 4), 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-73 | 未审计 | 1 |
+| uf_gtja_076 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(abs(close / ts_delay(close, 1) - 1) / volume, 20) / ts_mean(abs(close / ts_delay(close, 1) - 1) / volume, 20) | ts_std(abs(close / ts_delay(close, 1) - 1) / volume, 20) / ts_mean(abs(close / ts_delay(close, 1) - 1) / volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_076 波动/相对量比 | 未审计 | 1 |
+| uf_gtja_077 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：min( rank(decay_linear(((high+low)/2 + high) - ((amount / (volume * 100)) + high), 20)), rank(decay_linear(ts_corr((high | min( rank(decay_linear(((high+low)/2 + high) - ((amount / (volume * 100)) + high), 20)), rank(decay_linear(ts_corr((high+low)/2, ts_mean(volume, 40), 3), 6)) ) | 0 | Y | NaN=暖机不足/无数据 | GTJA-77 | 未审计 | 1 |
+| uf_gtja_078 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：((high+low+close)/3 - ts_mean((high+low+close)/3, 12)) / (0.015 * ts_mean(abs(close - ts_mean((high+low+close)/3, 12)),  | ((high+low+close)/3 - ts_mean((high+low+close)/3, 12)) / (0.015 * ts_mean(abs(close - ts_mean((high+low+close)/3, 12)), 12)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-78 | 未审计 | 1 |
+| uf_gtja_079 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(max(close-ts_delay(close,1), 0), 12, 1) / ts_sma(abs(close-ts_delay(close,1)), 12, 1) * 100 | ts_sma(max(close-ts_delay(close,1), 0), 12, 1) / ts_sma(abs(close-ts_delay(close,1)), 12, 1) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-79 | 未审计 | 1 |
+| uf_gtja_080 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(volume - ts_delay(volume, 5)) / ts_delay(volume, 5) * 100 | (volume - ts_delay(volume, 5)) / ts_delay(volume, 5) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_080 量5日变化率 | 未审计 | 1 |
 | uf_gtja_084 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 旧库公式 T2 Python 移植 | c = ctx.col("close")
 v = ctx.col("volume")
 pc = c.shift(1).over("symbol")
 x = pl.when(c > pc).then(v).otherwise(pl.when(c < pc).then(-v).otherwise(0.0))
 x.rolling_sum(20).over("symbol") | 20 | Y | NaN=暖机不足/无数据 | GTJA_084 | 值级审计 | 1 |
-| uf_gtja_085 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_rank(volume / ts_mean(volume, 20), 20) * ts_rank(-1 * ts_delta(close, 7), 8) | 0 | Y | NaN=暖机不足/无数据 | GTJA-85 | 未审计 | 1 |
-| uf_gtja_087 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (rank(decay_linear(ts_delta((amount / (volume * 100)), 4), 7)) + ts_rank(decay_linear(((low*0.9 + low*0.1) - (amount / (volume * 100))) / (open - (high+low)/2), 11), 7)) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-87 | 未审计 | 1 |
-| uf_gtja_091 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(close - ts_max(close, 5)) * rank(ts_corr(ts_mean(volume, 40), low, 5)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-91 | 未审计 | 1 |
-| uf_gtja_092 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | max( rank(decay_linear(ts_delta(close*0.35 + (amount / (volume * 100))*0.65, 2), 3)), ts_rank(decay_linear(abs(ts_corr(ts_mean(volume, 180), close, 13)), 5), 15) ) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-92 | 未审计 | 1 |
+| uf_gtja_085 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_rank(volume / ts_mean(volume, 20), 20) * ts_rank(-1 * ts_delta(close, 7), 8) | ts_rank(volume / ts_mean(volume, 20), 20) * ts_rank(-1 * ts_delta(close, 7), 8) | 0 | Y | NaN=暖机不足/无数据 | GTJA-85 | 未审计 | 1 |
+| uf_gtja_087 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(decay_linear(ts_delta((amount / (volume * 100)), 4), 7)) + ts_rank(decay_linear(((low*0.9 + low*0.1) - (amount / ( | (rank(decay_linear(ts_delta((amount / (volume * 100)), 4), 7)) + ts_rank(decay_linear(((low*0.9 + low*0.1) - (amount / (volume * 100))) / (open - (high+low)/2), 11), 7)) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-87 | 未审计 | 1 |
+| uf_gtja_091 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(close - ts_max(close, 5)) * rank(ts_corr(ts_mean(volume, 40), low, 5)) | -1 * rank(close - ts_max(close, 5)) * rank(ts_corr(ts_mean(volume, 40), low, 5)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-91 | 未审计 | 1 |
+| uf_gtja_092 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：max( rank(decay_linear(ts_delta(close*0.35 + (amount / (volume * 100))*0.65, 2), 3)), ts_rank(decay_linear(abs(ts_corr(t | max( rank(decay_linear(ts_delta(close*0.35 + (amount / (volume * 100))*0.65, 2), 3)), ts_rank(decay_linear(abs(ts_corr(ts_mean(volume, 180), close, 13)), 5), 15) ) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-92 | 未审计 | 1 |
 | uf_gtja_093 | Float64 | 无量纲 | - | L4 | 旧库公式 T2 Python 移植 | o = ctx.col("open")
 l = ctx.col("low")
 po = o.shift(1).over("symbol")
@@ -431,17 +431,17 @@ v = ctx.col("volume")
 pc = c.shift(1).over("symbol")
 x = pl.when(c > pc).then(v).otherwise(pl.when(c < pc).then(-v).otherwise(0.0))
 x.rolling_sum(30).over("symbol") | 30 | Y | NaN=暖机不足/无数据 | GTJA_094 | 值级审计 | 1 |
-| uf_gtja_097 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_std(volume, 10) | 0 | Y | NaN=暖机不足/无数据 | GTJA_097 10日量标准差 | 未审计 | 1 |
-| uf_gtja_100 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_std(volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_100 20日量标准差 | 未审计 | 1 |
-| uf_gtja_102 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(max(volume-ts_delay(volume,1),0),6,1)/ ts_sma(abs(volume-ts_delay(volume,1)),6,1)*100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-102 | 未审计 | 1 |
-| uf_gtja_103 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (ts_max(high, 20) - close) / (ts_max(high, 20) - ts_min(low, 20) + 0.0000001) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_103 20日相对低位(近似) | 未审计 | 1 |
-| uf_gtja_106 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | close - ts_delay(close, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_106 20日动量 | 未审计 | 1 |
-| uf_gtja_110 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(high - ts_delay(close,1) > 0, high - ts_delay(close,1), 0), 20) / ts_sum(if_else(ts_delay(close,1) - low > 0, ts_delay(close,1) - low, 0), 20) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_110 上下影线比 | 未审计 | 1 |
-| uf_gtja_112 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) - ts_sum(if_else(close - ts_delay(close,1) < 0, ts_delay(close,1) - close, 0), 12)) / (ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) + ts_sum(if_else(close - ts_delay(close,1) < 0, ts_delay(close,1) - close, 0), 12)) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_112 上涨下跌动能差 | 未审计 | 1 |
-| uf_gtja_113 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_sum(ts_delay(close, 5), 20) / 20) * ts_corr(close, volume, 20) * rank(ts_corr(ts_sum(ts_delay(close,5), 5), ts_sum(ts_delay(close, 5), 20), 20)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_113 三重量价相关 | 未审计 | 1 |
-| uf_rank_pd114 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_delay((high - low) / ts_mean(close, 5), 2)) | 0 | Y | NaN=暖机不足/无数据 | 114: rank(delay(rng/ma5,2)) | 未审计 | 1 |
-| uf_gtja_117 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_rank(volume, 32) * (1 - ts_rank(close + high - low, 16)) * (1 - ts_rank(close / ts_delay(close, 1) - 1, 32)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_117 量价时序综合 | 未审计 | 1 |
-| uf_gtja_118 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(high - open, 20) / ts_sum(open - low, 20) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_118 开口相对区间偏度 | 未审计 | 1 |
+| uf_gtja_097 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(volume, 10) | ts_std(volume, 10) | 0 | Y | NaN=暖机不足/无数据 | GTJA_097 10日量标准差 | 未审计 | 1 |
+| uf_gtja_100 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(volume, 20) | ts_std(volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_100 20日量标准差 | 未审计 | 1 |
+| uf_gtja_102 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(max(volume-ts_delay(volume,1),0),6,1)/ ts_sma(abs(volume-ts_delay(volume,1)),6,1)*100 | ts_sma(max(volume-ts_delay(volume,1),0),6,1)/ ts_sma(abs(volume-ts_delay(volume,1)),6,1)*100 | 0 | Y | NaN=暖机不足/无数据 | GTJA-102 | 未审计 | 1 |
+| uf_gtja_103 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_max(high, 20) - close) / (ts_max(high, 20) - ts_min(low, 20) + 0.0000001) * 100 | (ts_max(high, 20) - close) / (ts_max(high, 20) - ts_min(low, 20) + 0.0000001) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_103 20日相对低位(近似) | 未审计 | 1 |
+| uf_gtja_106 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：close - ts_delay(close, 20) | close - ts_delay(close, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_106 20日动量 | 未审计 | 1 |
+| uf_gtja_110 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(high - ts_delay(close,1) > 0, high - ts_delay(close,1), 0), 20) / ts_sum(if_else(ts_delay(close,1) - low  | ts_sum(if_else(high - ts_delay(close,1) > 0, high - ts_delay(close,1), 0), 20) / ts_sum(if_else(ts_delay(close,1) - low > 0, ts_delay(close,1) - low, 0), 20) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_110 上下影线比 | 未审计 | 1 |
+| uf_gtja_112 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) - ts_sum(if_else(close - ts_delay(clos | (ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) - ts_sum(if_else(close - ts_delay(close,1) < 0, ts_delay(close,1) - close, 0), 12)) / (ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) + ts_sum(if_else(close - ts_delay(close,1) < 0, ts_delay(close,1) - close, 0), 12)) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_112 上涨下跌动能差 | 未审计 | 1 |
+| uf_gtja_113 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_sum(ts_delay(close, 5), 20) / 20) * ts_corr(close, volume, 20) * rank(ts_corr(ts_sum(ts_delay(close,5), 5), | -1 * rank(ts_sum(ts_delay(close, 5), 20) / 20) * ts_corr(close, volume, 20) * rank(ts_corr(ts_sum(ts_delay(close,5), 5), ts_sum(ts_delay(close, 5), 20), 20)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_113 三重量价相关 | 未审计 | 1 |
+| uf_rank_pd114 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delay((high - low) / ts_mean(close, 5), 2)) | rank(ts_delay((high - low) / ts_mean(close, 5), 2)) | 0 | Y | NaN=暖机不足/无数据 | 114: rank(delay(rng/ma5,2)) | 未审计 | 1 |
+| uf_gtja_117 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_rank(volume, 32) * (1 - ts_rank(close + high - low, 16)) * (1 - ts_rank(close / ts_delay(close, 1) - 1, 32)) | ts_rank(volume, 32) * (1 - ts_rank(close + high - low, 16)) * (1 - ts_rank(close / ts_delay(close, 1) - 1, 32)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_117 量价时序综合 | 未审计 | 1 |
+| uf_gtja_118 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(high - open, 20) / ts_sum(open - low, 20) * 100 | ts_sum(high - open, 20) / ts_sum(open - low, 20) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_118 开口相对区间偏度 | 未审计 | 1 |
 | uf_gtja_122 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | c = ctx.col("close")
 lg = c.log()
 e1 = lg.ewm_mean(alpha=0.15384615384615385, ignore_nulls=True).over("symbol")
@@ -449,9 +449,9 @@ e2 = e1.ewm_mean(alpha=0.15384615384615385, ignore_nulls=True).over("symbol")
 s3 = e2.ewm_mean(alpha=0.15384615384615385, ignore_nulls=True).over("symbol")
 d = s3.shift(1).over("symbol")
 (s3 - d) / d | 1 | Y | NaN=暖机不足/无数据 | GTJA122 三次SMA对数动量 | 值级审计 | 1 |
-| uf_gtja_123 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (rank(ts_corr(ts_sum((high+low)/2, 20), ts_sum(ts_mean(volume,60), 20), 9)) < rank(ts_corr(low, volume, 6))) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-123 | 未审计 | 1 |
-| uf_rank_maxc30 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_max(close, 30)) | 0 | Y | NaN=暖机不足/无数据 | 124: rank(ts_max(close,30)) | 未审计 | 1 |
-| uf_gtja_127 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(power(100 * (close - ts_max(close, 12)) / ts_max(close, 12), 2), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_127 12日波动强度 | 未审计 | 1 |
+| uf_gtja_123 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(ts_corr(ts_sum((high+low)/2, 20), ts_sum(ts_mean(volume,60), 20), 9)) < rank(ts_corr(low, volume, 6))) * -1 | (rank(ts_corr(ts_sum((high+low)/2, 20), ts_sum(ts_mean(volume,60), 20), 9)) < rank(ts_corr(low, volume, 6))) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-123 | 未审计 | 1 |
+| uf_rank_maxc30 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_max(close, 30)) | rank(ts_max(close, 30)) | 0 | Y | NaN=暖机不足/无数据 | 124: rank(ts_max(close,30)) | 未审计 | 1 |
+| uf_gtja_127 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(power(100 * (close - ts_max(close, 12)) / ts_max(close, 12), 2), 12) | ts_mean(power(100 * (close - ts_max(close, 12)) / ts_max(close, 12), 2), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_127 12日波动强度 | 未审计 | 1 |
 | uf_gtja_128 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | h = ctx.col("high")
 l = ctx.col("low")
 c = ctx.col("close")
@@ -463,25 +463,25 @@ dn = pl.when(tp <= pt).then(tp * v).otherwise(0.0)
 a = up.rolling_sum(14, min_samples=14).over("symbol")
 b = dn.rolling_sum(14, min_samples=14).over("symbol")
 100.0 - 100.0 / (1.0 + a / (b + 1e-07)) | 14 | Y | NaN=暖机不足/无数据 | GTJA128 加权资金流 | 值级审计 | 1 |
-| uf_gtja_129 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(close - ts_delay(close,1) < 0, abs(close - ts_delay(close,1)), 0), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_129 12日跌幅和 | 未审计 | 1 |
-| uf_gtja_134 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - ts_delay(close, 12)) / ts_delay(close, 12) * volume | 0 | Y | NaN=暖机不足/无数据 | GTJA_134 12日动量×量 | 未审计 | 1 |
-| uf_gtja_136 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_delta(close / ts_delay(close, 1) - 1, 3)) * ts_corr(open, volume, 10) | 0 | Y | NaN=暖机不足/无数据 | GTJA_136 负动量×开量相关 | 未审计 | 1 |
-| uf_rank_d2_142 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(close - 2 * ts_delay(close, 1) + ts_delay(close, 2)) | 0 | Y | NaN=暖机不足/无数据 | 142: rank(d2) | 未审计 | 1 |
-| uf_rank_tsrc10_142 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_rank(close, 10)) | 0 | Y | NaN=暖机不足/无数据 | 142: rank(tsr(c,10)) | 未审计 | 1 |
-| uf_rank_tsrvrel_142 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_rank(volume / ts_mean(volume, 20), 5)) | 0 | Y | NaN=暖机不足/无数据 | 142: rank(tsr(vrel,5)) | 未审计 | 1 |
-| uf_gtja_145 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (ts_mean(volume, 9) - ts_mean(volume, 26)) / ts_mean(volume, 12) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_145 量均线动能 | 未审计 | 1 |
-| uf_gtja_148 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * if_else(rank(ts_corr(open, ts_sum(ts_mean(volume, 60), 9), 6)) < rank(open - ts_min(open, 14)), 1, 0) | 0 | Y | NaN=暖机不足/无数据 | GTJA_148 开量相关判断 | 未审计 | 1 |
-| uf_gtja_150 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close + high + low) / 3 * log(volume) | 0 | Y | NaN=暖机不足/无数据 | GTJA_150 典型价×量 | 未审计 | 1 |
-| uf_gtja_151 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sma(close - ts_delay(close, 20), 20, 1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-151 | 未审计 | 1 |
-| uf_gtja_161 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(max(max(high - low, abs(ts_delay(close,1) - high)), abs(ts_delay(close,1) - low)), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_161 12日真实波幅均值 | 未审计 | 1 |
-| uf_gtja_165 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_max(ts_sum(close - ts_mean(close, 48), 48), 48) - ts_min(ts_sum(close - ts_mean(close, 48), 48), 48) / ts_std(close, 48) | 0 | Y | NaN=暖机不足/无数据 | GTJA_165 48日波动区间 | 未审计 | 1 |
-| uf_gtja_167 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_167 12日涨幅和 | 未审计 | 1 |
-| uf_gtja_168 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * volume / ts_mean(volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_168 负量比 | 未审计 | 1 |
-| uf_rank_r1_170 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(1 / close) | 0 | Y | NaN=暖机不足/无数据 | 170: rank(1/c) | 未审计 | 1 |
-| uf_rank_r2_170 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(high - close) | 0 | Y | NaN=暖机不足/无数据 | 170: rank(h-c) | 未审计 | 1 |
-| uf_gtja_175 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(max(max(high - low, abs(ts_delay(close,1) - high)), abs(ts_delay(close,1) - low)), 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_175 6日真实波幅 | 未审计 | 1 |
-| uf_gtja_178 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - ts_delay(close, 1)) / ts_delay(close, 1) * volume | 0 | Y | NaN=暖机不足/无数据 | GTJA_178 1日动量×量 | 未审计 | 1 |
-| uf_gtja_180 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(ts_mean(volume,20) < volume, -ts_rank(abs(ts_delta(close,7)),60) * sign(ts_delta(close,7)), -volume) | 0 | Y | NaN=暖机不足/无数据 | GTJA-180 | 未审计 | 1 |
+| uf_gtja_129 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close - ts_delay(close,1) < 0, abs(close - ts_delay(close,1)), 0), 12) | ts_sum(if_else(close - ts_delay(close,1) < 0, abs(close - ts_delay(close,1)), 0), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_129 12日跌幅和 | 未审计 | 1 |
+| uf_gtja_134 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_delay(close, 12)) / ts_delay(close, 12) * volume | (close - ts_delay(close, 12)) / ts_delay(close, 12) * volume | 0 | Y | NaN=暖机不足/无数据 | GTJA_134 12日动量×量 | 未审计 | 1 |
+| uf_gtja_136 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_delta(close / ts_delay(close, 1) - 1, 3)) * ts_corr(open, volume, 10) | -1 * rank(ts_delta(close / ts_delay(close, 1) - 1, 3)) * ts_corr(open, volume, 10) | 0 | Y | NaN=暖机不足/无数据 | GTJA_136 负动量×开量相关 | 未审计 | 1 |
+| uf_rank_d2_142 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(close - 2 * ts_delay(close, 1) + ts_delay(close, 2)) | rank(close - 2 * ts_delay(close, 1) + ts_delay(close, 2)) | 0 | Y | NaN=暖机不足/无数据 | 142: rank(d2) | 未审计 | 1 |
+| uf_rank_tsrc10_142 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_rank(close, 10)) | rank(ts_rank(close, 10)) | 0 | Y | NaN=暖机不足/无数据 | 142: rank(tsr(c,10)) | 未审计 | 1 |
+| uf_rank_tsrvrel_142 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_rank(volume / ts_mean(volume, 20), 5)) | rank(ts_rank(volume / ts_mean(volume, 20), 5)) | 0 | Y | NaN=暖机不足/无数据 | 142: rank(tsr(vrel,5)) | 未审计 | 1 |
+| uf_gtja_145 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(volume, 9) - ts_mean(volume, 26)) / ts_mean(volume, 12) * 100 | (ts_mean(volume, 9) - ts_mean(volume, 26)) / ts_mean(volume, 12) * 100 | 0 | Y | NaN=暖机不足/无数据 | GTJA_145 量均线动能 | 未审计 | 1 |
+| uf_gtja_148 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * if_else(rank(ts_corr(open, ts_sum(ts_mean(volume, 60), 9), 6)) < rank(open - ts_min(open, 14)), 1, 0) | -1 * if_else(rank(ts_corr(open, ts_sum(ts_mean(volume, 60), 9), 6)) < rank(open - ts_min(open, 14)), 1, 0) | 0 | Y | NaN=暖机不足/无数据 | GTJA_148 开量相关判断 | 未审计 | 1 |
+| uf_gtja_150 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close + high + low) / 3 * log(volume) | (close + high + low) / 3 * log(volume) | 0 | Y | NaN=暖机不足/无数据 | GTJA_150 典型价×量 | 未审计 | 1 |
+| uf_gtja_151 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(close - ts_delay(close, 20), 20, 1) | ts_sma(close - ts_delay(close, 20), 20, 1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-151 | 未审计 | 1 |
+| uf_gtja_161 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(max(max(high - low, abs(ts_delay(close,1) - high)), abs(ts_delay(close,1) - low)), 12) | ts_mean(max(max(high - low, abs(ts_delay(close,1) - high)), abs(ts_delay(close,1) - low)), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_161 12日真实波幅均值 | 未审计 | 1 |
+| uf_gtja_165 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_max(ts_sum(close - ts_mean(close, 48), 48), 48) - ts_min(ts_sum(close - ts_mean(close, 48), 48), 48) / ts_std(close,  | ts_max(ts_sum(close - ts_mean(close, 48), 48), 48) - ts_min(ts_sum(close - ts_mean(close, 48), 48), 48) / ts_std(close, 48) | 0 | Y | NaN=暖机不足/无数据 | GTJA_165 48日波动区间 | 未审计 | 1 |
+| uf_gtja_167 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) | ts_sum(if_else(close - ts_delay(close,1) > 0, close - ts_delay(close,1), 0), 12) | 0 | Y | NaN=暖机不足/无数据 | GTJA_167 12日涨幅和 | 未审计 | 1 |
+| uf_gtja_168 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * volume / ts_mean(volume, 20) | -1 * volume / ts_mean(volume, 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_168 负量比 | 未审计 | 1 |
+| uf_rank_r1_170 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(1 / close) | rank(1 / close) | 0 | Y | NaN=暖机不足/无数据 | 170: rank(1/c) | 未审计 | 1 |
+| uf_rank_r2_170 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(high - close) | rank(high - close) | 0 | Y | NaN=暖机不足/无数据 | 170: rank(h-c) | 未审计 | 1 |
+| uf_gtja_175 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(max(max(high - low, abs(ts_delay(close,1) - high)), abs(ts_delay(close,1) - low)), 6) | ts_mean(max(max(high - low, abs(ts_delay(close,1) - high)), abs(ts_delay(close,1) - low)), 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_175 6日真实波幅 | 未审计 | 1 |
+| uf_gtja_178 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_delay(close, 1)) / ts_delay(close, 1) * volume | (close - ts_delay(close, 1)) / ts_delay(close, 1) * volume | 0 | Y | NaN=暖机不足/无数据 | GTJA_178 1日动量×量 | 未审计 | 1 |
+| uf_gtja_180 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_mean(volume,20) < volume, -ts_rank(abs(ts_delta(close,7)),60) * sign(ts_delta(close,7)), -volume) | if_else(ts_mean(volume,20) < volume, -ts_rank(abs(ts_delta(close,7)),60) * sign(ts_delta(close,7)), -volume) | 0 | Y | NaN=暖机不足/无数据 | GTJA-180 | 未审计 | 1 |
 | uf_gtja_183 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | c = ctx.col("close")
 m24 = c.rolling_mean(24, min_samples=24).over("symbol")
 d = c - m24
@@ -490,16 +490,16 @@ hi = s.rolling_max(24, min_samples=24).over("symbol")
 lo = s.rolling_min(24, min_samples=24).over("symbol")
 sd = c.rolling_std(24, min_samples=24).over("symbol")
 hi - lo / sd | 24 | Y | NaN=暖机不足/无数据 | GTJA183 偏离和区间/波动 | 值级审计 | 1 |
-| uf_gtja_187 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(open <= ts_delay(open, 1), 0, max(high - open, open - ts_delay(open, 1))), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_187 20日上攻量 | 未审计 | 1 |
-| uf_gtja_189 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(abs(close - ts_mean(close, 6)), 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_189 6日均线绝对偏差 | 未审计 | 1 |
-| uf_gtja_191 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_corr(ts_mean(volume,20), low, 5) + (high+low)/2 - close | 0 | Y | NaN=暖机不足/无数据 | GTJA-191 | 未审计 | 1 |
+| uf_gtja_187 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(open <= ts_delay(open, 1), 0, max(high - open, open - ts_delay(open, 1))), 20) | ts_sum(if_else(open <= ts_delay(open, 1), 0, max(high - open, open - ts_delay(open, 1))), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_187 20日上攻量 | 未审计 | 1 |
+| uf_gtja_189 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(abs(close - ts_mean(close, 6)), 6) | ts_mean(abs(close - ts_mean(close, 6)), 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_189 6日均线绝对偏差 | 未审计 | 1 |
+| uf_gtja_191 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_corr(ts_mean(volume,20), low, 5) + (high+low)/2 - close | ts_corr(ts_mean(volume,20), low, 5) + (high+low)/2 - close | 0 | Y | NaN=暖机不足/无数据 | GTJA-191 | 未审计 | 1 |
 | uf_idio20 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
 rm = r.mean().over("date")
 idio = (r - rm).rolling_std(20, min_samples=20).over("symbol")
 idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 静态审计 | 1 |
-| uf_kst | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | 1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(close, 15), 10) + 3 * ts_mean(100 * ts_delta(close, 20) / ts_delay(close, 20), 10) + 4 * ts_mean(100 * ts_delta(close, 30) / ts_delay(close, 30), 15) | 0 | Y | NaN=暖机不足/无数据 | KST 确然指标 | 未审计 | 1 |
-| uf_rank_dlogvol2 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_delta(log(volume), 2)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量变化排名 | 未审计 | 1 |
-| uf_rank_ocratio | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank((close - open) / open) | 0 | Y | NaN=暖机不足/无数据 | 中间_开收比排名 | 未审计 | 1 |
+| uf_kst | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(clos | 1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(close, 15), 10) + 3 * ts_mean(100 * ts_delta(close, 20) / ts_delay(close, 20), 10) + 4 * ts_mean(100 * ts_delta(close, 30) / ts_delay(close, 30), 15) | 0 | Y | NaN=暖机不足/无数据 | KST 确然指标 | 未审计 | 1 |
+| uf_rank_dlogvol2 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(log(volume), 2)) | rank(ts_delta(log(volume), 2)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量变化排名 | 未审计 | 1 |
+| uf_rank_ocratio | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - open) / open) | rank((close - open) / open) | 0 | Y | NaN=暖机不足/无数据 | 中间_开收比排名 | 未审计 | 1 |
 | uf_quan_amp_20d_std | Float64 | 无量纲 | - | L4 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | amp = ctx.col("high") / ctx.col("low") - 1
 amp_std = amp.rolling_std(window_size=20, min_samples=10).over("symbol")
 v_asd = amp_std
@@ -619,9 +619,9 @@ raw_ts = raw.rolling_mean(window_size=20, min_samples=10).over("symbol")
 v_wup = raw_ts
 v_wup
  | 1 | Y | NaN=暖机不足/无数据 | QPB-williams_upper | 值级审计 | 1 |
-| uf_rank_corr_ov10 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(open, volume, 10)) | 0 | Y | NaN=暖机不足/无数据 | 中间_开量相关排名10 | 未审计 | 1 |
-| uf_rank_olhc | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(open) + rank(low) - rank(high) - rank(close) | 0 | Y | NaN=暖机不足/无数据 | 中间_开低减高低排名 | 未审计 | 1 |
-| uf_rank_pos12 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12))) | 0 | Y | NaN=暖机不足/无数据 | 中间_收盘位置排名12 | 未审计 | 1 |
+| uf_rank_corr_ov10 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(open, volume, 10)) | rank(ts_corr(open, volume, 10)) | 0 | Y | NaN=暖机不足/无数据 | 中间_开量相关排名10 | 未审计 | 1 |
+| uf_rank_olhc | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open) + rank(low) - rank(high) - rank(close) | rank(open) + rank(low) - rank(high) - rank(close) | 0 | Y | NaN=暖机不足/无数据 | 中间_开低减高低排名 | 未审计 | 1 |
+| uf_rank_pos12 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12))) | rank((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12))) | 0 | Y | NaN=暖机不足/无数据 | 中间_收盘位置排名12 | 未审计 | 1 |
 | uf_sequ_seq_v2_htf | Float64 | 无量纲 | - | L4 | 高紧致旗形 4 条件 | h = ctx.col("high")
 l = ctx.col("low")
 v = ctx.col("volume")
@@ -1583,56 +1583,56 @@ sy0 = v.rolling_std(10, min_samples=10, ddof=0).over("symbol")
 raw = (mxy0 - mx0 * my0) / (sx0 * sy0).over("symbol")
 w = pl.when(raw.is_infinite()).then(None).otherwise(raw)
 -1 * w | 10 | Y | NaN=暖机不足/无数据 | GTJA105 量价相关性(修复inf) | 值级审计 | 3 |
-| uf_alpha101_004 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ts_rank(uf_csr_low, 9) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_004 低价时序 | 未审计 | 1 |
-| uf_alpha101_005 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(open - ts_mean(close / (1 + vwap_bias), 10)) * (-1 * abs(rank(close - close / (1 + vwap_bias)))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_005 开盘偏离 | 未审计 | 1 |
-| uf_alpha101_011 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (rank(ts_max(close / (1 + vwap_bias) - close, 3)) + rank(ts_min(close / (1 + vwap_bias) - close, 3))) * rank(ts_delta(volume, 3)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_011 量价位置 | 未审计 | 1 |
-| uf_alpha101_013 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_cov(uf_csr_close, uf_csr_volume, 5)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_013 收量协变 | 未审计 | 1 |
-| uf_alpha101_016 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_cov(uf_csr_high, uf_csr_volume, 5)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_016 高量协变 | 未审计 | 1 |
-| uf_alpha101_022 | Float64 | 无量纲 | - | L4 | 原: -1*(ts_delta(ts_corr(high,vol,5),5)*rank(ts_std(close,20)))。修复: corr 段移入 uf_mid_022_delta + is_finite (2026-11-17) | -1 * (uf_mid_022_delta * rank(ts_std(close, 20))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_022 量价相关变化(修复inf) | 值级审计 | 3 |
-| uf_alpha101_025 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank((-1 * change_pct) * ts_mean(amount, 20) * (close / (1 + vwap_bias)) * (high - close)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_025 量额反转 | 未审计 | 1 |
-| uf_csr_vwap | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(close / (1 + vwap_bias)) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_VWAP | 未审计 | 1 |
-| uf_alpha101_040 | Float64 | 无量纲 | - | L4 | 原: -1*rank(ts_std(high,10))*ts_corr(high,volume,10)。修复: corr 段移入 uf_mid_040_corr + is_finite (2026-11-17) | -1 * rank(ts_std(high, 10)) * uf_mid_040_corr | 0 | Y | NaN=暖机不足/无数据 | Alpha101_040 高低std相关(修复inf) | 值级审计 | 2 |
-| uf_alpha101_041 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | sqrt(high * low) - close / (1 + vwap_bias) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_041 几何均价差 | 未审计 | 1 |
-| uf_alpha101_044 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ts_corr(high, uf_csr_volume, 5) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_044 高量相关 | 未审计 | 1 |
-| uf_alpha101_061 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(rank(close / (1 + vwap_bias) - ts_min(close / (1 + vwap_bias), 16)) < rank(ts_corr(close / (1 + vwap_bias), ts_mean(amount, 180), 18)), 1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_061 VWAP趋势 | 未审计 | 1 |
-| uf_alpha101_062 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(rank(ts_corr(close / (1 + vwap_bias), ts_sum(ts_mean(amount, 20), 22), 9)) < rank(if_else(rank(open) + rank(open) < rank((high + low) / 2) + rank(high), 1, 0)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_062 VWAP量额 | 未审计 | 1 |
-| uf_alpha101_064 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(rank(ts_corr(ts_sum(open * 0.178 + low * 0.822, 12), ts_sum(ts_mean(amount, 120), 12), 17)) < rank(ts_delta((high + low) / 2 * 0.178 + (close / (1 + vwap_bias)) * 0.822, 3)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_064 开盘低点量额 | 未审计 | 1 |
-| uf_alpha101_065 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(rank(ts_corr(open * 0.008 + (close / (1 + vwap_bias)) * 0.992, ts_sum(ts_mean(amount, 60), 9), 6)) < rank(open - ts_min(open, 14)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_065 开盘量额 | 未审计 | 1 |
-| uf_alpha101_068 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(ts_rank(ts_corr(uf_csr_high, uf_csr_adv15, 9), 14) < rank(ts_delta(close*0.518 + low*0.482, 1)), -1, 1) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_068 高低价相关判断 | 未审计 | 1 |
-| uf_alpha101_072 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(decay_linear(ts_corr((high + low) / 2, ts_mean(amount, 40), 9), 10)) / rank(decay_linear(ts_corr(ts_rank(close / (1 + vwap_bias), 4), ts_rank(volume, 19), 7), 3)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_072 均价量额比 | 未审计 | 1 |
-| uf_alpha101_073 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * max(rank(decay_linear(ts_delta(close / (1 + vwap_bias), 5), 3)), ts_rank(decay_linear(-ts_delta(open * 0.147 + low * 0.853, 2) / (open * 0.147 + low * 0.853), 3), 17)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_073 VWAP动量 | 未审计 | 1 |
-| uf_rank_hvw | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(high * 0.026 + (close / (1 + vwap_bias)) * 0.974) | 0 | Y | NaN=暖机不足/无数据 | 中间_高VWAP混合排名 | 未审计 | 1 |
-| uf_alpha101_075 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(close / (1 + vwap_bias), volume, 4)) - rank(ts_corr(uf_csr_low, ts_mean(amount, 50), 12)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_075 量价对比 | 未审计 | 1 |
-| uf_alpha101_077 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | min(rank(decay_linear((high + low) / 2 - close / (1 + vwap_bias), 20)), rank(decay_linear(ts_corr((high + low) / 2, ts_mean(amount, 40), 3), 6))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_077 均价压缩 | 未审计 | 1 |
-| uf_alpha101_083 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (rank(ts_delay((high - low) / (ts_sum(close, 5) / 5), 2)) * rank(volume)) / (((high - low) / (ts_sum(close, 5) / 5)) / (close / (1 + vwap_bias) - close)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_083 振幅修正 | 未审计 | 1 |
-| uf_alpha101_086 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * if_else(ts_rank(ts_corr(close, ts_sum(ts_mean(amount,20), 15), 6), 20) < rank(close - close / (1 + vwap_bias)), 1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_086 价格异动排名 | 未审计 | 1 |
-| uf_alpha101_092 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | min(ts_rank(decay_linear(if_else((high + low) / 2 + close < low + open, 1, 0), 15), 19), ts_rank(decay_linear(ts_corr(uf_csr_low, uf_csr_adv30, 8), 7), 7)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_092 形态量额 | 未审计 | 1 |
-| uf_gtja_001 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (-1 * ts_corr(uf_mid_709caf11, uf_mid_b660f8e5, 6)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-1 | 未审计 | 1 |
-| uf_gtja_005 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (-1 * ts_max(uf_mid_b850fd75, 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-5 | 未审计 | 1 |
-| uf_rank_corr_hv3 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(uf_csr_high, uf_csr_volume, 3)) | 0 | Y | NaN=暖机不足/无数据 | 中间_高量相关排名3 | 未审计 | 1 |
-| uf_gtja_061 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | max(rank(decay_linear(ts_delta((amount / (volume * 100)), 1), 12)), rank(decay_linear(uf_mid_c6984c61, 17))) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-61 | 未审计 | 1 |
-| uf_gtja_062 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -ts_corr(high, uf_mid_3f2a4f93, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA-62 | 未审计 | 1 |
-| uf_gtja_064 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | max( rank(decay_linear(ts_corr(uf_mid_3615043f, uf_mid_6634eeb8, 4), 4)), rank(decay_linear(max(ts_corr(uf_mid_21c1d760, uf_mid_fa80feb2, 4), 13), 14)) ) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-64 | 未审计 | 1 |
-| uf_gtja_069 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(uf_mid_sdtm_69 > uf_mid_sdbm_69, (uf_mid_sdtm_69 - uf_mid_sdbm_69) / uf_mid_sdtm_69, if_else(uf_mid_sdtm_69 == uf_mid_sdbm_69, 0, (uf_mid_sdtm_69 - uf_mid_sdbm_69) / uf_mid_sdbm_69)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_069 开盘动量差 | 未审计 | 1 |
-| uf_gtja_074 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(ts_sum(low*0.35 + (amount / (volume * 100))*0.65, 20), ts_sum(ts_mean(volume, 40), 20), 7)) + rank(ts_corr(uf_mid_3615043f, uf_mid_6634eeb8, 6)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-74 | 未审计 | 1 |
-| uf_gtja_101 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ((rank(ts_corr(close, ts_sum(ts_mean(volume, 30), 37), 15)) < rank(ts_corr(uf_mid_58939b52, uf_mid_6634eeb8, 11))) * -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-101 | 未审计 | 1 |
-| uf_gtja_119 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(decay_linear(ts_corr(close / (1 + vwap_bias), ts_sum(ts_mean(volume, 5), 26), 5), 7)) - rank(decay_linear(ts_rank(ts_min(ts_corr(uf_csr_open, uf_csr_mv15, 21), 9), 7), 8)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_119 双衰减相关差 | 未审计 | 1 |
-| uf_gtja_124 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (close - close / (1 + vwap_bias)) / decay_linear(uf_rank_maxc30, 2) | 0 | Y | NaN=暖机不足/无数据 | GTJA_124 价差/排名衰减 | 未审计 | 1 |
-| uf_gtja_125 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(decay_linear(ts_corr(close / (1 + vwap_bias), ts_mean(volume, 80), 20), 20)) / rank(decay_linear(ts_delta(0.5*close + 0.5*close / (1 + vwap_bias), 3), 16)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_125 量价相关衰减比 | 未审计 | 1 |
-| uf_gtja_138 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * (rank(decay_linear(ts_delta(0.7*low + 0.3*close / (1 + vwap_bias), 3), 20)) - ts_rank(decay_linear(ts_rank(ts_corr(ts_rank(low, 8), ts_rank(ts_mean(volume, 60), 17), 5), 19), 16), 7)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_138 加权价量衰减差 | 未审计 | 1 |
-| uf_gtja_140 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | min(rank(decay_linear(uf_csr_open + uf_csr_low - uf_csr_high - uf_csr_close, 8)), ts_rank(decay_linear(ts_corr(ts_rank(close, 8), ts_rank(ts_mean(volume, 60), 20), 8), 7), 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_140 双衰减最小 | 未审计 | 1 |
-| uf_gtja_141 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(ts_corr(uf_csr_high, uf_csr_mv15, 9)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_141 负高低量相关 | 未审计 | 1 |
-| uf_gtja_142 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * uf_rank_tsrc10_142 * uf_rank_d2_142 * uf_rank_tsrvrel_142 | 0 | Y | NaN=暖机不足/无数据 | GTJA_142 三重动量排名 | 未审计 | 1 |
-| uf_gtja_144 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(close < ts_delay(close, 1), uf_mid_144_ar, 0), 20) / ts_sum(if_else(close < ts_delay(close, 1), 1, 0), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_144 下跌日收益率/成交 | 未审计 | 1 |
-| uf_gtja_156 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * max(rank(decay_linear(close / (1 + vwap_bias) - ts_delay(close / (1 + vwap_bias), 5), 3)), rank(decay_linear(-1 * (uf_mid_156_bin - ts_delay(uf_mid_156_bin, 2)) / uf_mid_156_bin, 3))) | 0 | Y | NaN=暖机不足/无数据 | GTJA_156 双动量排名负向 | 未审计 | 1 |
-| uf_gtja_159 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ((close - ts_sum(uf_mid_159_p2, 6)) / ts_sum(uf_mid_159_p1, 6) * 288 + (close - ts_sum(uf_mid_159_p2, 12)) / ts_sum(uf_mid_159_p1, 12) * 144 + (close - ts_sum(uf_mid_159_p2, 24)) / ts_sum(uf_mid_159_p1, 24) * 144) * 100 / 504 | 0 | Y | NaN=暖机不足/无数据 | GTJA_159 三窗口区间振荡 | 未审计 | 1 |
-| uf_gtja_166 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | 5 * ts_sum(uf_mid_166_centered, 20) / power(ts_sum(power(uf_mid_166_mp, 2), 20), 1.5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_166 收益动量偏度 | 未审计 | 1 |
-| uf_rank_r3_170 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(close / (1 + vwap_bias) - ts_delay(close / (1 + vwap_bias), 5)) | 0 | Y | NaN=暖机不足/无数据 | 170: rank(dvwap5) | 未审计 | 1 |
-| uf_gtja_172 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 + uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) * 100, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_172 波动方向不对称 | 未审计 | 1 |
-| uf_gtja_176 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_corr(uf_csr_stochk, uf_csr_volume, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_176 随机指标量相关 | 未审计 | 1 |
-| uf_gtja_179 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(close / (1 + vwap_bias), volume, 4)) * rank(ts_corr(uf_csr_low, uf_csr_mv50, 12)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_179 量价双重相关 | 未审计 | 1 |
-| uf_gtja_186 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | (ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 + uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) * 100, 6) + ts_delay(ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 + uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) * 100, 6), 6)) / 2 | 0 | Y | NaN=暖机不足/无数据 | GTJA_186 波动方向平滑 | 未审计 | 1 |
-| uf_kst_signal | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_mean(uf_kst, 9) | 0 | Y | NaN=暖机不足/无数据 | KST 信号线 | 未审计 | 1 |
+| uf_alpha101_004 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_rank(uf_csr_low, 9) | -1 * ts_rank(uf_csr_low, 9) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_004 低价时序 | 未审计 | 1 |
+| uf_alpha101_005 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open - ts_mean(close / (1 + vwap_bias), 10)) * (-1 * abs(rank(close - close / (1 + vwap_bias)))) | rank(open - ts_mean(close / (1 + vwap_bias), 10)) * (-1 * abs(rank(close - close / (1 + vwap_bias)))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_005 开盘偏离 | 未审计 | 1 |
+| uf_alpha101_011 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(ts_max(close / (1 + vwap_bias) - close, 3)) + rank(ts_min(close / (1 + vwap_bias) - close, 3))) * rank(ts_delta(vo | (rank(ts_max(close / (1 + vwap_bias) - close, 3)) + rank(ts_min(close / (1 + vwap_bias) - close, 3))) * rank(ts_delta(volume, 3)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_011 量价位置 | 未审计 | 1 |
+| uf_alpha101_013 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_cov(uf_csr_close, uf_csr_volume, 5)) | -1 * rank(ts_cov(uf_csr_close, uf_csr_volume, 5)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_013 收量协变 | 未审计 | 1 |
+| uf_alpha101_016 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_cov(uf_csr_high, uf_csr_volume, 5)) | -1 * rank(ts_cov(uf_csr_high, uf_csr_volume, 5)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_016 高量协变 | 未审计 | 1 |
+| uf_alpha101_022 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 原: -1*(ts_delta(ts_corr(high,vol,5),5)*rank(ts_std(close,20)))。修复: corr 段移入 uf_mid_022_delta + is_finite (2026-11-17) | -1 * (uf_mid_022_delta * rank(ts_std(close, 20))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_022 量价相关变化(修复inf) | 未审计 | 3 |
+| uf_alpha101_025 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((-1 * change_pct) * ts_mean(amount, 20) * (close / (1 + vwap_bias)) * (high - close)) | rank((-1 * change_pct) * ts_mean(amount, 20) * (close / (1 + vwap_bias)) * (high - close)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_025 量额反转 | 未审计 | 1 |
+| uf_csr_vwap | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(close / (1 + vwap_bias)) | rank(close / (1 + vwap_bias)) | 0 | Y | NaN=暖机不足/无数据 | 截面排名_VWAP | 未审计 | 1 |
+| uf_alpha101_040 | Float64 | 无量纲 | - | L4 | 原: -1*rank(ts_std(high,10))*ts_corr(high,volume,10)。修复: corr 段移入 uf_mid_040_corr + is_finite (2026-11-17) | -1 * rank(ts_std(high, 10)) * uf_mid_040_corr | 0 | Y | NaN=暖机不足/无数据 | Alpha101_040 高低std相关(修复inf) | 未审计 | 2 |
+| uf_alpha101_041 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：sqrt(high * low) - close / (1 + vwap_bias) | sqrt(high * low) - close / (1 + vwap_bias) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_041 几何均价差 | 未审计 | 1 |
+| uf_alpha101_044 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_corr(high, uf_csr_volume, 5) | -1 * ts_corr(high, uf_csr_volume, 5) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_044 高量相关 | 未审计 | 1 |
+| uf_alpha101_061 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(close / (1 + vwap_bias) - ts_min(close / (1 + vwap_bias), 16)) < rank(ts_corr(close / (1 + vwap_bias), ts_m | if_else(rank(close / (1 + vwap_bias) - ts_min(close / (1 + vwap_bias), 16)) < rank(ts_corr(close / (1 + vwap_bias), ts_mean(amount, 180), 18)), 1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_061 VWAP趋势 | 未审计 | 1 |
+| uf_alpha101_062 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(close / (1 + vwap_bias), ts_sum(ts_mean(amount, 20), 22), 9)) < rank(if_else(rank(open) + rank(open | if_else(rank(ts_corr(close / (1 + vwap_bias), ts_sum(ts_mean(amount, 20), 22), 9)) < rank(if_else(rank(open) + rank(open) < rank((high + low) / 2) + rank(high), 1, 0)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_062 VWAP量额 | 未审计 | 1 |
+| uf_alpha101_064 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(ts_sum(open * 0.178 + low * 0.822, 12), ts_sum(ts_mean(amount, 120), 12), 17)) < rank(ts_delta((hig | if_else(rank(ts_corr(ts_sum(open * 0.178 + low * 0.822, 12), ts_sum(ts_mean(amount, 120), 12), 17)) < rank(ts_delta((high + low) / 2 * 0.178 + (close / (1 + vwap_bias)) * 0.822, 3)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_064 开盘低点量额 | 未审计 | 1 |
+| uf_alpha101_065 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(open * 0.008 + (close / (1 + vwap_bias)) * 0.992, ts_sum(ts_mean(amount, 60), 9), 6)) < rank(open - | if_else(rank(ts_corr(open * 0.008 + (close / (1 + vwap_bias)) * 0.992, ts_sum(ts_mean(amount, 60), 9), 6)) < rank(open - ts_min(open, 14)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_065 开盘量额 | 未审计 | 1 |
+| uf_alpha101_068 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_rank(ts_corr(uf_csr_high, uf_csr_adv15, 9), 14) < rank(ts_delta(close*0.518 + low*0.482, 1)), -1, 1) | if_else(ts_rank(ts_corr(uf_csr_high, uf_csr_adv15, 9), 14) < rank(ts_delta(close*0.518 + low*0.482, 1)), -1, 1) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_068 高低价相关判断 | 未审计 | 1 |
+| uf_alpha101_072 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr((high + low) / 2, ts_mean(amount, 40), 9), 10)) / rank(decay_linear(ts_corr(ts_rank(close / (1 | rank(decay_linear(ts_corr((high + low) / 2, ts_mean(amount, 40), 9), 10)) / rank(decay_linear(ts_corr(ts_rank(close / (1 + vwap_bias), 4), ts_rank(volume, 19), 7), 3)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_072 均价量额比 | 未审计 | 1 |
+| uf_alpha101_073 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * max(rank(decay_linear(ts_delta(close / (1 + vwap_bias), 5), 3)), ts_rank(decay_linear(-ts_delta(open * 0.147 + low  | -1 * max(rank(decay_linear(ts_delta(close / (1 + vwap_bias), 5), 3)), ts_rank(decay_linear(-ts_delta(open * 0.147 + low * 0.853, 2) / (open * 0.147 + low * 0.853), 3), 17)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_073 VWAP动量 | 未审计 | 1 |
+| uf_rank_hvw | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(high * 0.026 + (close / (1 + vwap_bias)) * 0.974) | rank(high * 0.026 + (close / (1 + vwap_bias)) * 0.974) | 0 | Y | NaN=暖机不足/无数据 | 中间_高VWAP混合排名 | 未审计 | 1 |
+| uf_alpha101_075 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(close / (1 + vwap_bias), volume, 4)) - rank(ts_corr(uf_csr_low, ts_mean(amount, 50), 12)) | rank(ts_corr(close / (1 + vwap_bias), volume, 4)) - rank(ts_corr(uf_csr_low, ts_mean(amount, 50), 12)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_075 量价对比 | 未审计 | 1 |
+| uf_alpha101_077 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：min(rank(decay_linear((high + low) / 2 - close / (1 + vwap_bias), 20)), rank(decay_linear(ts_corr((high + low) / 2, ts_m | min(rank(decay_linear((high + low) / 2 - close / (1 + vwap_bias), 20)), rank(decay_linear(ts_corr((high + low) / 2, ts_mean(amount, 40), 3), 6))) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_077 均价压缩 | 未审计 | 1 |
+| uf_alpha101_083 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(ts_delay((high - low) / (ts_sum(close, 5) / 5), 2)) * rank(volume)) / (((high - low) / (ts_sum(close, 5) / 5)) / ( | (rank(ts_delay((high - low) / (ts_sum(close, 5) / 5), 2)) * rank(volume)) / (((high - low) / (ts_sum(close, 5) / 5)) / (close / (1 + vwap_bias) - close)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_083 振幅修正 | 未审计 | 1 |
+| uf_alpha101_086 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * if_else(ts_rank(ts_corr(close, ts_sum(ts_mean(amount,20), 15), 6), 20) < rank(close - close / (1 + vwap_bias)), 1,  | -1 * if_else(ts_rank(ts_corr(close, ts_sum(ts_mean(amount,20), 15), 6), 20) < rank(close - close / (1 + vwap_bias)), 1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_086 价格异动排名 | 未审计 | 1 |
+| uf_alpha101_092 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：min(ts_rank(decay_linear(if_else((high + low) / 2 + close < low + open, 1, 0), 15), 19), ts_rank(decay_linear(ts_corr(uf | min(ts_rank(decay_linear(if_else((high + low) / 2 + close < low + open, 1, 0), 15), 19), ts_rank(decay_linear(ts_corr(uf_csr_low, uf_csr_adv30, 8), 7), 7)) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_092 形态量额 | 未审计 | 1 |
+| uf_gtja_001 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * ts_corr(uf_mid_709caf11, uf_mid_b660f8e5, 6)) | (-1 * ts_corr(uf_mid_709caf11, uf_mid_b660f8e5, 6)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-1 | 未审计 | 1 |
+| uf_gtja_005 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * ts_max(uf_mid_b850fd75, 3)) | (-1 * ts_max(uf_mid_b850fd75, 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-5 | 未审计 | 1 |
+| uf_rank_corr_hv3 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(uf_csr_high, uf_csr_volume, 3)) | rank(ts_corr(uf_csr_high, uf_csr_volume, 3)) | 0 | Y | NaN=暖机不足/无数据 | 中间_高量相关排名3 | 未审计 | 1 |
+| uf_gtja_061 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：max(rank(decay_linear(ts_delta((amount / (volume * 100)), 1), 12)), rank(decay_linear(uf_mid_c6984c61, 17))) * -1 | max(rank(decay_linear(ts_delta((amount / (volume * 100)), 1), 12)), rank(decay_linear(uf_mid_c6984c61, 17))) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-61 | 未审计 | 1 |
+| uf_gtja_062 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-ts_corr(high, uf_mid_3f2a4f93, 5) | -ts_corr(high, uf_mid_3f2a4f93, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA-62 | 未审计 | 1 |
+| uf_gtja_064 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：max( rank(decay_linear(ts_corr(uf_mid_3615043f, uf_mid_6634eeb8, 4), 4)), rank(decay_linear(max(ts_corr(uf_mid_21c1d760, | max( rank(decay_linear(ts_corr(uf_mid_3615043f, uf_mid_6634eeb8, 4), 4)), rank(decay_linear(max(ts_corr(uf_mid_21c1d760, uf_mid_fa80feb2, 4), 13), 14)) ) * -1 | 0 | Y | NaN=暖机不足/无数据 | GTJA-64 | 未审计 | 1 |
+| uf_gtja_069 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_mid_sdtm_69 > uf_mid_sdbm_69, (uf_mid_sdtm_69 - uf_mid_sdbm_69) / uf_mid_sdtm_69, if_else(uf_mid_sdtm_69 == u | if_else(uf_mid_sdtm_69 > uf_mid_sdbm_69, (uf_mid_sdtm_69 - uf_mid_sdbm_69) / uf_mid_sdtm_69, if_else(uf_mid_sdtm_69 == uf_mid_sdbm_69, 0, (uf_mid_sdtm_69 - uf_mid_sdbm_69) / uf_mid_sdbm_69)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_069 开盘动量差 | 未审计 | 1 |
+| uf_gtja_074 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(ts_sum(low*0.35 + (amount / (volume * 100))*0.65, 20), ts_sum(ts_mean(volume, 40), 20), 7)) + rank(ts_corr( | rank(ts_corr(ts_sum(low*0.35 + (amount / (volume * 100))*0.65, 20), ts_sum(ts_mean(volume, 40), 20), 7)) + rank(ts_corr(uf_mid_3615043f, uf_mid_6634eeb8, 6)) | 0 | Y | NaN=暖机不足/无数据 | GTJA-74 | 未审计 | 1 |
+| uf_gtja_101 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：((rank(ts_corr(close, ts_sum(ts_mean(volume, 30), 37), 15)) < rank(ts_corr(uf_mid_58939b52, uf_mid_6634eeb8, 11))) * -1) | ((rank(ts_corr(close, ts_sum(ts_mean(volume, 30), 37), 15)) < rank(ts_corr(uf_mid_58939b52, uf_mid_6634eeb8, 11))) * -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA-101 | 未审计 | 1 |
+| uf_gtja_119 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr(close / (1 + vwap_bias), ts_sum(ts_mean(volume, 5), 26), 5), 7)) - rank(decay_linear(ts_rank(t | rank(decay_linear(ts_corr(close / (1 + vwap_bias), ts_sum(ts_mean(volume, 5), 26), 5), 7)) - rank(decay_linear(ts_rank(ts_min(ts_corr(uf_csr_open, uf_csr_mv15, 21), 9), 7), 8)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_119 双衰减相关差 | 未审计 | 1 |
+| uf_gtja_124 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - close / (1 + vwap_bias)) / decay_linear(uf_rank_maxc30, 2) | (close - close / (1 + vwap_bias)) / decay_linear(uf_rank_maxc30, 2) | 0 | Y | NaN=暖机不足/无数据 | GTJA_124 价差/排名衰减 | 未审计 | 1 |
+| uf_gtja_125 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr(close / (1 + vwap_bias), ts_mean(volume, 80), 20), 20)) / rank(decay_linear(ts_delta(0.5*close | rank(decay_linear(ts_corr(close / (1 + vwap_bias), ts_mean(volume, 80), 20), 20)) / rank(decay_linear(ts_delta(0.5*close + 0.5*close / (1 + vwap_bias), 3), 16)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_125 量价相关衰减比 | 未审计 | 1 |
+| uf_gtja_138 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * (rank(decay_linear(ts_delta(0.7*low + 0.3*close / (1 + vwap_bias), 3), 20)) - ts_rank(decay_linear(ts_rank(ts_corr( | -1 * (rank(decay_linear(ts_delta(0.7*low + 0.3*close / (1 + vwap_bias), 3), 20)) - ts_rank(decay_linear(ts_rank(ts_corr(ts_rank(low, 8), ts_rank(ts_mean(volume, 60), 17), 5), 19), 16), 7)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_138 加权价量衰减差 | 未审计 | 1 |
+| uf_gtja_140 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：min(rank(decay_linear(uf_csr_open + uf_csr_low - uf_csr_high - uf_csr_close, 8)), ts_rank(decay_linear(ts_corr(ts_rank(c | min(rank(decay_linear(uf_csr_open + uf_csr_low - uf_csr_high - uf_csr_close, 8)), ts_rank(decay_linear(ts_corr(ts_rank(close, 8), ts_rank(ts_mean(volume, 60), 20), 8), 7), 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_140 双衰减最小 | 未审计 | 1 |
+| uf_gtja_141 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_corr(uf_csr_high, uf_csr_mv15, 9)) | -1 * rank(ts_corr(uf_csr_high, uf_csr_mv15, 9)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_141 负高低量相关 | 未审计 | 1 |
+| uf_gtja_142 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * uf_rank_tsrc10_142 * uf_rank_d2_142 * uf_rank_tsrvrel_142 | -1 * uf_rank_tsrc10_142 * uf_rank_d2_142 * uf_rank_tsrvrel_142 | 0 | Y | NaN=暖机不足/无数据 | GTJA_142 三重动量排名 | 未审计 | 1 |
+| uf_gtja_144 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close < ts_delay(close, 1), uf_mid_144_ar, 0), 20) / ts_sum(if_else(close < ts_delay(close, 1), 1, 0), 20 | ts_sum(if_else(close < ts_delay(close, 1), uf_mid_144_ar, 0), 20) / ts_sum(if_else(close < ts_delay(close, 1), 1, 0), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_144 下跌日收益率/成交 | 未审计 | 1 |
+| uf_gtja_156 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * max(rank(decay_linear(close / (1 + vwap_bias) - ts_delay(close / (1 + vwap_bias), 5), 3)), rank(decay_linear(-1 * ( | -1 * max(rank(decay_linear(close / (1 + vwap_bias) - ts_delay(close / (1 + vwap_bias), 5), 3)), rank(decay_linear(-1 * (uf_mid_156_bin - ts_delay(uf_mid_156_bin, 2)) / uf_mid_156_bin, 3))) | 0 | Y | NaN=暖机不足/无数据 | GTJA_156 双动量排名负向 | 未审计 | 1 |
+| uf_gtja_159 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：((close - ts_sum(uf_mid_159_p2, 6)) / ts_sum(uf_mid_159_p1, 6) * 288 + (close - ts_sum(uf_mid_159_p2, 12)) / ts_sum(uf_m | ((close - ts_sum(uf_mid_159_p2, 6)) / ts_sum(uf_mid_159_p1, 6) * 288 + (close - ts_sum(uf_mid_159_p2, 12)) / ts_sum(uf_mid_159_p1, 12) * 144 + (close - ts_sum(uf_mid_159_p2, 24)) / ts_sum(uf_mid_159_p1, 24) * 144) * 100 / 504 | 0 | Y | NaN=暖机不足/无数据 | GTJA_159 三窗口区间振荡 | 未审计 | 1 |
+| uf_gtja_166 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：5 * ts_sum(uf_mid_166_centered, 20) / power(ts_sum(power(uf_mid_166_mp, 2), 20), 1.5) | 5 * ts_sum(uf_mid_166_centered, 20) / power(ts_sum(power(uf_mid_166_mp, 2), 20), 1.5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_166 收益动量偏度 | 未审计 | 1 |
+| uf_rank_r3_170 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(close / (1 + vwap_bias) - ts_delay(close / (1 + vwap_bias), 5)) | rank(close / (1 + vwap_bias) - ts_delay(close / (1 + vwap_bias), 5)) | 0 | Y | NaN=暖机不足/无数据 | 170: rank(dvwap5) | 未审计 | 1 |
+| uf_gtja_172 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100  | ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 + uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) * 100, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_172 波动方向不对称 | 未审计 | 1 |
+| uf_gtja_176 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_corr(uf_csr_stochk, uf_csr_volume, 6) | ts_corr(uf_csr_stochk, uf_csr_volume, 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_176 随机指标量相关 | 未审计 | 1 |
+| uf_gtja_179 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(close / (1 + vwap_bias), volume, 4)) * rank(ts_corr(uf_csr_low, uf_csr_mv50, 12)) | rank(ts_corr(close / (1 + vwap_bias), volume, 4)) * rank(ts_corr(uf_csr_low, uf_csr_mv50, 12)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_179 量价双重相关 | 未审计 | 1 |
+| uf_gtja_186 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 | (ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 + uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) * 100, 6) + ts_delay(ts_mean(abs(uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 - uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) / (uf_mid_pos_ld14 * 100 / uf_mid_sum_tr14 + uf_mid_pos_hd14 * 100 / uf_mid_sum_tr14) * 100, 6), 6)) / 2 | 0 | Y | NaN=暖机不足/无数据 | GTJA_186 波动方向平滑 | 未审计 | 1 |
+| uf_kst_signal | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(uf_kst, 9) | ts_mean(uf_kst, 9) | 0 | Y | NaN=暖机不足/无数据 | KST 信号线 | 未审计 | 1 |
 | uf_quan_buy_pressure | Float64 | 无量纲 | - | L4 | cs_rank(corr(ret5, volchg5, 20)) [拆两层] | (ctx.col("uf_mid_quan_bp_corr")).rank().over("date") / (ctx.col("uf_mid_quan_bp_corr")).count().over("date") | 0 | Y | NaN=暖机不足/无数据 | buy_pressure 买入压力 | 未审计 | 1 |
 | uf_quan_gap_overnight | Float64 | 无量纲 | - | L4 | cs_rank(ma20(gap)) [拆两层] | (ctx.col("uf_mid_quan_go_gapma")).rank().over("date") / (ctx.col("uf_mid_quan_go_gapma")).count().over("date") | 0 | Y | NaN=暖机不足/无数据 | gap_overnight 隔夜缺口 | 未审计 | 1 |
 | uf_quan_hf_pv_corr_21 | Float64 | 无量纲 | - | L4 | cs_rank(corr(close,vol,21)) [拆两层] | (ctx.col("uf_mid_quan_hfpv_corr")).rank().over("date") / (ctx.col("uf_mid_quan_hfpv_corr")).count().over("date") | 0 | Y | NaN=暖机不足/无数据 | hf_pv_corr_21 高频量价相关 | 未审计 | 1 |
@@ -1656,33 +1656,33 @@ pl.when(vr > 0).then(cv / vr).otherwise(None) | 60 | Y | NaN=暖机不足/无数
 r2 = ctx.col("uf_mid_a5_r2")
 raw = r1 * (-1 * r2.abs())
 raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 未审计 | 2 |
-| uf_alpha101_027 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(0.5 < rank(ts_sum(ts_corr(uf_csr_volume, uf_csr_vwap, 6), 2) / 2), -1, 1) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_027 量价分位 | 未审计 | 1 |
-| uf_alpha101_074 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(rank(ts_corr(close, ts_sum(ts_mean(amount, 30), 37), 15)) < rank(ts_corr(uf_rank_hvw, uf_csr_volume, 11)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_074 高VWAP量额 | 未审计 | 1 |
-| uf_rank_corr_vv5 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(uf_csr_volume, uf_csr_vwap, 5)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量价相关排名5 | 未审计 | 1 |
-| uf_gtja_032 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ts_sum(uf_rank_corr_hv3, 3) | 0 | Y | NaN=暖机不足/无数据 | GTJA_032 高低量相关排名负向 | 未审计 | 1 |
-| uf_rank_corr_vv6 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_corr(uf_csr_volume, uf_csr_vwap, 6)) | 0 | Y | NaN=暖机不足/无数据 | 量价6日相关排名(中间) | 未审计 | 1 |
-| uf_gtja_075 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(close - open > 0 and uf_mid_rb_mr < 0, 1, 0), 50) / ts_sum(if_else(abs(close - open) > 0 and uf_mid_rb_mr < 0, 1, 0), 50) | 0 | Y | NaN=暖机不足/无数据 | GTJA_075 市场跌日上涨占比 | 未审计 | 1 |
-| uf_gtja_098 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(uf_mid_98_cond <= 0.05, -1 * (close - ts_min(close, 100)), -1 * (close - ts_delay(close, 3))) | 0 | Y | NaN=暖机不足/无数据 | GTJA_098 动量偏离条件 | 未审计 | 1 |
-| uf_gtja_114 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | uf_rank_pd114 * power(uf_csr_volume, 2) / uf_mid_114_den | 0 | Y | NaN=暖机不足/无数据 | GTJA_114 波动比率排名 | 未审计 | 1 |
-| uf_gtja_130 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(decay_linear(ts_corr((high+low)/2, ts_mean(volume,40), 9), 10)) / rank(decay_linear(ts_corr(uf_csr_vwap, uf_csr_volume, 7), 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_130 双量价相关比 | 未审计 | 1 |
-| uf_gtja_137 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | 16 * uf_mid_num137 / (if_else(uf_mid_conda_137 > 0.5, uf_mid_var1_137, if_else(uf_mid_condb_137 > 0.5, uf_mid_var2_137, uf_mid_var3_137)) + 0.0000001) * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc) | 0 | Y | NaN=暖机不足/无数据 | GTJA_137 波动加速TR | 未审计 | 1 |
-| uf_gtja_154 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(uf_mid_154_a < uf_mid_154_c, 1, -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA_154 价量比较信号 | 未审计 | 1 |
-| uf_gtja_157 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_min(uf_mid_157_lhs, 5) + ts_rank(ts_delay(-1 * (close / ts_delay(close, 1) - 1), 6), 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_157 时序动量双层排名 | 未审计 | 1 |
-| uf_gtja_163 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(uf_mid_163_inner) | 0 | Y | NaN=暖机不足/无数据 | GTJA_163 负收益量价排名 | 未审计 | 1 |
-| uf_gtja_170 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | uf_rank_r1_170 * volume / ts_mean(volume, 20) * high * uf_rank_r2_170 / (ts_sum(high, 5) / 5) - uf_rank_r3_170 | 0 | Y | NaN=暖机不足/无数据 | GTJA_170 量价排名组合 | 未审计 | 1 |
-| uf_gtja_182 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(if_else(if_else(close - open > 0, 1, 0) == if_else(uf_mid_rb_mr > 0, 1, 0), 1, 0), 20) / 20 | 0 | Y | NaN=暖机不足/无数据 | GTJA_182 与市场同向占比 | 未审计 | 1 |
-| uf_gtja_190 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | log((ts_sum(if_else(uf_mid_p1_190 > uf_mid_p2_190, 1, 0), 20) - 1) * ts_sum(if_else(uf_mid_p1_190 < uf_mid_p2_190, uf_mid_sq_190, 0), 20) / (ts_sum(if_else(uf_mid_p1_190 < uf_mid_p2_190, 1, 0), 20) * ts_sum(if_else(uf_mid_p1_190 > uf_mid_p2_190, uf_mid_sq_190, 0), 20) + 0.0000001)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_190 动量偏离对数比 | 未审计 | 1 |
-| uf_kst_hist | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | uf_kst - uf_kst_signal | 0 | Y | NaN=暖机不足/无数据 | KST 柱状图 | 未审计 | 1 |
-| uf_kst_state | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | if_else(uf_kst > uf_kst_signal, 1, 0) | 0 | Y | NaN=暖机不足/无数据 | KST 多空状态 | 未审计 | 1 |
-| uf_gtja016 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * ts_max(uf_rank_corr_vv5, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA016 量价相关反转 | 未审计 | 1 |
-| uf_gtja_036 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | rank(ts_sum(uf_rank_corr_vv6, 2)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_036 量价相关排名 | 未审计 | 1 |
-| uf_gtja_055 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_055 波动加速TR20 | 未审计 | 1 |
-| uf_gtja_090 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | -1 * rank(uf_mid_corr_wv5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_090 负量价相关排名 | 未审计 | 1 |
-| uf_gtja_181 | Float64 | 无量纲 | - | L4 | 自定义 因子（无描述） | ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_181 市场条件偏度 | 未审计 | 1 |
+| uf_alpha101_027 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(0.5 < rank(ts_sum(ts_corr(uf_csr_volume, uf_csr_vwap, 6), 2) / 2), -1, 1) | if_else(0.5 < rank(ts_sum(ts_corr(uf_csr_volume, uf_csr_vwap, 6), 2) / 2), -1, 1) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_027 量价分位 | 未审计 | 1 |
+| uf_alpha101_074 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(close, ts_sum(ts_mean(amount, 30), 37), 15)) < rank(ts_corr(uf_rank_hvw, uf_csr_volume, 11)), -1, 0 | if_else(rank(ts_corr(close, ts_sum(ts_mean(amount, 30), 37), 15)) < rank(ts_corr(uf_rank_hvw, uf_csr_volume, 11)), -1, 0) | 0 | Y | NaN=暖机不足/无数据 | Alpha101_074 高VWAP量额 | 未审计 | 1 |
+| uf_rank_corr_vv5 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(uf_csr_volume, uf_csr_vwap, 5)) | rank(ts_corr(uf_csr_volume, uf_csr_vwap, 5)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量价相关排名5 | 未审计 | 1 |
+| uf_gtja_032 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_sum(uf_rank_corr_hv3, 3) | -1 * ts_sum(uf_rank_corr_hv3, 3) | 0 | Y | NaN=暖机不足/无数据 | GTJA_032 高低量相关排名负向 | 未审计 | 1 |
+| uf_rank_corr_vv6 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(uf_csr_volume, uf_csr_vwap, 6)) | rank(ts_corr(uf_csr_volume, uf_csr_vwap, 6)) | 0 | Y | NaN=暖机不足/无数据 | 量价6日相关排名(中间) | 未审计 | 1 |
+| uf_gtja_075 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close - open > 0 and uf_mid_rb_mr < 0, 1, 0), 50) / ts_sum(if_else(abs(close - open) > 0 and uf_mid_rb_mr | ts_sum(if_else(close - open > 0 and uf_mid_rb_mr < 0, 1, 0), 50) / ts_sum(if_else(abs(close - open) > 0 and uf_mid_rb_mr < 0, 1, 0), 50) | 0 | Y | NaN=暖机不足/无数据 | GTJA_075 市场跌日上涨占比 | 未审计 | 1 |
+| uf_gtja_098 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_mid_98_cond <= 0.05, -1 * (close - ts_min(close, 100)), -1 * (close - ts_delay(close, 3))) | if_else(uf_mid_98_cond <= 0.05, -1 * (close - ts_min(close, 100)), -1 * (close - ts_delay(close, 3))) | 0 | Y | NaN=暖机不足/无数据 | GTJA_098 动量偏离条件 | 未审计 | 1 |
+| uf_gtja_114 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：uf_rank_pd114 * power(uf_csr_volume, 2) / uf_mid_114_den | uf_rank_pd114 * power(uf_csr_volume, 2) / uf_mid_114_den | 0 | Y | NaN=暖机不足/无数据 | GTJA_114 波动比率排名 | 未审计 | 1 |
+| uf_gtja_130 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr((high+low)/2, ts_mean(volume,40), 9), 10)) / rank(decay_linear(ts_corr(uf_csr_vwap, uf_csr_vol | rank(decay_linear(ts_corr((high+low)/2, ts_mean(volume,40), 9), 10)) / rank(decay_linear(ts_corr(uf_csr_vwap, uf_csr_volume, 7), 3)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_130 双量价相关比 | 未审计 | 1 |
+| uf_gtja_137 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：16 * uf_mid_num137 / (if_else(uf_mid_conda_137 > 0.5, uf_mid_var1_137, if_else(uf_mid_condb_137 > 0.5, uf_mid_var2_137,  | 16 * uf_mid_num137 / (if_else(uf_mid_conda_137 > 0.5, uf_mid_var1_137, if_else(uf_mid_condb_137 > 0.5, uf_mid_var2_137, uf_mid_var3_137)) + 0.0000001) * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc) | 0 | Y | NaN=暖机不足/无数据 | GTJA_137 波动加速TR | 未审计 | 1 |
+| uf_gtja_154 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_mid_154_a < uf_mid_154_c, 1, -1) | if_else(uf_mid_154_a < uf_mid_154_c, 1, -1) | 0 | Y | NaN=暖机不足/无数据 | GTJA_154 价量比较信号 | 未审计 | 1 |
+| uf_gtja_157 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_min(uf_mid_157_lhs, 5) + ts_rank(ts_delay(-1 * (close / ts_delay(close, 1) - 1), 6), 5) | ts_min(uf_mid_157_lhs, 5) + ts_rank(ts_delay(-1 * (close / ts_delay(close, 1) - 1), 6), 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_157 时序动量双层排名 | 未审计 | 1 |
+| uf_gtja_163 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(uf_mid_163_inner) | rank(uf_mid_163_inner) | 0 | Y | NaN=暖机不足/无数据 | GTJA_163 负收益量价排名 | 未审计 | 1 |
+| uf_gtja_170 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：uf_rank_r1_170 * volume / ts_mean(volume, 20) * high * uf_rank_r2_170 / (ts_sum(high, 5) / 5) - uf_rank_r3_170 | uf_rank_r1_170 * volume / ts_mean(volume, 20) * high * uf_rank_r2_170 / (ts_sum(high, 5) / 5) - uf_rank_r3_170 | 0 | Y | NaN=暖机不足/无数据 | GTJA_170 量价排名组合 | 未审计 | 1 |
+| uf_gtja_182 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(if_else(close - open > 0, 1, 0) == if_else(uf_mid_rb_mr > 0, 1, 0), 1, 0), 20) / 20 | ts_sum(if_else(if_else(close - open > 0, 1, 0) == if_else(uf_mid_rb_mr > 0, 1, 0), 1, 0), 20) / 20 | 0 | Y | NaN=暖机不足/无数据 | GTJA_182 与市场同向占比 | 未审计 | 1 |
+| uf_gtja_190 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：log((ts_sum(if_else(uf_mid_p1_190 > uf_mid_p2_190, 1, 0), 20) - 1) * ts_sum(if_else(uf_mid_p1_190 < uf_mid_p2_190, uf_mi | log((ts_sum(if_else(uf_mid_p1_190 > uf_mid_p2_190, 1, 0), 20) - 1) * ts_sum(if_else(uf_mid_p1_190 < uf_mid_p2_190, uf_mid_sq_190, 0), 20) / (ts_sum(if_else(uf_mid_p1_190 < uf_mid_p2_190, 1, 0), 20) * ts_sum(if_else(uf_mid_p1_190 > uf_mid_p2_190, uf_mid_sq_190, 0), 20) + 0.0000001)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_190 动量偏离对数比 | 未审计 | 1 |
+| uf_kst_hist | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：uf_kst - uf_kst_signal | uf_kst - uf_kst_signal | 0 | Y | NaN=暖机不足/无数据 | KST 柱状图 | 未审计 | 1 |
+| uf_kst_state | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_kst > uf_kst_signal, 1, 0) | if_else(uf_kst > uf_kst_signal, 1, 0) | 0 | Y | NaN=暖机不足/无数据 | KST 多空状态 | 未审计 | 1 |
+| uf_gtja016 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_max(uf_rank_corr_vv5, 5) | -1 * ts_max(uf_rank_corr_vv5, 5) | 0 | Y | NaN=暖机不足/无数据 | GTJA016 量价相关反转 | 未审计 | 1 |
+| uf_gtja_036 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_sum(uf_rank_corr_vv6, 2)) | rank(ts_sum(uf_rank_corr_vv6, 2)) | 0 | Y | NaN=暖机不足/无数据 | GTJA_036 量价相关排名 | 未审计 | 1 |
+| uf_gtja_055 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_055 波动加速TR20 | 未审计 | 1 |
+| uf_gtja_090 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(uf_mid_corr_wv5) | -1 * rank(uf_mid_corr_wv5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_090 负量价相关排名 | 未审计 | 1 |
+| uf_gtja_181 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3 | ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_181 市场条件偏度 | 未审计 | 1 |
 
 ## factor_values_mid
 
-layer=`L4` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 yearly + 中间量列 · missing=NaN=暖机不足
+layer=`L4` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=同 yearly + 中间量列 · missing=NaN=暖机不足
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1790,7 +1790,7 @@ layer=`L4` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 yearly +
 
 ## financials_balance_sheet
 
-layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=去重后 288,445 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · pit=announce_date(真实披露日) · adjust_basis=- · missing=去重后 288,445 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1808,7 +1808,7 @@ layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_
 
 ## financials_cash_flow
 
-layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=去重后 317,625 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · pit=announce_date(真实披露日) · adjust_basis=- · missing=去重后 317,625 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1824,7 +1824,7 @@ layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_
 
 ## financials_income
 
-layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=去重后 357,256 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · pit=announce_date(真实披露日) · adjust_basis=- · missing=去重后 357,256 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1847,7 +1847,7 @@ layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_
 
 ## financials_metrics
 
-layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=按 (symbol, period_end, announce_date) 去重后 267,679 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · pit=announce_date(真实披露日) · adjust_basis=- · missing=按 (symbol, period_end, announce_date) 去重后 267,679 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1870,7 +1870,7 @@ layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_
 
 ## financials_shares
 
-layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · adjust_basis=- · missing=299,764 行
+layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_date · pit=period_end(近似，非真实披露日) · adjust_basis=- · missing=299,764 行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1881,7 +1881,7 @@ layer=`L2 财务` · frequency=1q+event · dedup_key=symbol,period_end,announce_
 
 ## instruments
 
-layer=`L0 维表` · frequency=静态维表（日更） · dedup_key=symbol · adjust_basis=- · missing=5931 行；limit_up/limit_down 全空（设计）
+layer=`L0 维表` · frequency=静态维表（日更） · dedup_key=symbol · pit=n/a · adjust_basis=- · missing=5931 行；limit_up/limit_down 全空（设计）
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1901,7 +1901,7 @@ layer=`L0 维表` · frequency=静态维表（日更） · dedup_key=symbol · a
 
 ## kline_daily
 
-layer=`L1` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价（ex_factor） · missing=停牌=无行；该日不在 PIT 宇宙=无行
+layer=`L1` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=复权价（ex_factor） · missing=停牌=无行；该日不在 PIT 宇宙=无行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1917,7 +1917,7 @@ layer=`L1` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价（
 
 ## kline_daily_enriched
 
-layer=`L2` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 + raw_* 原始价并存 · missing=停牌=无行；quote_ts 多为 null
+layer=`L2` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=复权价 + raw_* 原始价并存 · missing=停牌=无行；quote_ts 多为 null
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1939,7 +1939,7 @@ layer=`L2` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 + 
 
 ## kline_daily_raw
 
-layer=`L0` · frequency=1d · dedup_key=symbol,date · adjust_basis=未复权（源站原样） · missing=缺失日期=未同步（12-15~12-18 缺）
+layer=`L0` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=未复权（源站原样） · missing=缺失日期=未同步（12-15~12-18 缺）
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1957,7 +1957,7 @@ layer=`L0` · frequency=1d · dedup_key=symbol,date · adjust_basis=未复权（
 
 ## kline_etf_daily
 
-layer=`L1(ETF)` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
+layer=`L1(ETF)` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1972,7 +1972,7 @@ layer=`L1(ETF)` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权�
 
 ## kline_index_daily
 
-layer=`L1(指数)` · frequency=1d · dedup_key=symbol,date · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
+layer=`L1(指数)` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=复权价 · missing=仅 2025-08-04 起 335 个分区
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|
@@ -1987,7 +1987,7 @@ layer=`L1(指数)` · frequency=1d · dedup_key=symbol,date · adjust_basis=复�
 
 ## yearly
 
-layer=`L3` · frequency=1d · dedup_key=symbol,date · adjust_basis=同 enriched + mkt_ret_1d · missing=按 PIT 宇宙过滤；停牌=无行
+layer=`L3` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust_basis=同 enriched + mkt_ret_1d · missing=按 PIT 宇宙过滤；停牌=无行
 
 | column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
 |---|---|---|---|---|---|---|---:|---|---|---|---|---|

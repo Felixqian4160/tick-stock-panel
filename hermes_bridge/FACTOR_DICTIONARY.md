@@ -27,6 +27,9 @@
 | oos | 分段 IC/多空/换手统计（null=无统计，不等于无 alpha） |
 | version | 版本 |
 | schema | 条目 schema 版本（tsp.factor.v2） |
+| schema_version | 文档契约版本（r16b.1，与因子版本分开） |
+| factor_version | 因子自身版本（原 version 字段） |
+| definition_quality | manual=人工描述 / auto_from_formula=模板生成 |
 | frequency | 计算频率 |
 | adjust_basis | 复权口径 |
 | panel_column | 对应的 factor_values 列名 |
@@ -88,49 +91,49 @@
 | uf_acad_r_tv | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 60 | True |
 | uf_acad_v_bm | 扩展因子 | 学术 v_bm: 账面市值比 = 每股净资产/股价 = 1/PB。因 bps 在因子计算前被 drop, 改用 pb_l | 无量纲 | 0 | True |
 | uf_alph_alpha026_v2 | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 5 | True |
-| uf_csr_open | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_volume | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_low | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_007 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_009 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_csr_open | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open) | 无量纲 | 0 | True |
+| uf_csr_volume | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(volume) | 无量纲 | 0 | True |
+| uf_csr_low | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(low) | 无量纲 | 0 | True |
+| uf_alpha101_007 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_mean(volume, 20) < volum | 无量纲 | 0 | True |
+| uf_alpha101_009 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(0 < ts_min(ts_delta(close,  | 无量纲 | 0 | True |
 | uf_alpha101_010 | Alpha101 | 由 factorlib/alpha/alpha010.py 等价改写，并与其 compute() 逐值/秩比对通过 | 无量纲 | 4 | True |
-| uf_alpha101_012 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_alpha101_012 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：sign(ts_delta(volume,1)) * (-1 * ts | 无量纲 | 0 | True |
 | uf_csr_close | 测试 | 两段注册试验 | 无量纲 | 0 | True |
-| uf_csr_high | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_018 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_019 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_020 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_021 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_028 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_030 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_032 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_034 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_036 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_037 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_038 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_039 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_045 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_csr_high | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(high) | 无量纲 | 0 | True |
+| uf_alpha101_018 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_std(abs(close - open), | 无量纲 | 0 | True |
+| uf_alpha101_019 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * sign(close - ts_delay(close,  | 无量纲 | 0 | True |
+| uf_alpha101_020 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * rank(open - ts_delay(high, 1) | 无量纲 | 0 | True |
+| uf_alpha101_021 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_sum(close,8)/8 + ts_std( | 无量纲 | 0 | True |
+| uf_alpha101_028 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：scale(ts_corr(ts_mean(volume, 20),  | 无量纲 | 0 | True |
+| uf_alpha101_030 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(1 - rank(sign(ts_delta(close,1)) + | 无量纲 | 0 | True |
+| uf_alpha101_032 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：scale((ts_sum(close, 7) / 7 - close | 无量纲 | 0 | True |
+| uf_alpha101_034 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((1 - rank(ts_std(change_pct, 2 | 无量纲 | 0 | True |
+| uf_alpha101_036 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：2.21 * rank(ts_corr((close - open), | 无量纲 | 0 | True |
+| uf_alpha101_037 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(ts_delay(open - close, | 无量纲 | 0 | True |
+| uf_alpha101_038 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_rank(close, 10)) * ran | 无量纲 | 0 | True |
+| uf_alpha101_039 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_delta(close, 7) * (1 - | 无量纲 | 0 | True |
+| uf_alpha101_045 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * (rank(ts_sum(ts_delay(close, 5 | 无量纲 | 0 | True |
 | uf_alpha101_049 | 旧库 | 旧库公式 T2 Python 移植 [repair2: per-symbol grouping] | 无量纲 | 20 | True |
 | uf_alpha101_051 | Alpha101 | 由 factorlib/alpha/alpha051.py 等价改写，并与其 compute() 逐值/秩比对通过 | 无量纲 | 20 | True |
-| uf_alpha101_052 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_053 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_054 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_060 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_adv15 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_alpha101_052 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：((-1 * ts_min(low, 5) + ts_delay(ts | 无量纲 | 0 | True |
+| uf_alpha101_053 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_delta(((close - low) - (hig | 无量纲 | 0 | True |
+| uf_alpha101_054 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ((low - close) * (power(open,4 | 无量纲 | 0 | True |
+| uf_alpha101_060 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ( 2 * scale(rank(((close - low | 无量纲 | 0 | True |
+| uf_csr_adv15 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 15)) | 无量纲 | 0 | True |
 | uf_alpha101_084 | Alpha101 | 由 factorlib/alpha/alpha084.py 等价改写，与其 compute() 逐值一致 (med_re | 无量纲 | 21 | True |
-| uf_csr_adv30 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_099 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_csr_adv30 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 30)) | 无量纲 | 0 | True |
+| uf_alpha101_099 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(ts_sum((high + | 无量纲 | 0 | True |
 | uf_alpha_custom_kurt_filter | Alpha101 | 由 factorlib/alpha/alpha_custom_kurt_filter.py 等价改写，并与其 compu | 无量纲 | 20 | True |
 | uf_alpha_custom_zscore_5d | Alpha101 | 由 factorlib/alpha/alpha_custom_zscore_5d.py 等价改写，并与其 compute | 无量纲 | 5 | True |
-| uf_csr_adv40 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_adv60 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_mv15 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_mv40 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_mv50 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_mv60 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_mv80 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_returns | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_stochk | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_csr_adv40 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 40)) | 无量纲 | 0 | True |
+| uf_csr_adv60 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(amount, 60)) | 无量纲 | 0 | True |
+| uf_csr_mv15 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 15)) | 无量纲 | 0 | True |
+| uf_csr_mv40 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 40)) | 无量纲 | 0 | True |
+| uf_csr_mv50 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 50)) | 无量纲 | 0 | True |
+| uf_csr_mv60 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 60)) | 无量纲 | 0 | True |
+| uf_csr_mv80 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_mean(volume, 80)) | 无量纲 | 0 | True |
+| uf_csr_returns | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(change_pct) | 无量纲 | 0 | True |
+| uf_csr_stochk | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - ts_min(low, 12)) / (t | 无量纲 | 0 | True |
 | uf_gith_coskew60 | 扩展因子 | Git-coskew60 共偏度 = E[r_i·m²]/E[m²], m=全市场等权均价日收益(面板列 mkt_ret | 无量纲 | 60 | True |
 | uf_gith_efficiency_ratio | 扩展因子 | 从 factorlib 等价移植 | 无量纲 | 20 | True |
 | uf_gith_fractal_dimension | 扩展因子 | 从 factorlib 等价移植 | 无量纲 | 0 | True |
@@ -144,111 +147,111 @@
 | uf_gith_resmom_6m | 扩展因子 | GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] / 2026 | 无量纲 | 126 | True |
 | uf_gith_skew21_lottery | 扩展因子 | 从 factorlib 等价移植 | 无量纲 | 21 | True |
 | uf_gith_winner_ratio | 扩展因子 | 30日上涨占比 (sum_horizontal 30 项展开为单表达式) | 无量纲 | 30 | True |
-| uf_gtja086 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja095 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_002 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja086 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else((ts_delay(close, 20) - ts_d | 无量纲 | 0 | True |
+| uf_gtja095 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_std(amount, 20)) | 无量纲 | 0 | True |
+| uf_gtja_002 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * ts_delta((((close - low) - (h | 无量纲 | 0 | True |
 | uf_gtja_003 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 6 | True |
 | uf_gtja_004 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 20 | True |
-| uf_gtja_006 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_008 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_009 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_006 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(sign(ts_delta((open * 0.85 +  | 无量纲 | 0 | True |
+| uf_gtja_008 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(((high+low)/2)*0.2 +  | 无量纲 | 0 | True |
+| uf_gtja_009 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(((high+low)/2 - (ts_delay(hi | 无量纲 | 0 | True |
 | uf_gtja_010 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 20 | True |
-| uf_gtja_011 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_012 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_014 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_011 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum((2*close - low - high) / (hi | 无量纲 | 0 | True |
+| uf_gtja_012 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open - ts_sum((amount / (volum | 无量纲 | 0 | True |
+| uf_gtja_014 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：close - ts_delay(close, 5) | 无量纲 | 0 | True |
 | uf_gtja_019 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 6 | True |
 | uf_gtja_020 | 自定义 | 补齐缺口 factor_dsl_v3_prev ok | 无量纲 | 0 | True |
 | uf_gtja_021 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 6 | True |
-| uf_gtja_022 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_022 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma((close - ts_mean(close,6))/t | 无量纲 | 0 | True |
 | uf_gtja_023 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 20 | True |
-| uf_gtja_024 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_025 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_026 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_024 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(close - ts_delay(close, 5),  | 无量纲 | 0 | True |
+| uf_gtja_025 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * rank(ts_delta(close, 7) * (1  | 无量纲 | 0 | True |
+| uf_gtja_026 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(close, 7) - close) + ts_co | 无量纲 | 0 | True |
 | uf_gtja_027 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 6 | True |
-| uf_gtja_029 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_031 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_033 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_034 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_035 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_037 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_038 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_039 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_029 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_delay(close, 6)) / ts_d | 无量纲 | 0 | True |
+| uf_gtja_031 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_mean(close, 12)) / ts_m | 无量纲 | 0 | True |
+| uf_gtja_033 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(((-1 * ts_min(low, 5)) + ts_delay( | 无量纲 | 0 | True |
+| uf_gtja_034 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(close, 12) / close | 无量纲 | 0 | True |
+| uf_gtja_035 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：min( rank(decay_linear(ts_delta(ope | 无量纲 | 0 | True |
+| uf_gtja_037 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank((ts_sum(open, 5) * ts_sum | 无量纲 | 0 | True |
+| uf_gtja_038 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else((ts_mean(high, 20) < high), | 无量纲 | 0 | True |
+| uf_gtja_039 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(decay_linear(ts_delta(close,  | 无量纲 | 0 | True |
 | uf_gtja_040 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 26 | True |
-| uf_gtja_041 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_041 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(max(ts_delta((amount / (volume | 无量纲 | 0 | True |
 | uf_gtja_043 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 6 | True |
-| uf_gtja_044 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_045 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_046 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_048 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_049 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_052 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_044 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_rank(decay_linear(ts_corr(low, t | 无量纲 | 0 | True |
+| uf_gtja_045 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(close*0.6 + open*0.4, | 无量纲 | 0 | True |
+| uf_gtja_046 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(close,3) + ts_mean(close,6 | 无量纲 | 0 | True |
+| uf_gtja_048 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(sign(close - ts_delay(clo | 无量纲 | 0 | True |
+| uf_gtja_049 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(high + low >= ts_del | 无量纲 | 0 | True |
+| uf_gtja_052 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(max(0, high - ts_delay((high | 无量纲 | 0 | True |
 | uf_gtja_053 | 旧库 | COUNT 类；修正为按股票分组滚动 | 无量纲 | 12 | True |
-| uf_gtja_054 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_056 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_054 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_std(abs(close-open) +  | 无量纲 | 0 | True |
+| uf_gtja_056 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_corr(ts_sum((high+low) | 无量纲 | 0 | True |
 | uf_gtja_059 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 20 | True |
-| uf_gtja_060 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_065 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_066 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_067 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_068 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_070 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_071 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_073 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_076 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_077 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_078 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_079 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_080 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_060 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(((close - low) - (high - clo | 无量纲 | 0 | True |
+| uf_gtja_065 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(close, 6) / close | 无量纲 | 0 | True |
+| uf_gtja_066 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_mean(close, 6)) / ts_me | 无量纲 | 0 | True |
+| uf_gtja_067 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(max(close-ts_delay(close,1), | 无量纲 | 0 | True |
+| uf_gtja_068 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(((high+low)/2 - (ts_delay(hi | 无量纲 | 0 | True |
+| uf_gtja_070 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(amount, 6) | 无量纲 | 0 | True |
+| uf_gtja_071 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_mean(close, 24)) / ts_m | 无量纲 | 0 | True |
+| uf_gtja_073 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_rank(decay_linear(decay_lin | 无量纲 | 0 | True |
+| uf_gtja_076 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(abs(close / ts_delay(close,  | 无量纲 | 0 | True |
+| uf_gtja_077 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：min( rank(decay_linear(((high+low)/ | 无量纲 | 0 | True |
+| uf_gtja_078 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：((high+low+close)/3 - ts_mean((high | 无量纲 | 0 | True |
+| uf_gtja_079 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(max(close-ts_delay(close,1), | 无量纲 | 0 | True |
+| uf_gtja_080 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(volume - ts_delay(volume, 5)) / ts | 无量纲 | 0 | True |
 | uf_gtja_084 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 20 | True |
-| uf_gtja_085 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_087 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_091 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_092 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_085 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_rank(volume / ts_mean(volume, 20 | 无量纲 | 0 | True |
+| uf_gtja_087 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(decay_linear(ts_delta((amount | 无量纲 | 0 | True |
+| uf_gtja_091 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(close - ts_max(close, 5)) | 无量纲 | 0 | True |
+| uf_gtja_092 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：max( rank(decay_linear(ts_delta(clo | 无量纲 | 0 | True |
 | uf_gtja_093 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 20 | True |
 | uf_gtja_094 | 旧库 | 旧库公式 T2 Python 移植 | 无量纲 | 30 | True |
-| uf_gtja_097 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_100 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_102 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_103 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_106 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_110 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_112 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_113 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_pd114 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_117 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_118 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_097 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(volume, 10) | 无量纲 | 0 | True |
+| uf_gtja_100 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_std(volume, 20) | 无量纲 | 0 | True |
+| uf_gtja_102 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(max(volume-ts_delay(volume,1 | 无量纲 | 0 | True |
+| uf_gtja_103 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_max(high, 20) - close) / (ts_ma | 无量纲 | 0 | True |
+| uf_gtja_106 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：close - ts_delay(close, 20) | 无量纲 | 0 | True |
+| uf_gtja_110 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(high - ts_delay(clos | 无量纲 | 0 | True |
+| uf_gtja_112 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_sum(if_else(close - ts_delay(cl | 无量纲 | 0 | True |
+| uf_gtja_113 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_sum(ts_delay(close, 5) | 无量纲 | 0 | True |
+| uf_rank_pd114 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delay((high - low) / ts_mea | 无量纲 | 0 | True |
+| uf_gtja_117 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_rank(volume, 32) * (1 - ts_rank( | 无量纲 | 0 | True |
+| uf_gtja_118 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(high - open, 20) / ts_sum(op | 无量纲 | 0 | True |
 | uf_gtja_122 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 1 | True |
-| uf_gtja_123 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_maxc30 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_127 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_123 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(ts_corr(ts_sum((high+low)/2,  | 无量纲 | 0 | True |
+| uf_rank_maxc30 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_max(close, 30)) | 无量纲 | 0 | True |
+| uf_gtja_127 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(power(100 * (close - ts_max | 无量纲 | 0 | True |
 | uf_gtja_128 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 14 | True |
-| uf_gtja_129 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_134 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_136 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_d2_142 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_tsrc10_142 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_tsrvrel_142 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_145 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_148 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_150 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_151 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_161 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_165 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_167 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_168 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_r1_170 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_r2_170 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_175 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_178 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_180 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_129 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close - ts_delay(clo | 无量纲 | 0 | True |
+| uf_gtja_134 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_delay(close, 12)) / ts_ | 无量纲 | 0 | True |
+| uf_gtja_136 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_delta(close / ts_delay | 无量纲 | 0 | True |
+| uf_rank_d2_142 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(close - 2 * ts_delay(close, 1) | 无量纲 | 0 | True |
+| uf_rank_tsrc10_142 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_rank(close, 10)) | 无量纲 | 0 | True |
+| uf_rank_tsrvrel_142 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_rank(volume / ts_mean(volum | 无量纲 | 0 | True |
+| uf_gtja_145 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(volume, 9) - ts_mean(volum | 无量纲 | 0 | True |
+| uf_gtja_148 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * if_else(rank(ts_corr(open, ts_ | 无量纲 | 0 | True |
+| uf_gtja_150 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close + high + low) / 3 * log(volu | 无量纲 | 0 | True |
+| uf_gtja_151 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sma(close - ts_delay(close, 20), | 无量纲 | 0 | True |
+| uf_gtja_161 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(max(max(high - low, abs(ts_ | 无量纲 | 0 | True |
+| uf_gtja_165 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_max(ts_sum(close - ts_mean(close | 无量纲 | 0 | True |
+| uf_gtja_167 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close - ts_delay(clo | 无量纲 | 0 | True |
+| uf_gtja_168 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * volume / ts_mean(volume, 20) | 无量纲 | 0 | True |
+| uf_rank_r1_170 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(1 / close) | 无量纲 | 0 | True |
+| uf_rank_r2_170 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(high - close) | 无量纲 | 0 | True |
+| uf_gtja_175 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(max(max(high - low, abs(ts_ | 无量纲 | 0 | True |
+| uf_gtja_178 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - ts_delay(close, 1)) / ts_d | 无量纲 | 0 | True |
+| uf_gtja_180 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_mean(volume,20) < volume | 无量纲 | 0 | True |
 | uf_gtja_183 | GTJA191 | 由 factorlib/gtja 的官方实现等价改写，并与其逐值比对通过 | 无量纲 | 24 | True |
-| uf_gtja_187 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_189 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_191 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_gtja_187 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(open <= ts_delay(ope | 无量纲 | 0 | True |
+| uf_gtja_189 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(abs(close - ts_mean(close,  | 无量纲 | 0 | True |
+| uf_gtja_191 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_corr(ts_mean(volume,20), low, 5) | 无量纲 | 0 | True |
 | uf_idio20 | AF因子 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | 无量纲 | 20 | True |
-| uf_kst | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_dlogvol2 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_ocratio | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_kst | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：1 * ts_mean(100 * ts_delta(close, 1 | 无量纲 | 0 | True |
+| uf_rank_dlogvol2 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(log(volume), 2)) | 无量纲 | 0 | True |
+| uf_rank_ocratio | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - open) / open) | 无量纲 | 0 | True |
 | uf_quan_amp_20d_std | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 0 | True |
 | uf_quan_amp_ratio_20d | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 0 | True |
 | uf_quan_amp_skew_20d | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 0 | True |
@@ -265,9 +268,9 @@
 | uf_quan_vol_ratio_5d | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 1 | True |
 | uf_quan_williams_lower | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 1 | True |
 | uf_quan_williams_upper | 扩展因子 | 从 factorlib 等价移植 [repair2: per-symbol grouping] | 无量纲 | 1 | True |
-| uf_rank_corr_ov10 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_olhc | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_pos12 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_rank_corr_ov10 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(open, volume, 10)) | 无量纲 | 0 | True |
+| uf_rank_olhc | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open) + rank(low) - rank(high) | 无量纲 | 0 | True |
+| uf_rank_pos12 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - ts_min(low, 12)) / (t | 无量纲 | 0 | True |
 | uf_sequ_seq_v2_htf | 扩展因子 | 高紧致旗形 4 条件 | 无量纲 | 40 | True |
 | uf_sequ_seq_v2_limitup_shakeout | 扩展因子 | 前日涨停+今日洗盘 4 条件 | 无量纲 | 2 | True |
 | uf_sequ_seq_v2_turtle | 扩展因子 | 收盘破 20 日高点 | 无量纲 | 20 | True |
@@ -420,56 +423,56 @@
 | uf_zb_xsii_x3 | 技术 | 按 factorlib/zb/_core.py 逐行等价改写为 polars 表达式 | 无量纲 | 20 | True |
 | uf_alph_alpha052_v2 | 扩展因子 | -1*d_min5*rank_long*ts_rv [拆两层] | 无量纲 | 0 | True |
 | uf_alpha101_003 | 自定义 | 原: -1*ts_corr(rank(open),rank(volume),10)。修复: T2 + is_finite | 无量纲 | 10 | True |
-| uf_alpha101_004 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_005 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_011 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_013 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_016 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_alpha101_004 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_rank(uf_csr_low, 9) | 无量纲 | 0 | True |
+| uf_alpha101_005 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(open - ts_mean(close / (1 + vw | 无量纲 | 0 | True |
+| uf_alpha101_011 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(ts_max(close / (1 + vwap_bias | 无量纲 | 0 | True |
+| uf_alpha101_013 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_cov(uf_csr_close, uf_c | 无量纲 | 0 | True |
+| uf_alpha101_016 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_cov(uf_csr_high, uf_cs | 无量纲 | 0 | True |
 | uf_alpha101_022 | 自定义 | 原: -1*(ts_delta(ts_corr(high,vol,5),5)*rank(ts_std(close,20) | 无量纲 | 0 | True |
-| uf_alpha101_025 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_csr_vwap | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_alpha101_025 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((-1 * change_pct) * ts_mean(am | 无量纲 | 0 | True |
+| uf_csr_vwap | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(close / (1 + vwap_bias)) | 无量纲 | 0 | True |
 | uf_alpha101_040 | 自定义 | 原: -1*rank(ts_std(high,10))*ts_corr(high,volume,10)。修复: corr | 无量纲 | 0 | True |
-| uf_alpha101_041 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_044 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_061 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_062 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_064 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_065 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_068 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_072 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_073 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_hvw | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_075 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_077 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_083 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_086 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_092 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_001 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_005 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_corr_hv3 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_061 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_062 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_064 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_069 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_074 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_101 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_119 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_124 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_125 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_138 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_140 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_141 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_142 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_144 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_156 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_159 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_166 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_r3_170 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_172 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_176 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_179 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_186 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_kst_signal | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_alpha101_041 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：sqrt(high * low) - close / (1 + vwa | 无量纲 | 0 | True |
+| uf_alpha101_044 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_corr(high, uf_csr_volume, 5 | 无量纲 | 0 | True |
+| uf_alpha101_061 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(close / (1 + vwap_bias | 无量纲 | 0 | True |
+| uf_alpha101_062 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(close / (1 + v | 无量纲 | 0 | True |
+| uf_alpha101_064 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(ts_sum(open *  | 无量纲 | 0 | True |
+| uf_alpha101_065 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(open * 0.008 + | 无量纲 | 0 | True |
+| uf_alpha101_068 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(ts_rank(ts_corr(uf_csr_high | 无量纲 | 0 | True |
+| uf_alpha101_072 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr((high + l | 无量纲 | 0 | True |
+| uf_alpha101_073 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * max(rank(decay_linear(ts_delta | 无量纲 | 0 | True |
+| uf_rank_hvw | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(high * 0.026 + (close / (1 + v | 无量纲 | 0 | True |
+| uf_alpha101_075 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(close / (1 + vwap_bias | 无量纲 | 0 | True |
+| uf_alpha101_077 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：min(rank(decay_linear((high + low)  | 无量纲 | 0 | True |
+| uf_alpha101_083 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(rank(ts_delay((high - low) / (ts_s | 无量纲 | 0 | True |
+| uf_alpha101_086 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * if_else(ts_rank(ts_corr(close, | 无量纲 | 0 | True |
+| uf_alpha101_092 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：min(ts_rank(decay_linear(if_else((h | 无量纲 | 0 | True |
+| uf_gtja_001 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * ts_corr(uf_mid_709caf11, uf_m | 无量纲 | 0 | True |
+| uf_gtja_005 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(-1 * ts_max(uf_mid_b850fd75, 3)) | 无量纲 | 0 | True |
+| uf_rank_corr_hv3 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(uf_csr_high, uf_csr_vo | 无量纲 | 0 | True |
+| uf_gtja_061 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：max(rank(decay_linear(ts_delta((amo | 无量纲 | 0 | True |
+| uf_gtja_062 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-ts_corr(high, uf_mid_3f2a4f93, 5) | 无量纲 | 0 | True |
+| uf_gtja_064 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：max( rank(decay_linear(ts_corr(uf_m | 无量纲 | 0 | True |
+| uf_gtja_069 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_mid_sdtm_69 > uf_mid_sdb | 无量纲 | 0 | True |
+| uf_gtja_074 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(ts_sum(low*0.35 + (amo | 无量纲 | 0 | True |
+| uf_gtja_101 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：((rank(ts_corr(close, ts_sum(ts_mea | 无量纲 | 0 | True |
+| uf_gtja_119 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr(close / ( | 无量纲 | 0 | True |
+| uf_gtja_124 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(close - close / (1 + vwap_bias)) / | 无量纲 | 0 | True |
+| uf_gtja_125 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr(close / ( | 无量纲 | 0 | True |
+| uf_gtja_138 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * (rank(decay_linear(ts_delta(0. | 无量纲 | 0 | True |
+| uf_gtja_140 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：min(rank(decay_linear(uf_csr_open + | 无量纲 | 0 | True |
+| uf_gtja_141 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(ts_corr(uf_csr_high, uf_c | 无量纲 | 0 | True |
+| uf_gtja_142 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * uf_rank_tsrc10_142 * uf_rank_d | 无量纲 | 0 | True |
+| uf_gtja_144 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close < ts_delay(clo | 无量纲 | 0 | True |
+| uf_gtja_156 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * max(rank(decay_linear(close /  | 无量纲 | 0 | True |
+| uf_gtja_159 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：((close - ts_sum(uf_mid_159_p2, 6)) | 无量纲 | 0 | True |
+| uf_gtja_166 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：5 * ts_sum(uf_mid_166_centered, 20) | 无量纲 | 0 | True |
+| uf_rank_r3_170 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(close / (1 + vwap_bias) - ts_d | 无量纲 | 0 | True |
+| uf_gtja_172 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(abs(uf_mid_pos_ld14 * 100 / | 无量纲 | 0 | True |
+| uf_gtja_176 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_corr(uf_csr_stochk, uf_csr_volum | 无量纲 | 0 | True |
+| uf_gtja_179 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(close / (1 + vwap_bias | 无量纲 | 0 | True |
+| uf_gtja_186 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：(ts_mean(abs(uf_mid_pos_ld14 * 100  | 无量纲 | 0 | True |
+| uf_kst_signal | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(uf_kst, 9) | 无量纲 | 0 | True |
 | uf_quan_buy_pressure | 扩展因子 | cs_rank(corr(ret5, volchg5, 20)) [拆两层] | 无量纲 | 0 | True |
 | uf_quan_gap_overnight | 扩展因子 | cs_rank(ma20(gap)) [拆两层] | 无量纲 | 0 | True |
 | uf_quan_hf_pv_corr_21 | 扩展因子 | cs_rank(corr(close,vol,21)) [拆两层] | 无量纲 | 0 | True |
@@ -479,29 +482,29 @@
 | uf_sequ_seq_v2_rps_breakout | 扩展因子 | RPS60/120 双突破 + 60日新高 [拆两层] | 无量纲 | 0 | True |
 | uf_acad_r_beta | 扩展因子 | 从 factorlib 等价移植 (修复: 市场均值/收益正确分组) | 无量纲 | 60 | True |
 | uf_alph_alpha005_v2 | 扩展因子 | 从 factorlib 等价移植 (修复: 时序/截面分组拆层) | 无量纲 | 0 | True |
-| uf_alpha101_027 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_alpha101_074 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_corr_vv5 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_032 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_rank_corr_vv6 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_075 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_098 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_114 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_130 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_137 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_154 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_157 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_163 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_170 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_182 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_190 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_kst_hist | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_kst_state | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja016 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_036 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_055 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_090 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
-| uf_gtja_181 | 自定义 | 自定义 因子（无描述） | 无量纲 | 0 | True |
+| uf_alpha101_027 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(0.5 < rank(ts_sum(ts_corr(u | 无量纲 | 0 | True |
+| uf_alpha101_074 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(rank(ts_corr(close, ts_sum( | 无量纲 | 0 | True |
+| uf_rank_corr_vv5 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(uf_csr_volume, uf_csr_ | 无量纲 | 0 | True |
+| uf_gtja_032 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_sum(uf_rank_corr_hv3, 3) | 无量纲 | 0 | True |
+| uf_rank_corr_vv6 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_corr(uf_csr_volume, uf_csr_ | 无量纲 | 0 | True |
+| uf_gtja_075 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(close - open > 0 and | 无量纲 | 0 | True |
+| uf_gtja_098 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_mid_98_cond <= 0.05, -1  | 无量纲 | 0 | True |
+| uf_gtja_114 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：uf_rank_pd114 * power(uf_csr_volume | 无量纲 | 0 | True |
+| uf_gtja_130 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(decay_linear(ts_corr((high+low | 无量纲 | 0 | True |
+| uf_gtja_137 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：16 * uf_mid_num137 / (if_else(uf_mi | 无量纲 | 0 | True |
+| uf_gtja_154 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_mid_154_a < uf_mid_154_c | 无量纲 | 0 | True |
+| uf_gtja_157 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_min(uf_mid_157_lhs, 5) + ts_rank | 无量纲 | 0 | True |
+| uf_gtja_163 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(uf_mid_163_inner) | 无量纲 | 0 | True |
+| uf_gtja_170 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：uf_rank_r1_170 * volume / ts_mean(v | 无量纲 | 0 | True |
+| uf_gtja_182 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(if_else(close - open | 无量纲 | 0 | True |
+| uf_gtja_190 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：log((ts_sum(if_else(uf_mid_p1_190 > | 无量纲 | 0 | True |
+| uf_kst_hist | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：uf_kst - uf_kst_signal | 无量纲 | 0 | True |
+| uf_kst_state | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：if_else(uf_kst > uf_kst_signal, 1,  | 无量纲 | 0 | True |
+| uf_gtja016 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * ts_max(uf_rank_corr_vv5, 5) | 无量纲 | 0 | True |
+| uf_gtja_036 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_sum(uf_rank_corr_vv6, 2)) | 无量纲 | 0 | True |
+| uf_gtja_055 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(16 * uf_mid_num137 / uf_mid_ | 无量纲 | 0 | True |
+| uf_gtja_090 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(uf_mid_corr_wv5) | 无量纲 | 0 | True |
+| uf_gtja_181 | 自定义 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(uf_mid_181_ret - ts_mean(uf_ | 无量纲 | 0 | True |
 
 ## TV 因子（218，panel 无列 → in_panel=false）
 

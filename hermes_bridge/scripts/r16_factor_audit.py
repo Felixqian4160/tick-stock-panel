@@ -68,11 +68,27 @@ def main() -> int:
                       "rolling_cov", "rolling_skew", "rolling_kurtosis", "shift_and_fill", "fill",
                       "rolling", "apply", "map", "pow", "isnan", "isinf", "clip_str", "rolling_rank",
                       "interpolate", "drop_nans", "replace", "where", "nan", "mean_horizontal"}
+    # 中间量列也要算「可用列」：否则会误报引用 mid_* 的因子
+    mid_cols = set()
+    for mp in sorted((HERE.parent / "data" / "factor_values_mid").glob("*.parquet"))[-1:]:
+        import polars as _pl
+
+        mid_cols |= set(_pl.read_parquet_schema(mp))
+    known_cols = set(all_cols) | mid_cols
+
+    # 裸标识符里的列名（只认已知前缀，避免把函数名/参数名误判成列）
+    COL_PREFIX = re.compile(r"^(uf_|mid_|std_|tv_)")
     for c in uf:
         f_ = js.get(c, {}).get("formula") or ""
         for col in re.findall(r'ctx\.col\("([^"]+)"\)', f_):
-            if col not in all_cols:
+            if col not in known_cols:
                 col_ref_missing.append({"factor": c, "col": col})
+        # 补：DSL 裸列名引用（此前只查 ctx.col("..")，漏掉了 15 条引用
+        # 不存在的 uf_mid_* 的因子 —— 这些因子在当前面板下根本算不出来）
+        for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f_):
+            if COL_PREFIX.match(tok) and tok not in known_cols:
+                if not any(x["factor"] == c and x["col"] == tok for x in col_ref_missing):
+                    col_ref_missing.append({"factor": c, "col": tok})
         for mm in re.finditer(r"\.([a-zA-Z_][a-zA-Z0-9_]*)\(", f_):
             nm = mm.group(1)
             if nm not in common_methods and nm not in op_names:
@@ -149,7 +165,7 @@ def main() -> int:
         "max_corr_per_factor": {uf[i]: float(maxc[i]) for i in range(len(uf))},
         "top_corr_partner": {uf[i]: uf[int(topc[i])] for i in range(len(uf))},
         "formula_check": {
-            "col_ref_missing": col_ref_missing[:50], "n_col_ref_missing": len(col_ref_missing),
+            "col_ref_missing": col_ref_missing, "n_col_ref_missing": len(col_ref_missing),
             "unknown_ops": unknown_ops, "dsl_ops_known": len(op_names),
         },
         "causal_static": {"suspect_count": len(causal_suspect), "suspects": causal_suspect[:50]},

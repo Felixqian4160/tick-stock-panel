@@ -166,3 +166,77 @@ def test_oos_stats_parquet_has_required_columns():
     need = {"factor", "window", "n_dates", "ic_mean", "ic_std", "ic_ir", "ic_pos",
             "ls_mean", "ls_t", "turnover_proxy", "cover_rate"}
     assert need <= cols, sorted(need - cols)
+
+
+def test_b6_bare_column_refs_are_extracted(factor_dict):
+    """B6 回归：DSL 裸列名（rank(open)）也必须解析出 data_source。
+
+    修前只认 ctx.col("x")，导致 209 条 uf 因子 data_source 为空。
+    剩余为空只允许是「公式引用了不存在的列」这一类，不能是解析器漏抓。
+    """
+    entries = factor_dict["factors"]
+    uf = [e for e in entries if e["kind"] == "uf"]
+    assert uf
+    empty = [e for e in uf if not e.get("data_source")]
+    assert len(empty) < 0.05 * len(uf), f"data_source 空的比例过高: {len(empty)}/{len(uf)}"
+    for e in empty:
+        # 这些必须是公式里引用了面板不存在的列（否则就是解析器漏抓）
+        assert not e["evidence"]["static"]["col_ref_ok"], e["id"]
+
+
+def test_b8_schema_version_and_factor_version_separated(factor_dict):
+    """B8 回归：schema_version（文档格式版本）与 factor_version（因子版本）不能混用。"""
+    for e in factor_dict["factors"]:
+        assert e.get("schema_version") == "r16b.1", e["id"]
+        assert "factor_version" in e, e["id"]
+
+
+def test_b5_definition_quality_declared(factor_dict):
+    """B5 回归：自动生成的模板定义必须标 definition_quality=auto_from_formula。
+
+    不允许「把模板文本冒充人工描述」。
+    """
+    for e in factor_dict["factors"]:
+        assert e.get("definition_quality") in {"manual", "auto_from_formula"}, e["id"]
+        if e["definition_quality"] == "auto_from_formula":
+            assert not e["evidence"]["static"]["has_description"], e["id"]
+
+
+def test_b10_pit_precision_matches_measured_reality(field_dict):
+    """B10 回归：shares 的 announce_date == period_end（100%），必须标成 period_end 近似。
+
+    这条防止有人把「披露日」当成真实可得日做 point-in-time 对齐。
+    """
+    t = field_dict["tables"]
+    for name, meta in t.items():
+        if not name.startswith("financials_"):
+            continue
+        assert meta.get("pit_precision") in {
+            "period_end(近似，非真实披露日)", "announce_date(真实披露日)", "unknown"
+        }, (name, meta.get("pit_precision"))
+    if "financials_shares" in t:
+        assert "period_end" in t["financials_shares"]["pit_precision"]
+
+
+def test_a8_source_reads_preferences_not_hardcoded(field_dict):
+    """A8 回归：来源必须来自 preferences.json，且每张表都要有 source。"""
+    for name, meta in field_dict["tables"].items():
+        src = meta.get("source")
+        assert isinstance(src, dict) and src.get("vendor"), name
+
+
+def test_a7_derived_columns_have_inputs(field_dict):
+    """A7 回归：有公式的派生列必须有 inputs，且 inputs 不能指向自身。"""
+    checked = 0
+    for name, meta in field_dict["tables"].items():
+        for col, m in meta["columns"].items():
+            fml = m.get("formula_if_derived") or ""
+            if not fml:
+                continue
+            checked += 1
+            assert "inputs" in m, (name, col)
+            # base 因子的公式写法是 pointer（factor_values[ma5]），不算自引用；
+            # 真正的计算型公式里引用自身才是错。
+            if not fml.startswith("factor_values["):
+                assert col not in (m.get("inputs") or []), (name, col, "自引用")
+    assert checked > 100, f"带公式的列太少，用例可能失效: {checked}"

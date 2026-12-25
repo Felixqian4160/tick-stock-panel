@@ -183,6 +183,88 @@ TABLE_COLUMN_OVERRIDES: dict[tuple[str, str], dict] = {
     ),
 }
 
+def _extract_cols(formula: str, known: set[str]) -> list[str]:
+    """A7：从派生公式里提取输入列（同时支持 ctx.col("x") 与裸列名 DSL）。"""
+    import re as _re
+
+    f = formula or ""
+    cs = set(_re.findall(r'ctx\.col\(["\']([^"\']+)["\']\)', f))
+    for tok in _re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f):
+        if tok in known:
+            cs.add(tok)
+    return sorted(c for c in cs if c in known)
+
+
+def _providers() -> dict[str, str]:
+    """实际生效的数据源（读 preferences.json，不写死）。
+
+    直接写死会随用户改配置静默失真，因此这里读运行配置。
+    """
+    fp = DATA / "user_data" / "preferences.json"
+    keys = {
+        "daily_data_provider": "kline_daily",
+        "adj_factor_provider": "adj_factor",
+        "financial_data_provider": "financials",
+        "realtime_data_provider": "quote_ts",
+        "minute_data_provider": "minute",
+    }
+    out = {}
+    if fp.is_file():
+        try:
+            prefs = json.loads(fp.read_text(encoding="utf-8"))
+            for k, v in keys.items():
+                if prefs.get(k):
+                    out[v] = prefs[k]
+        except Exception:
+            pass
+    return out
+
+
+def _source_of(name: str) -> dict:
+    """A8：每张表的来源（vendor + dataset）。派生表标注 derived_from。"""
+    prov = _providers()
+    if name.startswith("kline_daily_raw"):
+        return {"vendor": prov.get("kline_daily", "unknown"), "dataset": "daily", "layer": "L0 源站原样"}
+    if name.startswith("kline_daily"):
+        return {"vendor": prov.get("kline_daily", "unknown"), "dataset": "daily", "derived_from": "kline_daily_raw"}
+    if name == "adj_factor":
+        return {"vendor": prov.get("adj_factor", "unknown"), "dataset": "adj_factor"}
+    if name == "instruments":
+        return {"vendor": prov.get("kline_daily", "unknown"), "dataset": "instruments"}
+    if name.startswith("financials_"):
+        return {"vendor": prov.get("financials", "unknown"), "dataset": name[len("financials_"):]}
+    if name == "yearly":
+        return {"vendor": "derived", "dataset": "yearly", "derived_from": "kline_daily_enriched"}
+    if name == "factor_values":
+        return {"vendor": "derived", "dataset": "factor_values", "derived_from": "yearly"}
+    if name == "factor_values_mid":
+        return {"vendor": "derived", "dataset": "factor_values_mid", "derived_from": "yearly"}
+    if name.startswith("ext_data/"):
+        return {"vendor": "research", "dataset": name[len("ext_data/"):], "layer": "L4 侧表"}
+    return {"vendor": "unknown", "dataset": name}
+
+
+def _pit_precision(name: str) -> str:
+    """财务表的 PIT 精度：announce_date==period_end 比例 > 0.95 → period_end(近似)。
+
+    实测（2026-12-25）：metrics/income/balance_sheet/cash_flow 均为 0.0，
+    只有 shares 为 1.0 → 说明 shares 的 announce_date 不是真实披露日，
+    不能当成 point-in-time 可用日。
+    """
+    if not name.startswith("financials_"):
+        return "n/a"
+    sub = name[len("financials_"):]
+    fp = DATA / "financials" / sub / "part.parquet"
+    if not fp.is_file():
+        return "unknown"
+    try:
+        df = pl.read_parquet(fp, columns=["period_end", "announce_date"])
+        eq = float((df["announce_date"] == df["period_end"]).mean())
+        return "period_end(近似，非真实披露日)" if eq > 0.95 else "announce_date(真实披露日)"
+    except Exception:
+        return "unknown"
+
+
 TABLES = {
     "kline_daily": dict(path="data/kline_daily/date=*/part.parquet", layer="L1", adjust_basis="复权价（ex_factor）",
                         missing_semantics="停牌=无行；该日不在 PIT 宇宙=无行"),
@@ -322,11 +404,18 @@ def build_source() -> dict:
         for c, extra in COLUMN_EXTRA.items():
             if c in cols_meta:
                 cols_meta[c].update(extra)
+        # A7：派生字段的输入列（公式里引用到的列）。源列没有公式 → inputs=[]
+        known_all = {cc for vv in act.values() for cc in vv}
+        for c, m in cols_meta.items():
+            fml = m.get("formula_if_derived") or ""
+            m["inputs"] = _extract_cols(fml, known_all) if fml else []
         tables[name] = {
             "path": meta["path"], "layer": meta["layer"], "adjust_basis": meta["adjust_basis"],
             "missing_semantics": meta["missing_semantics"],
             "frequency": _frequency_of(name),
             "dedup_key": _dedup_key_of(name),
+            "pit_precision": _pit_precision(name),
+            "source": _source_of(name),
             "n_columns": len(cols),
             "columns": cols_meta,
         }
@@ -348,6 +437,8 @@ def build_source() -> dict:
             "missing_semantics": "按日期分区；缺失日期=无数据",
             "frequency": _frequency_of(f"ext_data/{name}"),
             "dedup_key": _dedup_key_of(f"ext_data/{name}"),
+            "pit_precision": "n/a",
+            "source": _source_of(f"ext_data/{name}"),
             "n_columns": len(cols),
             "columns": {c: dict(ext_meta.get(c, _meta(c, fidx))) for c in cols},
         }
@@ -411,16 +502,16 @@ def generate() -> int:
              "## 数据分层", ""]
     for k, v in src["layers"].items():
         lines.append(f"- **{k}** — {v}")
-    lines += ["", "## 表清单", "", "| 表 | 层 | 频率 | 去重键 | 列数 | 路径 |",
-              "|---|---|---|---|---:|---|"]
+    lines += ["", "## 表清单", "", "| 表 | 层 | 频率 | 去重键 | PIT | 列数 | 路径 |",
+              "|---|---|---|---|---|---:|---|"]
     for tname, t in src["tables"].items():
         dk = ",".join(t.get("dedup_key") or [])
-        lines.append(f"| {tname} | {t.get('layer','')} | {t.get('frequency','')} | {dk} | {len(t['columns'])} | `{t.get('path','')}` |")
+        lines.append(f"| {tname} | {t.get('layer','')} | {t.get('frequency','')} | {dk} | {t.get('pit_precision','')} | {len(t['columns'])} | `{t.get('path','')}` |")
     lines.append("")
     for tname, t in src["tables"].items():
         lines += ["", f"## {tname}", "",
                   f"layer=`{t.get('layer','')}` · frequency={t.get('frequency','')} · "
-                  f"dedup_key={','.join(t.get('dedup_key') or [])} · "
+                  f"dedup_key={','.join(t.get('dedup_key') or [])} · pit={t.get('pit_precision','')} · "
                   f"adjust_basis={t.get('adjust_basis','')} · missing={t.get('missing_semantics','')}", "",
                   "| column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |",
                   "|---|---|---|---|---|---|---|---:|---|---|---|---|---|"]

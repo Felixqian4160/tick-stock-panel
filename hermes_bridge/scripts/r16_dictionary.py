@@ -72,7 +72,19 @@ def _causal_flag(formula: str) -> bool:
 
 
 def _cols_used(formula: str, known: set[str]) -> list[str]:
-    cs = set(re.findall(r'ctx\.col\("([^"]+)"\)', formula or ""))
+    """从公式里提取输入列。
+
+    两种写法都要支持（B6 修的正是这个）：
+      - 老写法 `ctx.col("close")`（双引号/单引号）
+      - DSL 裸列名 `rank(open)`、`ts_mean(volume, 20)`
+    裸标识符只在「确实是面板列」时才算输入列 —— 函数名永远不是面板列，
+    所以这一步天然不会把 ts_mean/rank 之类误当成输入。
+    """
+    f = formula or ""
+    cs = set(re.findall(r'ctx\.col\(["\']([^"\']+)["\']\)', f))
+    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f):
+        if tok in known:
+            cs.add(tok)
     return sorted(c for c in cs if c in known)
 
 
@@ -98,6 +110,13 @@ def build_definitions(force: bool = False) -> list[dict]:
 
     sch = pl.read_parquet_schema(HERE.parent / "data" / "factor_values" / "2025.parquet")
     all_cols = list(sch)
+    # 中间量列（factor_values_mid）只用于解析「输入列」，**不能并入 all_cols**：
+    # all_cols 同时被用来枚举因子（uf_cols = 以 uf_ 开头的列），把 99 个
+    # uf_mid_* 混进去会让条目数从 762 虚增到 861（实测）。
+    known_inputs = set(all_cols)
+    mid_p = HERE.parent / "data" / "factor_values_mid" / "2025.parquet"
+    if mid_p.is_file():
+        known_inputs |= set(pl.read_parquet_schema(mid_p))
     uf_cols = [c for c in all_cols if c.startswith("uf_")]
     base_cols = [c for c in all_cols if c not in ("symbol", "date") and not c.startswith("uf_")]
 
@@ -115,15 +134,17 @@ def build_definitions(force: bool = False) -> list[dict]:
         defs.append({
             "id": c, "name": c, "aliases": [x for x in [d.get("label")] if x and x != c],
             "family": GROUP_FAMILY.get(grp, _fam(c, "自定义")),
-            "definition": (d.get("description") or f"{grp or '未分组'} 因子（无描述）"),
+            "definition": (d.get("description") or (
+                f"{grp or '未分组'} 因子（自动生成定义，待人工补描述）；公式：{formula[:120]}")),
             "formula": formula,
             "implementation": f"TSP custom_factors/{c}.json ({d.get('lang') or 'dsl'})",
             "params": {"window": _lookback(formula)} if _lookback(formula) else {},
-            "data_source": _cols_used(formula, set(all_cols)),
+            "data_source": _cols_used(formula, known_inputs),
             "units": "无量纲", "lookback": _lookback(formula), "causal": _causal_flag(formula),
             "tv_origin": None, "version": str(d.get("version", 1)), "kind": "uf",
             "group": grp, "direction": d.get("direction", "none"),
             "has_description": bool((d.get("description") or "").strip()),
+            "definition_quality": "manual" if (d.get("description") or "").strip() else "auto_from_formula",
         })
 
     # TV 77（50 指标 + 27 社区）
@@ -257,10 +278,12 @@ def main() -> int:
         e = dict(d)
         e["redundancy"] = sorted(set(redund.get(d["id"], [])))
         # B7：三档状态 + 证据（不写「已审计」一律）
-        has_desc = bool(str(e.get("description") or e.get("definition") or "").strip())
-        # missing_description 是数量口径；逐条以 definition 是否含占位词判断
-        if no_desc_n and "（无描述）" in str(e.get("definition") or ""):
-            has_desc = False
+        # 用结构化的 has_description 标志判定（B5 之后 definition 里可能带
+        # 自动生成的模板文本，不能再靠「文本里是否含无描述」来判断）
+        if "has_description" in e:
+            has_desc = bool(e["has_description"])
+        else:
+            has_desc = bool(str(e.get("definition") or "").strip())
         static_ok = has_desc and e["id"] not in bad_col and bool(e.get("formula"))
         if static_ok:
             e["audit_status"] = "静态审计"   # 下面按 panel_column 复核后才可能升为值级
@@ -285,6 +308,10 @@ def main() -> int:
     panel_cols = _panel_columns()
     for e in entries:
         e["schema"] = "tsp.factor.v2"
+        e["schema_version"] = "r16b.1"
+        e["factor_version"] = e.get("version")
+        e.setdefault("definition_quality",
+                     "manual" if (e.get("has_description") or e.get("definition")) else "missing")
         e["frequency"] = "1d"
         e["adjust_basis"] = ADJUST_BASIS_FACTOR
         e["panel_column"] = _panel_column(e, panel_cols)
@@ -339,7 +366,8 @@ def main() -> int:
         "duplicates_as_alias": dup_notes,
         "fields": ["id", "name", "aliases", "family", "definition", "formula", "implementation",
                    "params", "data_source", "units", "lookback", "causal", "tv_origin",
-                   "redundancy", "audit_status", "evidence", "oos", "version", "schema", "frequency",
+                   "redundancy", "audit_status", "evidence", "oos", "version", "schema_version",
+                   "factor_version", "definition_quality", "schema", "frequency",
                    "adjust_basis", "panel_column", "panel_table", "in_panel"],
         "entries": entries,
     }
@@ -359,7 +387,10 @@ def main() -> int:
              "| redundancy | 与哪些因子 \\|ρ\\|>0.8 |", "| audit_status | 未审计/静态审计/值级审计（三档由证据推导） |",
              "| evidence | 该状态的证据（静态检查项 / 值级检查项） |",
              "| oos | 分段 IC/多空/换手统计（null=无统计，不等于无 alpha） |", "| version | 版本 |",
-             "| schema | 条目 schema 版本（tsp.factor.v2） |", "| frequency | 计算频率 |",
+             "| schema | 条目 schema 版本（tsp.factor.v2） |",
+             "| schema_version | 文档契约版本（r16b.1，与因子版本分开） |",
+             "| factor_version | 因子自身版本（原 version 字段） |",
+             "| definition_quality | manual=人工描述 / auto_from_formula=模板生成 |", "| frequency | 计算频率 |",
              "| adjust_basis | 复权口径 |", "| panel_column | 对应的 factor_values 列名 |",
              "| panel_table | 所在面板表 |", "| in_panel | 是否真有面板列（false=不可评估） |",
              "", "## 重复 / 线性等价 → alias", "", "| primary | alias | 说明 |", "|---|---|---|"]

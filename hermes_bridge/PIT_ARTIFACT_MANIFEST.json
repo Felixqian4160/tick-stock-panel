@@ -1,0 +1,46 @@
+{
+ "artifact": "pit_causality_audit",
+ "schema": "tsp.pit_causality_audit.v1",
+ "generated_by": "hermes_bridge/scripts/r32_pit_causality_audit.py",
+ "reproduce": "TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_pit_input_perturb.py --no-perturb  # 对照组，必须先跑\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_pit_input_perturb.py                # 扰动组\nbackend/.venv/bin/python hermes_bridge/scripts/r32_pit_causality_audit.py  # 生成报告",
+ "files": [
+  {
+   "path": "hermes_bridge/PIT_CAUSALITY_AUDIT.md",
+   "bytes": 3494,
+   "sha256": "2e2d9b5295b192f1bdb6dfb28ed8280b8d338b1d774c079d7fc00b341aae71ca"
+  },
+  {
+   "path": "hermes_bridge/out/pit_input_control.json",
+   "bytes": 331,
+   "sha256": "e27765dd01a7f82231c89580c0902268636112e72c0165015a66bbaa8bb613d6"
+  },
+  {
+   "path": "hermes_bridge/out/pit_input_perturb.json",
+   "bytes": 321,
+   "sha256": "1d1c5803d012aa93d084feb5f3a58442672311ff3e4d5f1191c31d3bd51e795f"
+  }
+ ],
+ "note": "out/ 按仓库既有约定不纳入版本控制；此处只登记产物的哈希与复现命令，保证可核对是否被改写。",
+ "summary": {
+  "static_hits": 0,
+  "control_n_changed": 0,
+  "perturbed_n_changed": 0,
+  "n_factors_covered": 109,
+  "n_ok": 102,
+  "n_insufficient": 7,
+  "cut": "2025-08-08",
+  "year": 2025,
+  "seed": 7,
+  "perturbed_inputs": [
+   "open",
+   "high",
+   "low",
+   "close",
+   "volume",
+   "amount",
+   "turnover_rate"
+  ],
+  "warmup_years": 3,
+  "limitation": "覆盖 109 个因子列 / 1 年 / 1 分界日，非全量 762 条；未覆盖记为未验证"
+ }
+}

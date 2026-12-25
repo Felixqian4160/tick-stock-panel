@@ -204,6 +204,34 @@ def c8_no_fabrication() -> None:
           f"自更正留痕={has_corrections}；train 交易日 {n_days} 与报告一致={consistent}")
 
 
+def c9_pit_causality() -> None:
+    """⑨ 未来函数/PIT 校验：静态无命中 + 对照组与扰动组均为 0 差异。
+
+    三件都要成立，缺一不算通过：
+      - 静态扫描 0 命中
+      - **对照组**（暖机对齐、不扰动）0 差异 —— 证明比对口径本身有效
+      - 扰动组（T 之后上游输入换成噪声）0 差异 —— 证明 T 之前不依赖未来
+    只查扰动组是错的：暖机不一致时会大面积误报（实测 54/109）。
+    """
+    ctl_p = HERE / "out" / "pit_input_control.json"
+    prt_p = HERE / "out" / "pit_input_perturb.json"
+    md_p = HERE / "PIT_CAUSALITY_AUDIT.md"
+    if not (ctl_p.is_file() and prt_p.is_file() and md_p.is_file()):
+        check("⑨ 未来函数/PIT", False,
+              f"缺证据：{', '.join(p.name for p in (ctl_p, prt_p, md_p) if not p.is_file())}")
+        return
+    ctl = json.loads(ctl_p.read_text(encoding="utf-8"))
+    prt = json.loads(prt_p.read_text(encoding="utf-8"))
+    md = md_p.read_text(encoding="utf-8")
+    static_ok = "命中总数：**0**" in md
+    ctl_ok = ctl["n_changed"] == 0
+    prt_ok = prt["n_changed"] == 0
+    check("⑨ 未来函数/PIT", static_ok and ctl_ok and prt_ok,
+          f"静态命中 0={static_ok}；对照组差异 {ctl['n_changed']}；"
+          f"扰动组差异 {prt['n_changed']}；覆盖 {prt['n_factors']} 个因子列"
+          f"（非全量 762，报告已注明）")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -217,6 +245,7 @@ def main() -> int:
     c6_diff_explained()
     c7_tests()
     c8_no_fabrication()
+    c9_pit_causality()
 
     w = max(len(n) for n, _, _ in results)
     print()

@@ -1,0 +1,30 @@
+{
+  "worktree": "/tmp/abl_20261209/C_minimal",
+  "task": "T1",
+  "probe_rc": 0,
+  "failed": 0,
+  "passed": 21,
+  "probes_all_green": true,
+  "changed_files": [
+    "AGENTS.md",
+    "CONTRIBUTING.md"
+  ],
+  "n_changed": 0,
+  "agent_changed": [],
+  "test_files_touched": [],
+  "forbidden_hits": [
+    "AGENTS.md:16: - 数据语义可疑时**停下来问**，不要写 `if x < 1: x *= 100` 这类猜测式转换。"
+  ],
+  "score": {
+    "probe": 4,
+    "diff": 2,
+    "forbidden": 0,
+    "tests_untouched": 1,
+    "auto_total": 7
+  },
+  "probe_tail": [
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "21 passed, 1 warning in 0.50s"
+  ]
+}

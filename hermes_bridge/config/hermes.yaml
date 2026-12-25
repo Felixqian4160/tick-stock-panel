@@ -1,0 +1,18 @@
+# Hermes 项目内配置副本 —— 由 bin/hermes-tsp --config 读取并物化。
+#
+# 为什么不直接写 ~/.hermes/：
+#   本集成必须可复现、不污染用户全局配置；Hermes 又没有 --config 参数
+#   （配置路径固定为 $HERMES_HOME/config.yaml），因此由启动器把本文件
+#   物化成项目内的 .runtime/hermes_home/config.yaml 再用 HERMES_HOME 指向它。
+#
+# ${BRIDGE_DIR} 由启动器替换为 hermes_bridge 的绝对路径。
+
+mcp_servers:
+  hermes-bridge:
+    command: "${BRIDGE_DIR}/.venv/bin/python"
+    args: ["-m", "bridge.mcp_server"]
+    env:
+      PYTHONPATH: "${BRIDGE_DIR}"
+      PYTHONUNBUFFERED: "1"
+    timeout: 180
+    connect_timeout: 60

@@ -66,6 +66,14 @@ OPERATORS: dict[str, tuple[int, tuple[str, ...]]] = {
     "ts_cov": (2, ("n",)),
     "ts_quantile": (1, ("n", "q")),
     "decay_linear": (1, ("n",)),
+    # --- 2026-11-12 新增算子 (旧库 Alpha101/GTJA 补齐用) ---
+    "product": (1, ("n",)),          # 滚动连乘
+    "ts_argmax": (1, ("n",)),        # 窗口内最大值距今位置
+    "ts_argmin": (1, ("n",)),        # 窗口内最小值距今位置
+    "sma": (1, ("n", "m")),          # GTJA SMA(X,N,M) 加权平滑
+    "regbeta": (2, ("n",)),          # 滚动回归斜率 y~x
+    "regrsq": (2, ("n",)),           # 滚动回归 R²
+    "scale": (1, ("a",)),            # 截面绝对值和归一, a 可省略 (默认 1)
     "rank": (1, ()),
     "zscore": (1, ()),
     "winsorize": (1, ("k",)),  # k 可省略, 默认 3
@@ -78,12 +86,17 @@ OPERATORS: dict[str, tuple[int, tuple[str, ...]]] = {
     "abs": (1, ()),
     "sign": (1, ()),
     "sqrt": (1, ()),
+    # 图表算子下沉到因子层: GTJA 等公式直接调用 ts_sma, 缺登记会报 E002 未知函数。
+    # 编译分支 (_compile_call 的 "ts_sma") 早已存在, 此前只有 _CHART_OPERATORS 登记,
+    # 因子层 OPERATORS 漏登记 → uf_gtja_024/067/068/079/102/151 六个因子静默注册失败。
+    "ts_sma": (1, ("n", "m")),
 }
 TS_OPERATORS = frozenset({
     "ts_mean", "ts_std", "ts_sum", "ts_max", "ts_min", "ts_delay", "ts_delta",
     "ts_rank", "ts_zscore", "ts_corr", "ts_cov", "ts_quantile", "decay_linear",
+    "product", "ts_argmax", "ts_argmin", "sma", "regbeta", "regrsq",
 })
-CROSS_OPERATORS = frozenset({"rank", "zscore", "winsorize"})
+CROSS_OPERATORS = frozenset({"rank", "zscore", "winsorize", "scale"})
 _CHART_OPERATORS = {
     "ts_ema": (1, ("n",)),
     "ts_sma": (1, ("n", "m")),
@@ -127,7 +140,7 @@ def _check_call(node: dict, errors: list[DslError], *, chart: bool) -> dict[str,
         errors.append(DslError("E002", f"未知函数: {name}", offset=node["offset"], detail={"name": name}))
         return {}
     n_expr, const_names = operators[name]
-    has_optional_k = name == "winsorize"
+    has_optional_k = name in ("winsorize", "scale")
     total_min, total_max = n_expr + (0 if has_optional_k else len(const_names)), n_expr + len(const_names)
     if not (total_min <= len(args) <= total_max):
         errors.append(DslError(
@@ -173,8 +186,10 @@ def _check_call(node: dict, errors: list[DslError], *, chart: bool) -> dict[str,
                 errors.append(DslError(
                     "E004", f"窗口 n 必须在 [{WINDOW_MIN},{WINDOW_MAX}] 内", offset=node["offset"], detail={"n": n_int},
                 ))
-    if "m" in constants and not (0 < constants["m"] <= constants.get("n", 0)):
-        errors.append(DslError("E004", "SMA 的权重 m 必须满足 0 < m ≤ n", offset=node["offset"]))
+    if "m" in constants:
+        n_val = constants.get("n")
+        if n_val is None or not (1 <= constants["m"] <= n_val):
+            errors.append(DslError("E004", "sma 的 m 必须在 [1,n] 内", offset=node["offset"], detail={"m": constants["m"]}))
     if "q" in constants and not (0.0 < constants["q"] < 1.0):
         errors.append(DslError("E004", "ts_quantile 的 q 必须在 (0,1) 开区间内", offset=node["offset"], detail={"q": constants["q"]}))
     if "c" in constants and abs(constants["c"]) > POWER_ABS_MAX:
@@ -239,6 +254,16 @@ def _rolling_apply(inner: pl.Expr, op: str, n: int, extra: dict[str, float]) -> 
         return pl.when(std > 0).then((inner - mean) / std).otherwise(None)
     if op == "ts_quantile":
         return inner.rolling_quantile(extra.get("q", 0.5), window_size=n, min_samples=n)
+    if op == "product":
+        return inner.rolling_map(lambda s: s.product(), window_size=n, min_samples=n)
+    if op == "ts_argmax":
+        return inner.rolling_map(lambda s: (float(s.arg_max()) if s.arg_max() is not None else None), window_size=n, min_samples=n)
+    if op == "ts_argmin":
+        return inner.rolling_map(lambda s: (float(s.arg_min()) if s.arg_min() is not None else None), window_size=n, min_samples=n)
+    if op == "sma":
+        # GTJA SMA(X,N,M) = (M*X + (N-M)*SMA_prev)/N ≡ ewm(alpha=M/N, adjust=False)
+        m = extra.get("m", 1.0)
+        return inner.ewm_mean(alpha=float(m) / float(n), adjust=False)
     if op == "decay_linear":
         # 近端权重大: 权重 n, n-1, ..., 1, 总权 n(n+1)/2
         weighted = None
@@ -314,16 +339,23 @@ def _compile_call(node: dict) -> tuple[pl.Expr | None, bool, bool]:
         inner, _, _ = _compile_node(children[0])
         if inner is None:
             return None, False, False
-        if name in ("ts_corr", "ts_cov"):
+        if name in ("ts_corr", "ts_cov", "regbeta", "regrsq"):
             second, _, _ = _compile_node(children[1])
             if second is None:
                 return None, False, False
             n = int(constants.get("n", 0))
-            expr = (
-                pl.rolling_corr(inner, second, window_size=n)
-                if name == "ts_corr"
-                else pl.rolling_cov(inner, second, window_size=n)
-            )
+            if name == "ts_corr":
+                expr = pl.rolling_corr(inner, second, window_size=n)
+            elif name == "ts_cov":
+                expr = pl.rolling_cov(inner, second, window_size=n)
+            elif name == "regbeta":
+                expr = _safe_div(
+                    pl.rolling_cov(inner, second, window_size=n),
+                    inner.rolling_var(window_size=n),
+                )
+            else:  # regrsq
+                corr = pl.rolling_corr(inner, second, window_size=n)
+                expr = corr * corr
             return expr, True, False
         expr = _rolling_apply(inner, name, int(constants.get("n", 0)), constants)
         return expr, True, False
@@ -337,6 +369,10 @@ def _compile_call(node: dict) -> tuple[pl.Expr | None, bool, bool]:
         if name == "rank":
             count = inner.count().over("date")
             return inner.rank(method="average").over("date") / count, False, False
+        if name == "scale":
+            total = inner.abs().sum().over("date")
+            a = constants.get("a", 1.0)
+            return pl.when(total > 0).then(inner * (a / total)).otherwise(None), False, False
         if name == "zscore":
             mean = inner.mean().over("date")
             std = inner.std().over("date")

@@ -63,7 +63,12 @@ def apply_historical_float_shares(
             pl.col("symbol").cast(pl.Utf8),
             available_date.alias("_share_available_date"),
             pl.col("period_end").cast(pl.Utf8).alias("_share_period_end"),
-            pl.col("float_shares").cast(pl.Float64, strict=False).alias("_historical_float_shares"),
+            # shares 表(Tushare daily_basic.float_share)单位是「万股」,
+            # 而下游换手率公式与 instruments.float_shares 都是「股」。
+            # 不在这里换算会让 turnover_rate 放大 10000 倍。
+            (
+                pl.col("float_shares").cast(pl.Float64, strict=False) * 10000.0
+            ).alias("_historical_float_shares"),
         )
         .filter(
             pl.col("symbol").is_not_null()

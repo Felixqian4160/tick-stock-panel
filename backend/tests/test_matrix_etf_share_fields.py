@@ -256,10 +256,10 @@ def test_stock_turnover_rate_still_derived_when_float_shares_present(tmp_path):
         parquet_fields=parquet_fields,
         vector_fields=vector_fields,
     )
-    # volume(手)*10000/float_shares: 100*10000/1e6 = 1.0
+    # volume(股)*100/float_shares: 100*100/1e6 = 0.01
     assert np.isfinite(fields["turnover_rate"]).all()
-    assert float(fields["turnover_rate"][0, 0]) == pytest.approx(1.0)
-    assert float(fields["turnover_rate"][1, 0]) == pytest.approx(1.5)
+    assert float(fields["turnover_rate"][0, 0]) == pytest.approx(0.01)
+    assert float(fields["turnover_rate"][1, 0]) == pytest.approx(0.015)
 
 
 # ── #215: 运行期股票专属过滤键中和 ────────────────────────────

@@ -5,8 +5,9 @@
 
 | # | 任务 ID | 模型 | 输入摘要 | 输出 | 验收命令 | 结果 | 重试 | 耗时 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | sa-0-620dc50a | deepseek-v4.1-flash | 项目路径 + 已有 5 份文档清单 + 必须覆盖的 8 个章节 + 禁止项 | `hermes_bridge/ARCHITECTURE.md` | `test -s` + `grep -c '^## ' >= 8` + 抽查模块路径真实存在 | 待验收 | 0 | — |
-| 2 | sa-1-201007fe | deepseek-v4.1-flash | 两个字典文件路径 + 用户要求的 12 项字段 + 抽样验证清单 + 查重五维 | `hermes_bridge/DICT_AUDIT_R28.md` | `test -s` + 含 4 个指定二级标题 | 待验收 | 0 | — |
+| 1a | sa-0-620dc50a | deepseek-v4.1-flash | 同上 | — | — | **失败**：1109 s 全用于侦察，未落盘；验收命令报文件不存在 | 1 | 1109.86 s |
+| 1b | sa-0-455aea56 | deepseek-v4.1-flash | 收紧：先写骨架 + 工具调用 ≤40 + 结束前自证 | `hermes_bridge/ARCHITECTURE.md`（25,284 B / 9 个二级标题 / 待填 0） | `test -s` OK + `grep -c '^## '`=9 + 抽查 api 模块数=43(不含 `__init__`)、根目录无锁文件、worker 默认 6 GiB、dev.sh 3018/3011 | **通过**（主代理独立抽查 4/4 一致） | 0 | 330.48 s |
+| 2 | sa-1-201007fe | deepseek-v4.1-flash | 两个字典文件路径 + 用户要求的 13 项字段 + 抽样验证清单 + 查重五维 | `hermes_bridge/DICT_AUDIT_R28.md`（20,806 B） | `test -s` OK + 4 个二级标题齐全 | **通过**，但**报告结论经主代理复核后部分修正**：`turnover_rate` 公式本身没错（生产用 `apply_historical_float_shares` 已换成股），错的是字典单位标注；另 3 处（`change_pct`/`amplitude`/`financials_shares.float_shares`）经独立实测确认 | 0 | 1331.19 s |
 
 ## 边界（两个子任务共同）
 

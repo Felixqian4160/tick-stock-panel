@@ -1,0 +1,40 @@
+{
+ "artifact": "r34_external_data_route",
+ "schema": "tsp.r34_external_route.v1",
+ "generated_by": "hermes_bridge/scripts/r34_external_lab.py (results) / r34_data_inventory.py (inventory)",
+ "reproduce": "TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r34_data_inventory.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r34_external_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python -m pytest hermes_bridge/tests/test_r34_external.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_EXTERNAL_DATA_R34.md",
+   "bytes": 11209,
+   "sha256": "1604bf4e15d48235eca833d58ed37913b42fdee9254b892f34b021eba32e19f0"
+  },
+  {
+   "path": "hermes_bridge/out/r34_external_results.json",
+   "bytes": 8199,
+   "sha256": "cc4210ceee07fdb07e08ccabc827266461d93b6035fb35b22d50c9b445cf01de"
+  },
+  {
+   "path": "hermes_bridge/out/r34_coverage.json",
+   "bytes": 290,
+   "sha256": "82bbbce77d04aab1494bb00d1e03e759af7bc9123742add6f39af740abd56ce7"
+  },
+  {
+   "path": "hermes_bridge/out/r34_data_inventory.json",
+   "bytes": 3352,
+   "sha256": "f9a6984161395f31bc1946f7d7eb59676f38cd3a5370b783e2b6d5f357783fb2"
+  }
+ ],
+ "note": "out/ 按仓库既有约定不纳入版本控制；此处只登记产物的哈希与复现命令，保证可核对是否被改写。",
+ "summary": {
+  "n_trials": 10,
+  "n_hypotheses": 10,
+  "all_falsified": true,
+  "baseline_oos_calmar": 1.3297,
+  "max_oos_calmar": 1.33,
+  "target_calmar": 13.3,
+  "dsr_max": 0.194,
+  "bh_sig": 3,
+  "bh_sig_direction": "worse_than_baseline"
+ }
+}

@@ -300,6 +300,26 @@ def c11_prereg_external_data() -> None:
           f"缺假设 {miss_h or '无'}；缺节 {miss_s or '无'}；含多重比较={has_corr}；含禁止项={has_ban}")
 
 
+def c12_r34_external_results() -> None:
+    """⑫ R34 外部数据路线结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10×。
+
+    「说全否证」要有机器可核对数字：条数、试验数、DSR 上限、OOS Calmar 上限。
+    """
+    p = HERE / "out" / "r34_external_results.json"
+    if not p.is_file():
+        check("⑫ R34 外部数据结果", False, "缺 out/r34_external_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    ok = (d.get("n_trials") == 10 and len(rs) == 10
+          and dsr_max < 0.95 and cal_max < 13.30)
+    check("⑫ R34 外部数据结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -316,6 +336,7 @@ def main() -> int:
     c9_pit_causality()
     c10_acceptance_package()
     c11_prereg_external_data()
+    c12_r34_external_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

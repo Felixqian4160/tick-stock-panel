@@ -90,6 +90,28 @@ def exposure_from_ladder(v: np.ndarray, hi: float, mid: float) -> np.ndarray:
     return out
 
 
+def causal_ladder(v: np.ndarray, hi: float, mid: float) -> np.ndarray:
+    """**因果版**阶梯：把当日算出的信号滞后 1 日再用。
+
+    为什么必须滞后
+    --------------
+    `v[i]`（breadth / mom60）是用 close[i] 算出来的。而 simulate 把
+    `exposure[i]` 乘在第 i 日收益 `close[i]/close[i-1]-1` 上 —— 也就是说，
+    直接用它等于「先看当天收盘价，再决定当天要不要持仓」，是前视。
+
+    实测反例（2026-12-25，扩展轴 2010-2026）：不滞后时 score_gate 拿到
+    CAGR 32.14% / Sharpe 2.29 / MDD −17.4%，而 score_nogate 只有 −0.15%
+    / −76.5%。闸门本身不可能凭空造出 32 个百分点的年化，唯一解释就是
+    它偷看了当天收盘。滞后 1 日后该数字大幅回落（见 r30_expand_backtest）。
+
+    这条不变量由 tests/test_r30_causal.py::test_ladder_must_be_lagged 锁定。
+    """
+    lad = exposure_from_ladder(v, hi, mid)
+    out = np.zeros_like(lad)
+    out[1:] = lad[:-1]
+    return out
+
+
 # ───────────────────────── 模拟器 ─────────────────────────
 def simulate(ret, score, vol, offset, hold, m_pos, mode, exposure, sticky=1.0):
     """带暴露的加权 cohort 模拟，返回逐日组合收益。
@@ -150,7 +172,13 @@ def simulate(ret, score, vol, offset, hold, m_pos, mode, exposure, sticky=1.0):
         acc[t + 1:end] += (blk @ w) * e
         cnt[t + 1:end] += 1
         acc[t + 1] -= COST_RATE
-    return np.where(cnt > 0, acc / np.maximum(cnt, 1), 0.0)
+    out = np.where(cnt > 0, acc / np.maximum(cnt, 1), 0.0)
+    # 暴露变动成本：闸门每天都在变，若只扣入场成本就等于「免费调仓」。
+    # 与 r5_exposure 同口径：COST_RATE × |Δe|（保守：按完整往返收费）。
+    # 不 prepend 0：首日建仓的成本已经由上面的 cohort 入场成本（-COST_RATE）收过，
+    # 再收一次就是重复计费（曾使与 r5_weights.simulate_weighted 的逐位对拍失败）。
+    de = np.abs(np.diff(np.nan_to_num(exposure, nan=0.0), prepend=np.nan_to_num(exposure, nan=0.0)[0]))
+    return out - COST_RATE * de
 
 
 def run_candidate(cand: dict, data: dict, vol: np.ndarray) -> dict:
@@ -296,8 +324,8 @@ def main() -> int:
 
     # ── 候选定义：每条只改一个假设 ──
     exp_dual = np.minimum(
-        exposure_from_ladder(breadth, 0.65, 0.20),
-        exposure_from_ladder(mom60, 0.00, -0.10),
+        causal_ladder(breadth, 0.65, 0.20),
+        causal_ladder(mom60, 0.00, -0.10),
     )
     full = np.ones(ret.shape[0])
 

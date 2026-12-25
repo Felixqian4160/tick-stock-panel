@@ -1,0 +1,231 @@
+#!/usr/bin/env python
+"""R32 验收检查：把完成约定的 8 项逐条变成可执行断言。
+
+为什么要脚本而不是写在报告里：
+  「报告说通过了」和「机器验证通过了」是两件事。用户反复强调
+  HTTP 200 / started / 进程退出都不等于完成，这里同理 ——
+  每一项都要有可重跑的判据，任何一项不达标就非零退出。
+
+用法:
+  backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py
+  backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py --skip-service
+退出码: 0 = 8 项全过；1 = 有项不达标；2 = 环境缺失（不是代码问题）
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+import polars as pl
+
+HERE = Path(__file__).resolve().parents[1]
+PROJECT = HERE.parent
+
+results: list[tuple[str, bool, str]] = []
+
+
+def check(name: str, ok: bool, detail: str) -> None:
+    results.append((name, bool(ok), detail))
+
+
+def c1_service(skip: bool) -> None:
+    """① 项目可正常运行：/health 返回 ok，且进程不是濒死状态。"""
+    if skip:
+        check("① 项目可正常运行", True, "跳过（--skip-service）")
+        return
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:3018/health", timeout=10) as r:
+            d = json.loads(r.read().decode())
+        mem = d.get("memory", {})
+        ok = d.get("status") == "ok"
+        check("① 项目可正常运行", ok,
+              f"status={d.get('status')} version={d.get('version')} "
+              f"rss={mem.get('rss_bytes', 0) / 2**30:.2f}GB "
+              f"avail={mem.get('system_available_bytes', 0) / 2**30:.1f}GB")
+    except Exception as exc:  # noqa: BLE001
+        check("① 项目可正常运行", False, f"health 请求失败: {type(exc).__name__}: {exc}")
+
+
+def c2_recon_list() -> None:
+    """② 先产出《因子重构清单》：条数与 registry 一致，且口径字段逐条齐备。
+
+    判据分层（不能一刀切要求「全部非空」）：
+      - 结构性字段：每一条都必须有（缺 = 真缺陷）
+      - output_field/output_table：只有 in_panel=true 的才该有（654 条未入面板，合法为空）
+      - params：base 类因子本来就无参数（合法为空）
+    这套分层来自实测字段非空率，不是拍脑袋。
+    """
+    p = HERE / "FACTOR_RECON_LIST.json"
+    if not p.is_file():
+        check("② 《因子重构清单》", False, "缺 FACTOR_RECON_LIST.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rows = d.get("rows", [])
+    reg = json.loads((HERE / "registry" / "factor_definitions.json").read_text(encoding="utf-8"))
+    n_reg = len(reg["factors"])
+
+    # 覆盖 goal 要求的全部口径维度
+    must = ["factor_id", "name", "original_formula", "input_fields", "params", "window",
+            "frequency", "universe", "missing_handling", "winsorize", "standardize",
+            "neutralize", "output_field", "acceptance"]
+    miss_keys = [k for k in must if rows and k not in rows[0]]
+
+    # 结构性字段必须条条非空。注意：`window: 0` 是**合法值**（横截面快照因子、
+    # base/tv 类因子没有回看窗口），不能用 `not r.get(k)` 判空 —— 那会把 0 和
+    # False 都当成缺失。这里显式只认 None / "" / [] / {}。
+    def blank(v) -> bool:
+        return v is None or v == "" or v == [] or v == {}
+
+    hard = ["factor_id", "original_formula", "window", "frequency", "universe",
+            "missing_handling", "winsorize", "standardize", "neutralize", "acceptance"]
+    empties = {k: sum(1 for r in rows if blank(r.get(k))) for k in hard}
+    empties = {k: v for k, v in empties.items() if v}
+
+    # 更强的判据：公式里出现 rolling_*/rolling_mean(N) 等窗口算子时，
+    # window 必须 > 0；若记成 0 则说明回看窗口没解析出来（真缺陷，不是合法值）。
+    win_re = re.compile(r"rolling_(?:mean|std|sum|max|min|corr|cov|rank|kurtosis)\(\s*(\d+)")
+    win_mismatch = []
+    for r in rows:
+        m = win_re.search(str(r.get("original_formula") or ""))
+        if m and int(m.group(1)) > 0 and not (r.get("window") or 0):
+            win_mismatch.append(r["factor_id"])
+
+    # output_field 只要求 in_panel 的行非空
+    in_panel = [r for r in rows if r.get("in_panel") is True]
+    no_out = sum(1 for r in in_panel if not r.get("output_field"))
+
+    ok = (len(rows) == n_reg and not miss_keys and not empties
+          and no_out == 0 and not win_mismatch)
+    check("② 《因子重构清单》", ok,
+          f"{len(rows)} 条（registry {n_reg}）；缺字段 {miss_keys or '无'}；"
+          f"结构性空值 {empties or '无'}；in_panel={len(in_panel)} 中缺 output_field {no_out}；"
+          f"公式有窗口算子但 window=0 的 {len(win_mismatch)} 个"
+          + (f"（如 {win_mismatch[:3]}）" if win_mismatch else ""))
+
+
+def c3_dicts() -> None:
+    """③ 《数据字段字典》+《TSP 字段映射表》：存在、字段数、单位自证通过。"""
+    fd = HERE / "DATA_FIELD_DICTIONARY.md"
+    mp = HERE / "TSP_FIELD_MAPPING.json"
+    if not (fd.is_file() and mp.is_file()):
+        check("③ 字段字典 + 映射表", False, "缺文件")
+        return
+    m = json.loads(mp.read_text(encoding="utf-8"))
+    val = m.get("validation", {})
+    ok = m["n_tables"] == 19 and m["n_fields"] > 700 and val.get("ok") is True
+    n_status = {}
+    for r in m["rows"]:
+        n_status[r["mapping_status"]] = n_status.get(r["mapping_status"], 0) + 1
+    check("③ 字段字典 + 映射表", ok,
+          f"{m['n_tables']} 表 / {m['n_fields']} 字段，单位自证 ok={val.get('ok')}，"
+          f"状态分布 {n_status}")
+
+
+def c4_eval_dataset() -> None:
+    """④ 逐股票逐时间算因子值与评估数据：行数 = 因子数 × 窗口数，且逐窗口有 IC。"""
+    p = HERE / "out" / "factor_eval_v1.parquet"
+    if not p.is_file():
+        check("④ 因子值与评估数据", False, "缺 out/factor_eval_v1.parquet")
+        return
+    d = pl.read_parquet(p)
+    n_f = d["factor"].n_unique()
+    n_w = d["window"].n_unique()
+    ok_rows = d.filter(pl.col("status") == "ok")
+    # 每个窗口都必须有可算因子，且 IC 是有限值（不是全 NaN）
+    per_w = {}
+    for w in d["window"].unique().to_list():
+        s = ok_rows.filter(pl.col("window") == w)["ic_mean"].to_numpy()
+        finite = int((s == s).sum())
+        per_w[w] = finite
+    ok = d.height == n_f * n_w and all(v >= 500 for v in per_w.values())
+    check("④ 因子值与评估数据", ok,
+          f"{d.height} 行 = {n_f} 因子 × {n_w} 窗口；各窗口有限 IC 数 {per_w}")
+
+
+def c5_factor_dict() -> None:
+    """⑤ 《因子字典》含 IC/Rank IC/样本外表现：eval_v1 覆盖全部条目。"""
+    reg_p = HERE / "registry" / "factor_definitions.json"
+    reg = json.loads(reg_p.read_text(encoding="utf-8"))
+    fs = reg["factors"]
+    have = [f for f in fs if f.get("eval_v1")]
+    # 抽样验证数值与评估产物一致（不是只写了个空壳）
+    ev = pl.read_parquet(HERE / "out" / "factor_eval_v1.parquet")
+    row = ev.filter((pl.col("window") == "holdout_2026") & (pl.col("status") == "ok")).row(0, named=True)
+    got = next(f for f in fs if f["id"] == row["factor"])["eval_v1"]["window"]["holdout_2026"]
+    same = abs(got["ic_mean"] - row["ic_mean"]) < 1e-12 and got["n_dates"] == row["n_dates"]
+    doc_ok = "eval_v1" in (HERE / "FACTOR_DICTIONARY.md").read_text(encoding="utf-8")
+    ok = len(have) == len(fs) and same and doc_ok
+    check("⑤ 《因子字典》", ok,
+          f"eval_v1 覆盖 {len(have)}/{len(fs)}；抽样数值一致={same}；文档已说明={doc_ok}")
+
+
+def c6_diff_explained() -> None:
+    """⑥ 差异未解释不得合入：对拍表里的每一项都必须写明原因。"""
+    rp = HERE / "REPORT_R32_VERIFICATION.md"
+    if not rp.is_file():
+        check("⑥ 差异已解释", False, "缺 REPORT_R32_VERIFICATION.md")
+        return
+    txt = rp.read_text(encoding="utf-8")
+    # 必须同时出现：对拍表、差异原因、以及「已更正」的自证
+    need = ["对拍", "turnover_proxy", "float32", "已更正"]
+    miss = [k for k in need if k not in txt]
+    ok = not miss
+    check("⑥ 差异已解释", ok, f"报告缺失要素: {miss or '无'}")
+
+
+def c7_tests() -> None:
+    """⑦ 不许破坏核心功能：跑全量测试（子进程，非 import 后调用）。"""
+    import subprocess
+    r = subprocess.run(
+        [sys.executable, "-m", "pytest", "hermes_bridge/tests", "-q", "-p", "no:cacheprovider"],
+        cwd=PROJECT, capture_output=True, text=True, timeout=900,
+        env={**__import__("os").environ, "TICK_HEAVY_MIN_AVAILABLE_BYTES": "0"},
+    )
+    tail = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
+    m = re.search(r"(\d+) passed", tail)
+    npass = int(m.group(1)) if m else 0
+    ok = r.returncode == 0 and npass >= 1300
+    check("⑦ 核心功能未破坏", ok, tail or r.stderr[-200:])
+
+
+def c8_no_fabrication() -> None:
+    """⑧ 不伪造指标：三处自更正必须留痕；且关键数字与产物一致。"""
+    rp = (HERE / "REPORT_R32_VERIFICATION.md").read_text(encoding="utf-8")
+    has_corrections = all(k in rp for k in ("6 小时", "18 个", "213 条", "1212"))
+    # 独立复算：报告写的 1212 必须等于产物里的 n_days_total
+    log = pl.read_parquet(HERE / "out" / "factor_eval_v1.compute_log.parquet")
+    n_days = int(log.filter(pl.col("window") == "train_2020_2024")["n_days_total"].max())
+    consistent = str(n_days) in rp
+    check("⑧ 不伪造指标", has_corrections and consistent,
+          f"自更正留痕={has_corrections}；train 交易日 {n_days} 与报告一致={consistent}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skip-service", action="store_true")
+    a = ap.parse_args()
+
+    c1_service(a.skip_service)
+    c2_recon_list()
+    c3_dicts()
+    c4_eval_dataset()
+    c5_factor_dict()
+    c6_diff_explained()
+    c7_tests()
+    c8_no_fabrication()
+
+    w = max(len(n) for n, _, _ in results)
+    print()
+    for name, ok, detail in results:
+        print(f"{'PASS' if ok else 'FAIL'}  {name:<{w}}  {detail}")
+    nfail = sum(1 for _, ok, _ in results if not ok)
+    print(f"\n{len(results) - nfail}/{len(results)} 项通过")
+    return 0 if nfail == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

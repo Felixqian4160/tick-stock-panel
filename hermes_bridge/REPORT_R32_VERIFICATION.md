@@ -169,7 +169,32 @@ backend/.venv/bin/python -m pytest hermes_bridge/tests -q
 
 # 7) 服务健康
 curl -s http://127.0.0.1:3018/health
+
+# 8) 八项验收一键复核（机器判据，非人工声明；任一项不达标即非零退出）
+backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py
 ```
+
+**本报告的每一项都可以用第 8 条命令复算**，当前输出：
+
+```
+PASS  ① 项目可正常运行     status=ok version=0.5.3 rss=2.09GB avail=24.4GB
+PASS  ② 《因子重构清单》    762 条（registry 762）；缺字段 无；结构性空值 无；in_panel=544 中缺 output_field 0；公式有窗口算子但 window=0 的 0 个
+PASS  ③ 字段字典 + 映射表  19 表 / 806 字段，单位自证 ok=True，状态分布 {'verified': 72, 'blocked': 196, 'derived': 520, 'pending': 18}
+PASS  ④ 因子值与评估数据    2286 行 = 762 因子 × 3 窗口；各窗口有限 IC 数 {'holdout_2026': 538, 'oos_2025_2026': 538, 'train_2020_2024': 538}
+PASS  ⑤ 《因子字典》      eval_v1 覆盖 762/762；抽样数值一致=True；文档已说明=True
+PASS  ⑥ 差异已解释       报告缺失要素: 无
+PASS  ⑦ 核心功能未破坏     1302 passed, 4 skipped, 19 warnings in 9.38s
+PASS  ⑧ 不伪造指标       自更正留痕=True；train 交易日 1212 与报告一致=True
+
+8/8 项通过
+```
+
+> 判据设计说明（避免「脚本自己也造假」）：
+> ② 里区分了**合法空值**与**真缺陷**——`window: 0` 对横截面快照因子（如
+> `uf_acad_l_size` 的 `log(amount*100/turnover_rate)`）是正确值，不是漏填；
+> 真正该报错的是「公式里写了 `rolling_mean(60)` 但 window 记成 0」，实测 0 个。
+> ④ 要求每窗口有限 IC 数 ≥ 500（实测 538），防止「产出行数对但全是 NaN」蒙混过关。
+> ⑧ 不只检查文字里有「已更正」，还独立复算 train 交易日并与报告里的 1212 比对。
 
 ---
 

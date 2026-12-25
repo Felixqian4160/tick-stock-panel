@@ -277,6 +277,29 @@ def c10_acceptance_package() -> None:
           f"12 节缺 {miss or '无'}；含扩展路径={has_path}；未伪造 10× 达标={no_fake}")
 
 
+def c11_prereg_external_data() -> None:
+    """⑪ 外部数据路线预注册：10 条假设 + 冻结口径 + 多重比较 + 禁止项。
+
+    预注册的价值在于「跑之前就写死」。这里只检结构（节标题、H01~H10、
+    N=10、BH-FDR/DSR 声明），不判断内容好坏 —— 内容由审计看。
+    """
+    p = HERE / "PREREG_EXTERNAL_DATA_R34.md"
+    if not p.is_file():
+        check("⑪ 外部数据预注册", False, "缺 PREREG_EXTERNAL_DATA_R34.md")
+        return
+    t = p.read_text(encoding="utf-8")
+    hyps = [f"H{i:02d}" for i in range(1, 11)]
+    miss_h = [h for h in hyps if h not in t]
+    secs = ["## 0. 为什么换路径", "## 1. 数据盘点", "## 2. 冻结的测量口径",
+            "## 3. 预注册假设", "## 4. 判定规则", "## 5. 若本轮全部被否证", "## 6. 复现"]
+    miss_s = [s for s in secs if s not in t]
+    has_corr = ("BH-FDR" in t) and ("Deflated Sharpe" in t or "DSR" in t)
+    has_ban = "禁止" in t
+    ok = not miss_h and not miss_s and has_corr and has_ban
+    check("⑪ 外部数据预注册", ok,
+          f"缺假设 {miss_h or '无'}；缺节 {miss_s or '无'}；含多重比较={has_corr}；含禁止项={has_ban}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -292,6 +315,7 @@ def main() -> int:
     c8_no_fabrication()
     c9_pit_causality()
     c10_acceptance_package()
+    c11_prereg_external_data()
 
     w = max(len(n) for n, _, _ in results)
     print()

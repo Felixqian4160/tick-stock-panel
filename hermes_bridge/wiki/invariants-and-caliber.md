@@ -1,0 +1,36 @@
+---
+title: 不变量、口径与预注册
+sources: [R22_INVARIANTS_AND_BASELINES.md, ASSUMPTIONS.md, DECISIONS.md, R22_OOS_PREREGISTRATION.md]
+tags: [invariants, caliber, preregistration]
+date: 2026-12-25
+---
+
+# 不变量、口径与预注册
+
+## Key Ideas
+
+- 单位契约 / 不变量 / 基线口径集中记录：任何指标改动必须先过这张表。
+- 样本外预注册（R22）写明判定窗口、成本模型、通过阈值；事后不得改判据。
+- 前提与冲突裁定写在 ASSUMPTIONS.md，自动决策记录写在 DECISIONS.md。
+- **单 offset 数字不可信**：必须 5 offset 取均值；单相位与均值差 3–5pp 是常态。
+
+## Summary
+
+本页只是索引层：**结论与证据在源文件里**，本页不复述细节，只标出「哪一份是权威、哪一份已被取代」。源文件一律保持原样，不因 wiki 而改写。
+
+## References
+
+### 源文件
+
+- [`R22_INVARIANTS_AND_BASELINES.md`](../R22_INVARIANTS_AND_BASELINES.md)
+- [`ASSUMPTIONS.md`](../ASSUMPTIONS.md)
+- [`DECISIONS.md`](../DECISIONS.md)
+- [`R22_OOS_PREREGISTRATION.md`](../R22_OOS_PREREGISTRATION.md)
+
+### 相关主题
+
+- [[architecture]]
+- [[pitfalls]]
+- [[strategy]]
+
+- 返回 [[_index]]

@@ -123,3 +123,10 @@ reports/cursor_tickflow_pro_rate_limit_p0.bundle
 
 # 协议变更工作文档 (含贡献者个人信息, 自述不入库 — CONTRIBUTING §8/§14.4)
 relicensing/
+
+# ===== R28: 备份与研究中间产物（体积大、可再生，不入库）=====
+.backups/
+.hermes/
+hermes_bridge/out/
+hermes_bridge/scratch/
+*.bak_r19

@@ -130,7 +130,7 @@ def test_historical_turnover_uses_only_available_share_capital(monkeypatch):
         "symbol": ["600000.SH", "600000.SH"],
         "period_end": ["2023-12-31", "2024-06-30"],
         "announce_date": ["2024-04-15", None],
-        "float_shares": [100_000_000.0, 50_000_000.0],
+        "float_shares": [10_000.0, 5_000.0],
     })
 
     result = pipeline.compute_limit_signals(
@@ -141,7 +141,7 @@ def test_historical_turnover_uses_only_available_share_capital(monkeypatch):
     )
 
     # 缺失 announce_date 的 2024-06-30 记录不得按 period_end 提前生效，继续沿用 2024-04-15 已公告股本
-    assert result["turnover_rate"].to_list() == pytest.approx([0.5, 0.5, 1.0, 1.0, 0.5])
+    assert result["turnover_rate"].to_list() == pytest.approx([0.005, 0.005, 0.01, 0.01, 0.005])
 
 
 def test_turnover_without_share_history_keeps_existing_behavior(monkeypatch):
@@ -162,7 +162,7 @@ def test_turnover_without_share_history_keeps_existing_behavior(monkeypatch):
         needed={"turnover_rate"},
     )
 
-    assert result["turnover_rate"][0] == pytest.approx(0.5)
+    assert result["turnover_rate"][0] == pytest.approx(0.005)
 
 
 def test_data_status_includes_share_history(tmp_path):
@@ -197,4 +197,4 @@ def test_turnover_keeps_stored_value_when_share_capital_missing(monkeypatch):
 
     result = pipeline.compute_limit_signals(bars, instruments, needed={"turnover_rate"})
 
-    assert result["turnover_rate"].to_list() == pytest.approx([3.2, 0.5])
+    assert result["turnover_rate"].to_list() == pytest.approx([3.2, 0.005])

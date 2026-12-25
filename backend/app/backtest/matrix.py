@@ -968,11 +968,14 @@ def _write_turnover_rate_matrix(
         if float_shares.ndim == 2
         else np.broadcast_to(float_shares.reshape(1, -1), volume.shape)
     )
+    # 换手率(%) = volume(股) * 100 / float_shares(股)
+    # volume 契约是「股」(field_contract.py:7), 这里的 float_shares 来自
+    # instruments(同为「股」), 故系数是 100 而非 10000 —— 写成 10000 会放大 100 倍。
     rows_per_chunk = max(1, (32 * 1024 * 1024) // max(1, volume.shape[1] * 4))
     for start in range(0, volume.shape[0], rows_per_chunk):
         stop = min(volume.shape[0], start + rows_per_chunk)
         out = target[start:stop]
-        np.multiply(volume[start:stop], np.float32(10_000.0), out=out)
+        np.multiply(volume[start:stop], np.float32(100.0), out=out)
         shares_chunk = shares[start:stop]
         valid = np.isfinite(shares_chunk) & (shares_chunk != 0)
         np.divide(

@@ -845,8 +845,13 @@ def _factor_attribution_summary(
     lose = joined.filter(pl.col("pnl_pct") <= 0)
     factors: list[dict] = []
     for col in factor_cols:
-        win_vals = win.get_column(col).drop_nulls().cast(pl.Float64)
-        lose_vals = lose.get_column(col).drop_nulls().cast(pl.Float64)
+        # 因子值可能是 ±inf（除零类公式），drop_nulls 不会剔除它；
+        # mean() 一旦吃到 inf 就变成 nan，下游 JSON 序列化直接 500。
+        # 只保留有限值再求均值，全空时按 None 处理。
+        win_raw = win.get_column(col).cast(pl.Float64)
+        lose_raw = lose.get_column(col).cast(pl.Float64)
+        win_vals = win_raw.filter(win_raw.is_finite())
+        lose_vals = lose_raw.filter(lose_raw.is_finite())
         if win_vals.is_empty() and lose_vals.is_empty():
             continue
         factors.append({
@@ -2240,7 +2245,44 @@ class StrategyBacktestService:
                     regime_row_mask = panel.get_column("date").is_in(allowed_dates).fill_null(False)
                     formal_candidate_mask = formal_candidate_mask & regime_row_mask
                     entry_mask = entry_mask & regime_row_mask
+            # 行情 regime 强制出场: 策略声明 EXIT_ON_REGIME 时,
+            # 在这些状态下对所有持仓产生卖出信号 (T 日收盘判定 → T+1 开盘执行)。
+            exit_regime_row_mask = None
+            exit_states = list(getattr(s, "exit_on_regime", []) or [])
+            if exit_states and config.regime_filter is not None:
+                date_values = panel.get_column("date").unique().sort().to_list()
+                date_labels = tuple(str(value)[:10] for value in date_values)
+                try:
+                    exit_state_mask = self._build_regime_mask(
+                        date_labels,
+                        {"states": exit_states},
+                        getattr(getattr(self.engine.repo, "store", None), "data_dir", None),
+                        required_start=config.start,
+                        required_end=config.end,
+                        evidence=evidence,
+                    )
+                except ValueError as e:
+                    return _err(str(e))
+                if exit_state_mask is not None:
+                    # 对齐链: _build_regime_mask 返回 mask[i] = regime[i-1];
+                    # 引擎在 exit_fill="open_t+1" 时会把 ext 再右移一行 (ext[i] = ext[i-1]),
+                    # 即在 mask 行 T 之后的 T+1 开盘成交。
+                    # 因此要让「T 收盘转弱 → T+1 开盘卖出」, mask 行必须是 T 本身,
+                    # 即需要把 mask 整体左移一位: shifted[T] = mask[T+1] = regime[T]。
+                    # 不左移会变成 T+2 卖出 (实测晚 1 个交易日, 单笔少约 0.4pp)。
+                    shifted = np.append(exit_state_mask[1:], exit_state_mask[-1:])
+                    exit_dates = [
+                        value
+                        for value, hit in zip(date_values, shifted, strict=True)
+                        if hit
+                    ]
+                    if exit_dates:
+                        exit_regime_row_mask = (
+                            panel.get_column("date").is_in(exit_dates).fill_null(False)
+                        )
             exit_range = self._date_range_mask(panel, config.start, load_end) if config.mode == "full" else formal_range
+            if exit_regime_row_mask is not None:
+                raw_exit_mask = raw_exit_mask | exit_regime_row_mask
             exit_mask = raw_exit_mask & exit_range
             timing_ms["signals_score"] = round((time.perf_counter() - t_signal) * 1000, 1)
             if extension_filters:

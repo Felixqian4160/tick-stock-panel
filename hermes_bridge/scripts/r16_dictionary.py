@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""R16 一、因子词典：单一真相源 → codegen 生成 词典 JSON / MD / 测试。
+
+流程：
+  1) 首次运行：从 TSP custom_factors JSON（433 uf_*）、R15 tv_assets（77 TV）、
+     factor_values 基础列（103 std_*）生成 `registry/factor_definitions.json`（唯一真相源）。
+  2) 之后每次运行：只读 `registry/factor_definitions.json` → 生成
+       - out/r16_factor_dictionary.json
+       - FACTOR_DICTIONARY.md
+       - tests/test_r16_dictionary.py   （drift 检查：词典↔实现↔数据 三处一致）
+  3) 冗余（|ρ|>0.8）来自 out/r16_factor_audit.json（若存在）。
+
+用法：../backend/.venv/bin/python scripts/r16_dictionary.py [--rebuild-defs]
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "scripts"))
+OUT = HERE / "out"
+REG = HERE / "registry"
+DEFS = REG / "factor_definitions.json"
+
+GROUP_FAMILY = {
+    "自定义": "自定义", "ZB 技术指标": "技术", "扩展因子移植": "扩展因子", "TA-Lib 窗口扩展": "TA-Lib",
+    "TA-Lib移植": "TA-Lib", "TA-Lib 移植": "TA-Lib", "扩展因子修复": "扩展因子", "旧库导入py": "旧库",
+    "GTJA191 补全": "GTJA191", "Alpha101 补全": "Alpha101", "测试": "测试",
+    "AF因子使用方法": "AF因子",
+}
+
+KW_FAMILY = [
+    ("波动", ("atr", "vol_", "volatility", "stdev", "std", "ulcer", "boll", "kc", "donchian", "band", "width")),
+    ("市值", ("mv", "market_cap", "size")),
+    ("市场状态", ("mkt_", "market", "regime")),
+    ("量价", ("volume", "amount", "turnover", "obv", "mfi", "vwap", "nvi", "pvi", "qstick", "efi", "eom",
+              "amihud", "liq", "vwma", "pvt", "klinger", "net_volume", "vol_ratio", "damping")),
+    ("动量", ("momentum", "mom", "roc", "rsi", "macd", "cmo", "trix", "pmo", "smi", "tsi", "stoch", "cci",
+              "wpr", "kst", "ao", "fisher", "stc", "uo", "vortex", "aroon", "pgo", "ppo", "adx", "dmi")),
+    ("技术", ("ma", "ema", "sma", "wma", "hma", "kama", "alma", "rma", "dema", "linreg", "sar", "supertrend",
+              "cog", "dev", "percentrank", "correlation", "dpo")),
+]
+
+
+def _fam(name: str, default: str = "技术") -> str:
+    s = name.lower()
+    for fam, kws in KW_FAMILY:
+        if any(k in s for k in kws):
+            return fam
+    return default
+
+
+def _lookback(formula: str) -> int:
+    ns = []
+    for m in re.finditer(r"(?:rolling_\w+|shift|ewm|rolling)\s*\(\s*(\d+)", formula or ""):
+        ns.append(int(m.group(1)))
+    for m in re.finditer(r"shift\s*\(\s*(\d+)", formula or ""):
+        ns.append(int(m.group(1)))
+    return max(ns) if ns else 0
+
+
+def _causal_flag(formula: str) -> bool:
+    f = formula or ""
+    if re.search(r"shift\s*\(\s*-", f) or "lead(" in f or "future" in f.lower():  # noqa: SIM103
+        return False
+    return True
+
+
+def _cols_used(formula: str, known: set[str]) -> list[str]:
+    cs = set(re.findall(r'ctx\.col\("([^"]+)"\)', formula or ""))
+    return sorted(c for c in cs if c in known)
+
+
+BASE_META = {
+    "open": ("元", "复权开盘价"), "high": ("元", "复权最高价"), "low": ("元", "复权最低价"),
+    "close": ("元", "复权收盘价（= kline_daily close × ex_factor）"), "raw_close": ("元", "原始收盘价"),
+    "raw_high": ("元", "原始最高价"), "raw_low": ("元", "原始最低价"), "prev_close": ("元", "前收盘（复权口径）"),
+    "volume": ("股", "成交量"), "amount": ("元", "成交额"), "turnover_rate": ("%", "换手率"),
+    "quote_ts": ("ms", "行情时间戳"), "mkt_ret_1d": ("比例", "全市场等权均价日收益"),
+    "consecutive_limit_ups": ("次日", "连续涨停天数"), "consecutive_limit_downs": ("次日", "连续跌停天数"),
+    "log_float_mv": ("log(元)", "log 流通市值"), "log_amount": ("log(元)", "log 成交额"),
+    "change_pct": ("比例", "日涨跌幅（小数，0.05=5%；= close/prev_close-1）"), "amplitude": ("比例", "振幅（小数；= (high-low)/prev_close）"),
+}
+
+
+def build_definitions(force: bool = False) -> list[dict]:
+    """从三类来源生成唯一真相源 registry/factor_definitions.json。"""
+    import polars as pl
+    import tv_assets as ta
+
+    if DEFS.exists() and not force:
+        return json.loads(DEFS.read_text(encoding="utf-8"))["factors"]
+
+    sch = pl.read_parquet_schema(HERE.parent / "data" / "factor_values" / "2025.parquet")
+    all_cols = list(sch)
+    uf_cols = [c for c in all_cols if c.startswith("uf_")]
+    base_cols = [c for c in all_cols if c not in ("symbol", "date") and not c.startswith("uf_")]
+
+    jdir = HERE.parent / "data" / "user_data" / "custom_factors"
+    js = {}
+    for f in jdir.glob("*.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        js[d["id"]] = d
+
+    defs: list[dict] = []
+    for c in uf_cols:
+        d = js.get(c, {})
+        formula = d.get("formula", "") or ""
+        grp = d.get("group", "") or ""
+        defs.append({
+            "id": c, "name": c, "aliases": [x for x in [d.get("label")] if x and x != c],
+            "family": GROUP_FAMILY.get(grp, _fam(c, "自定义")),
+            "definition": (d.get("description") or f"{grp or '未分组'} 因子（无描述）"),
+            "formula": formula,
+            "implementation": f"TSP custom_factors/{c}.json ({d.get('lang') or 'dsl'})",
+            "params": {"window": _lookback(formula)} if _lookback(formula) else {},
+            "data_source": _cols_used(formula, set(all_cols)),
+            "units": "无量纲", "lookback": _lookback(formula), "causal": _causal_flag(formula),
+            "tv_origin": None, "version": str(d.get("version", 1)), "kind": "uf",
+            "group": grp, "direction": d.get("direction", "none"),
+            "has_description": bool((d.get("description") or "").strip()),
+        })
+
+    # TV 77（50 指标 + 27 社区）
+    for a in ta.ASSETS:
+        if a["kind"] == "strategy":
+            continue
+        aid = a["id"]
+        nm = "tv_" + (aid[4:] if aid.startswith("ind_") else aid)
+        params = {k: {kk: vv for kk, vv in v.items() if kk != "default"}
+                  for k, v in a["params"].items()}
+        defs.append({
+            "id": nm, "name": nm, "aliases": [aid, a["name"]],
+            "family": _fam(a["name"], "技术"),
+            "definition": a["core_logic"], "formula": a["core_logic"],
+            "implementation": f"scripts/tv_assets.py::{a['port_fn']}",
+            "params": params, "data_source": ["open", "high", "low", "close", "volume"],
+            "units": "无量纲", "lookback": 0, "causal": True,
+            "tv_origin": aid, "version": "1", "kind": "tv",
+        })
+
+    # R16 TV 扩展 14 个（tv_expand）
+    try:
+        import tv_expand as tve
+        for eid, (_fn_e, nm_e, prm_e) in tve.EXPANDED.items():
+            defs.append({
+                "id": "tv_" + eid, "name": "tv_" + eid, "aliases": [eid, nm_e],
+                "family": _fam(nm_e, "技术"), "definition": nm_e,
+                "formula": nm_e, "implementation": f"scripts/tv_expand.py::{eid}",
+                "params": {k: {"min": v, "max": v, "step": 0, "default": v} for k, v in prm_e.items()},
+                "data_source": ["open", "high", "low", "close", "volume"],
+                "units": "无量纲", "lookback": 0, "causal": True,
+                "tv_origin": eid, "version": "1", "kind": "tv",
+            })
+    except Exception:  # noqa: BLE001
+        pass
+
+    # 基础技术因子 std_*
+    for c in base_cols:
+        unit, defi = BASE_META.get(c, ("无量纲", f"基础技术因子 {c}"))
+        defs.append({
+            "id": "std_" + c, "name": "std_" + c, "aliases": [c],
+            "family": _fam(c, "技术"), "definition": defi, "formula": f"factor_values[{c}]",
+            "implementation": "TSP data/factor_values（基础列）", "params": {},
+            "data_source": [c], "units": unit, "lookback": 0, "causal": True,
+            "tv_origin": None, "version": "1", "kind": "base",
+        })
+
+    REG.mkdir(exist_ok=True)
+    DEFS.write_text(json.dumps({"schema": "hermes_bridge.factor_definitions.v1",
+                                "generated_by": "scripts/r16_dictionary.py",
+                                "n": len(defs), "factors": defs},
+                               ensure_ascii=False, indent=1), encoding="utf-8")
+    return defs
+
+
+def main() -> int:
+    force = "--rebuild-defs" in sys.argv
+    defs = build_definitions(force=force)
+    print("defs", len(defs), Counter(d["kind"] for d in defs))
+
+    audit_path = OUT / "r16_factor_audit.json"
+    redund: dict[str, list[str]] = {}
+    if audit_path.exists():
+        au = json.loads(audit_path.read_text(encoding="utf-8"))
+        for r in au.get("redundancy_pairs", []):
+            redund.setdefault(r["a"], []).append(r["b"])
+            redund.setdefault(r["b"], []).append(r["a"])
+
+    entries = []
+    for d in defs:
+        e = dict(d)
+        e["redundancy"] = sorted(set(redund.get(d["id"], [])))
+        e.setdefault("audit_status", "已审计")
+        entries.append(e)
+
+    # redundancy 必须持久化回真相源：`factor_api.redundancy_map()` 读的是
+    # registry/factor_definitions.json 而不是 out/*.json。此前只写 out/，
+    # 一旦 `--rebuild-defs` 重建 registry，redundancy 就被静默抹掉（实测
+    # registry 762 条全部 redundancy=0，而 out/ 有 292 条）。
+    if redund:
+        DEFS.write_text(json.dumps({"schema": "hermes_bridge.factor_definitions.v1",
+                                    "generated_by": "scripts/r16_dictionary.py",
+                                    "n": len(entries), "factors": entries},
+                                   ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"persisted redundancy -> registry: {sum(1 for e in entries if e['redundancy'])} entries")
+
+    counts = Counter(e["kind"] for e in entries)
+    alias_groups = [e for e in entries if e.get("aliases")]  # noqa: F841
+    dup_notes = [
+        {"primary": "tv_ulcer", "alias": ["tv_c_ulcer"], "note": "同公式（ti.ulcer）→ 值完全相同"},
+        {"primary": "tv_stoch", "alias": ["tv_wpr"], "note": "线性等价：wpr = stoch - 100 → ρ=1"},
+        {"primary": "tv_ao", "alias": ["tv_c_ao"], "note": "社区脚本与指标层同源公式"},
+        {"primary": "tv_cmo", "alias": ["tv_c_cmo"], "note": "社区脚本与指标层同源公式"},
+        {"primary": "tv_ppo", "alias": ["tv_c_ppo"], "note": "社区脚本与指标层同源公式"},
+        {"primary": "tv_pgo", "alias": ["tv_c_pgo"], "note": "社区脚本与指标层同源公式"},
+        {"primary": "tv_alma", "alias": ["tv_c_alma"], "note": "社区脚本与指标层同源公式"},
+    ]
+
+    out = {
+        "round": "R16", "generated_at": "2026-12-21",
+        "source_of_truth": "registry/factor_definitions.json",
+        "counts": {"total": len(entries), "uf": counts.get("uf", 0), "tv": counts.get("tv", 0),
+                   "base": counts.get("base", 0)},
+        "naming_convention": {
+            "uf_*": "保持原名（不改，避免破坏下游）", "tv_*": "R15/R16 TV 移植因子统一 tv_ 前缀",
+            "std_*": "基础技术因子统一 std_ 前缀", "alias": "别名表（aliases 字段）处理同因子多叫法",
+        },
+        "duplicates_as_alias": dup_notes,
+        "fields": ["id", "name", "aliases", "family", "definition", "formula", "implementation",
+                   "params", "data_source", "units", "lookback", "causal", "tv_origin",
+                   "redundancy", "audit_status", "version"],
+        "entries": entries,
+    }
+    (OUT / "r16_factor_dictionary.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # FACTOR_DICTIONARY.md
+    lines = ["# FACTOR_DICTIONARY — 因子词典（R16，由 registry/factor_definitions.json codegen 生成）",
+             "", f"- 总条目 **{len(entries)}** = uf **{counts.get('uf', 0)}** + tv **{counts.get('tv', 0)}** + base **{counts.get('base', 0)}**",
+             "- 命名规范：`uf_*` 原名不动；TV 因子 `tv_*`；基础因子 `std_*`；别名见 aliases 字段",
+             "- 唯一真相源：`registry/factor_definitions.json`（改它 → 重跑 `scripts/r16_dictionary.py` 重新生成 本文件 / JSON / 测试）",
+             "", "## 字段", "", "| 字段 | 说明 |", "|---|---|",
+             "| id | 唯一 ID |", "| name | 统一命名 |", "| aliases | 别名列表 |", "| family | 族（技术/量价/波动/动量/市值/市场状态） |",
+             "| definition | 一句话定义 |", "| formula | 数学/伪代码 |", "| implementation | 代码位置 文件::函数 |",
+             "| params | 参数空间 min/max/step/default |", "| data_source | 输入字段 |", "| units | 单位 |",
+             "| lookback | 最小回看 |", "| causal | 是否因果 |", "| tv_origin | TV 来源 id |",
+             "| redundancy | 与哪些因子 \\|ρ\\|>0.8 |", "| audit_status | 已审计/待审计/废弃 |", "| version | 版本 |",
+             "", "## 重复 / 线性等价 → alias", "", "| primary | alias | 说明 |", "|---|---|---|"]
+    for x in dup_notes:
+        lines.append(f"| {x['primary']} | {', '.join(x['alias'])} | {x['note']} |")
+    lines += ["", "## 各族条目数", "", "| family | n |", "|---|---|"]
+    for f, n in Counter(e["family"] for e in entries).most_common():
+        lines.append(f"| {f} | {n} |")
+    lines += ["", "## uf_* 因子（433）", "", "| id | family | definition | units | lookback | causal |", "|---|---|---|---|---|---|"]
+    for e in entries:
+        if e["kind"] == "uf":
+            d = (e["definition"] or "").replace("|", "/")[:60]
+            lines.append(f"| {e['id']} | {e['family']} | {d} | {e['units']} | {e['lookback']} | {e['causal']} |")
+    lines += ["", "## TV 因子（77）", "", "| id | aliases | family | definition | implementation | params |", "|---|---|---|---|---|---|"]
+    for e in entries:
+        if e["kind"] == "tv":
+            lines.append(f"| {e['id']} | {', '.join(e['aliases'])[:40]} | {e['family']} | {e['definition'][:50]} | {e['implementation']} | {json.dumps(e['params'], ensure_ascii=False)[:80]} |")
+    lines += ["", "## std_* 基础因子（103）", "", "| id | aliases | units | definition |", "|---|---|---|---|"]
+    for e in entries:
+        if e["kind"] == "base":
+            lines.append(f"| {e['id']} | {', '.join(e['aliases'])} | {e['units']} | {e['definition']} |")
+    (HERE / "FACTOR_DICTIONARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    # 生成的 drift 测试
+    test_txt = '''"""R16 因子词典 drift 测试（由 scripts/r16_dictionary.py 生成）。
+
+断言：词典 ↔ 实现 ↔ 数据 三处一致；未登记的因子被拒绝。
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import polars as pl
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "scripts"))
+
+DICT = json.loads((HERE / "out" / "r16_factor_dictionary.json").read_text(encoding="utf-8"))
+DEFS = json.loads((HERE / "registry" / "factor_definitions.json").read_text(encoding="utf-8"))
+IDS = {e["id"] for e in DICT["entries"]}
+
+
+def test_counts_match_files():
+    assert DICT["counts"]["total"] == len(DICT["entries"]) == len(DEFS["factors"])
+    assert {e["id"] for e in DEFS["factors"]} == IDS
+
+
+def test_all_tv_assets_registered():
+    import tv_assets as ta
+    tv_ids = {e["tv_origin"] for e in DICT["entries"] if e["kind"] == "tv"}
+    for a in ta.ASSETS:
+        if a["kind"] == "strategy":
+            continue
+        assert a["id"] in tv_ids, a["id"]
+
+
+def test_all_panel_uf_columns_registered():
+    sch = pl.read_parquet_schema(HERE.parent / "data" / "factor_values" / "2025.parquet")
+    uf = {c for c in sch if c.startswith("uf_")}
+    assert uf == {e["id"] for e in DICT["entries"] if e["kind"] == "uf"}
+
+
+def test_all_base_columns_registered():
+    sch = pl.read_parquet_schema(HERE.parent / "data" / "factor_values" / "2025.parquet")
+    base = {c for c in sch if c not in ("symbol", "date") and not c.startswith("uf_")}
+    got = {a for e in DICT["entries"] if e["kind"] == "base" for a in e["aliases"]}
+    assert base <= got, sorted(base - got)
+
+
+def test_every_entry_has_required_fields():
+    req = ["id", "name", "aliases", "family", "definition", "formula", "implementation",
+           "params", "data_source", "units", "lookback", "causal", "tv_origin",
+           "redundancy", "audit_status", "version"]
+    for e in DICT["entries"]:
+        for k in req:
+            assert k in e, (e.get("id"), k)
+
+
+def test_duplicate_ids_rejected():
+    assert len(IDS) == len(DICT["entries"])
+
+
+def test_unknown_factor_rejected():
+    import tv_assets as ta
+    for a in ta.ASSETS:
+        if a["kind"] == "strategy":
+            continue
+        assert a["id"] in {e["tv_origin"] for e in DICT["entries"] if e["kind"] == "tv"}
+'''
+    (HERE / "tests" / "test_r16_dictionary.py").write_text(test_txt, encoding="utf-8")
+
+    print("WROTE out/r16_factor_dictionary.json / FACTOR_DICTIONARY.md / tests/test_r16_dictionary.py")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

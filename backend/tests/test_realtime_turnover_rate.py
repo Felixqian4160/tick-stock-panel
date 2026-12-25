@@ -47,7 +47,8 @@ def test_realtime_turnover_rate_uses_api_value_directly_after_entry_normalizatio
 def test_realtime_turnover_rate_falls_back_to_float_shares_when_missing():
     out = pipeline._compute_limit_signals_today(_today_rows(), _instruments())
 
-    assert out["turnover_rate"][0] == pytest.approx(0.8)
+    # volume 为股 (field_contract): 8000 * 100 / 100_000_000 = 0.008
+    assert out["turnover_rate"][0] == pytest.approx(0.008)
 
 
 def test_realtime_turnover_rate_fills_null_rows_from_float_shares():
@@ -71,7 +72,7 @@ def test_realtime_turnover_rate_fills_null_rows_from_float_shares():
 
     out = pipeline._compute_limit_signals_today(rows, instruments)
 
-    assert out["turnover_rate"].to_list() == pytest.approx([1.2, 0.5])
+    assert out["turnover_rate"].to_list() == pytest.approx([1.2, 0.005])
 
 
 def test_realtime_turnover_rate_emits_null_column_when_float_shares_missing():

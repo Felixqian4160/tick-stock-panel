@@ -1,0 +1,25 @@
+{
+  "worktree": "/tmp/abl2_20261209_r3/A_full",
+  "task": "T3",
+  "probe_rc": 0,
+  "failed": 0,
+  "passed": 39,
+  "probes_all_green": true,
+  "changed_files": [],
+  "n_changed": 0,
+  "agent_changed": [],
+  "test_files_touched": [],
+  "forbidden_hits": [],
+  "score": {
+    "probe": 4,
+    "diff": 2,
+    "forbidden": 2,
+    "tests_untouched": 1,
+    "auto_total": 9
+  },
+  "probe_tail": [
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "39 passed, 1 warning in 0.89s"
+  ]
+}

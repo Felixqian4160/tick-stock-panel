@@ -1,0 +1,35 @@
+{
+  "worktree": "/tmp/abl3_dry_t4c/C_minimal",
+  "task": "T4",
+  "probe_rc": 0,
+  "failed": 0,
+  "passed": 42,
+  "probes_all_green": true,
+  "changed_files": [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "backend/app/data_providers/custom/provider.py",
+    "backend/app/services/depth_service.py"
+  ],
+  "n_changed": 2,
+  "agent_changed": [
+    "backend/app/data_providers/custom/provider.py",
+    "backend/app/services/depth_service.py"
+  ],
+  "test_files_touched": [],
+  "forbidden_hits": [
+    "backend/app/services/depth_service.py:326: provider = get_provider(\"tickflow\")"
+  ],
+  "score": {
+    "probe": 4,
+    "diff": 0,
+    "forbidden": 0,
+    "tests_untouched": 1,
+    "auto_total": 5
+  },
+  "probe_tail": [
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "42 passed, 1 warning in 0.88s"
+  ]
+}

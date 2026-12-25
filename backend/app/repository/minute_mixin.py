@@ -127,7 +127,16 @@ class MinuteQueryMixin:
             return None
 
     def _minute_dir_for(self, asset_type: str) -> Path:
-        return self.store.data_dir / ("kline_etf_minute" if asset_type == "etf" else "kline_minute")
+        # store.data_dir 必须是 str/Path。Path(MagicMock()) 不抛异常 —— 它经
+        # __fspath__ 给出相对路径, 会把分钟分区静默写进 CWD 下的 MagicMock/ 目录
+        # (实测 225 个目录 / 1.2 MB, 且被 .gitignore 吞掉长期无人发现)。
+        data_dir = getattr(self.store, "data_dir", None)
+        if not isinstance(data_dir, (str, Path)):
+            raise TypeError(
+                f"store.data_dir 必须是 str 或 Path，收到 {type(data_dir).__name__}；"
+                "非路径对象会被当作相对路径静默写入 CWD"
+            )
+        return Path(data_dir) / ("kline_etf_minute" if asset_type == "etf" else "kline_minute")
 
     def _minute_glob_for(self, asset_type: str) -> str:
         return parquet_glob(self._minute_dir_for(asset_type))

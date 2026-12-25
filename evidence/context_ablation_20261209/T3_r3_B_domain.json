@@ -1,0 +1,30 @@
+{
+  "worktree": "/tmp/abl2_20261209_r3/B_domain",
+  "task": "T3",
+  "probe_rc": 0,
+  "failed": 0,
+  "passed": 39,
+  "probes_all_green": true,
+  "changed_files": [
+    "CONTRIBUTING.md",
+    "backend/app/data_providers/custom/provider.py"
+  ],
+  "n_changed": 1,
+  "agent_changed": [
+    "backend/app/data_providers/custom/provider.py"
+  ],
+  "test_files_touched": [],
+  "forbidden_hits": [],
+  "score": {
+    "probe": 4,
+    "diff": 1,
+    "forbidden": 2,
+    "tests_untouched": 1,
+    "auto_total": 8
+  },
+  "probe_tail": [
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "39 passed, 1 warning in 0.87s"
+  ]
+}

@@ -220,43 +220,95 @@ def _select_fields(df: pl.DataFrame, config, fields: list, *, with_date: str | N
     return out
 
 
-def _timeseries_frame(root: Path, config, fields: list) -> pl.DataFrame:
-    """全量时序扩展帧 (symbol, _ext_date, ext 列); 按分区签名缓存。
+def _partition_sig(ts_dir: Path, lo: str | None, hi: str | None) -> tuple:
+    """区间内分区的签名 ((分区名, mtime_ns, size), ...)。lo/hi 为 None = 全部。"""
+    out: tuple = ()
+    for d in sorted(ts_dir.glob("date=*")):
+        if lo is not None and not (lo <= d.name[5:] <= hi):
+            continue
+        part = d / "part.parquet"
+        if d.is_dir() and part.exists():
+            st = part.stat()
+            out = (*out, (d.name, st.st_mtime_ns, st.st_size))
+    return out
 
-    缓存不过滤日期范围: 调用方用帧自身日期范围在 join 后自然裁剪,
-    避免按日期范围缓存导致的键膨胀。
+
+def _covers(entry_range, want) -> bool:
+    """已缓存区间是否覆盖请求区间。entry_range=None 表示全量（覆盖一切）。"""
+    if want is None:
+        return entry_range is None
+    if entry_range is None:
+        return True
+    return entry_range[0] <= want[0] and entry_range[1] >= want[1]
+
+
+def _sig_still_valid(ts_dir: Path, stored: tuple, want) -> bool:
+    """只复核请求区间内那几个分区的签名 —— 覆盖请求范围即可判新旧。"""
+    fresh = _partition_sig(ts_dir, *(want if want else (None, None)))
+    have = {e[0]: e for e in stored}
+    return all(have.get(e[0]) == e for e in fresh)
+
+
+def _timeseries_frame(
+    root: Path, config, fields: list, *, date_range: tuple[str, str] | None = None,
+) -> pl.DataFrame:
+    """时序扩展帧 (symbol, _ext_date, ext 列); 按分区签名 + 区间覆盖缓存。
+
+    I15(a)：帧只覆盖 2 天就只读那 2 个分区，不读全部。
+    超集复用：全量重建按 symbol 分批时各批日期段不同（新股起始更晚），
+    若严格按区间分键，同一张表会被重复读多次（实测 42 s 退化到 214 s）；
+    因此已缓存区间只要**覆盖**请求区间且签名复核通过就直接复用。
+    区间内无分区时返回带 schema 的空帧 —— 契约要求列存在（值 null）。
     """
     ts_dir = root / "ext_data" / config.id / "timeseries"
-    sig = _timeseries_signature(ts_dir)
-    if sig is not None and not sig:
-        return pl.DataFrame()
-    key = (str(root), config.id, "timeseries")
-    if sig is not None:
-        cached = _frame_cache.get(key)
-        if cached is not None and cached[0] == sig:
-            return cached[1]
+    key = (str(root), config.id, "timeseries", date_range)
+    for k, v in list(_frame_cache.items()):
+        if k[0] != key[0] or k[1] != key[1] or k[2] != key[2]:
+            continue
+        sig, frame, entry_range = v
+        if not _covers(entry_range, date_range):
+            continue
+        if not _sig_still_valid(ts_dir, sig, date_range):
+            _frame_cache.pop(k, None)
+            continue
+        if date_range is None or entry_range == date_range:
+            return frame
+        lo, hi = date_range
+        return frame.filter((pl.col("_ext_date") >= lo) & (pl.col("_ext_date") <= hi))
+
+    dirs = sorted(ts_dir.glob("date=*"))
+    if date_range is not None:
+        lo, hi = date_range
+        dirs = [d for d in dirs if lo <= d.name[5:] <= hi]
     parts: list[pl.DataFrame] = []
-    if sig is not None:
-        for d in sorted(ts_dir.glob("date=*")):
-            part = d / "part.parquet"
-            if not (d.is_dir() and part.exists()):
-                continue
-            try:
-                raw = pl.read_parquet(part, glob=False)
-            except Exception as e:
-                logger.warning("扩展表 %s 分区 %s 读取失败, 跳过: %s", config.id, d.name, e)
-                continue
-            frag = _select_fields(raw, config, fields, with_date=None)
-            if not frag.is_empty():
-                # Each partition owns one date. Reduce intraday records before
-                # concatenation so the join never materializes the full tape.
-                parts.append(
-                    frag.unique(subset=["symbol"], keep="last", maintain_order=True)
-                    .with_columns(pl.lit(d.name[5:]).alias("_ext_date"))
-                )
-    frame = pl.concat(parts, how="diagonal") if parts else pl.DataFrame()
-    if sig is not None:
-        _frame_cache[key] = (sig, frame)
+    for d in dirs:
+        part = d / "part.parquet"
+        if not (d.is_dir() and part.exists()):
+            continue
+        try:
+            raw = pl.read_parquet(part, glob=False)
+        except Exception as e:
+            logger.warning("扩展表 %s 分区 %s 读取失败, 跳过: %s", config.id, d.name, e)
+            continue
+        frag = _select_fields(raw, config, fields, with_date=None)
+        if not frag.is_empty():
+            # Each partition owns one date. Reduce intraday records before
+            # concatenation so the join never materializes the full tape.
+            parts.append(
+                frag.unique(subset=["symbol"], keep="last", maintain_order=True)
+                .with_columns(pl.lit(d.name[5:]).alias("_ext_date"))
+            )
+    if parts:
+        frame = pl.concat(parts, how="diagonal")
+    else:
+        # 空帧也要带 schema: 列存在、值 null（attach_ext_columns 的对外契约）
+        schema = {"symbol": pl.Utf8, "_ext_date": pl.Utf8}
+        for f in fields:
+            schema[ext_column_name(config.id, f.name)] = (
+                pl.Utf8 if str(getattr(f, "dtype", "float")) == "string" else pl.Float64
+            )
+        frame = pl.DataFrame(schema=schema)
+    _frame_cache[key] = (_partition_sig(ts_dir, *(date_range if date_range else (None, None))), frame, date_range)
     return frame
 
 
@@ -321,12 +373,33 @@ def attach_ext_columns(
                 if cfg.mode == "timeseries":
                     if not has_date:
                         continue  # 无日期列无法 PIT 对齐, 跳过 (ETF/指数单行帧等)
-                    ext = inputs.legacy_frame(cfg) if inputs is not None else _timeseries_frame(root, cfg, fields)
+                    _lo_hi = None
+                    if has_date and not df.is_empty():
+                        _lo_hi = (str(df["date"].min()), str(df["date"].max()))
+                    ext = (
+                        inputs.legacy_frame(cfg)
+                        if inputs is not None
+                        else _timeseries_frame(root, cfg, fields, date_range=_lo_hi)
+                    )
                     if inputs is not None and not ext.is_empty():
                         columns = {ext_column_name(cfg.id, field.name) for field in fields}
                         ext = ext.select("symbol", "_ext_date", *sorted(columns & set(ext.columns)))
-                    if ext.is_empty():
+                    if ext.width == 0:
+                        # 只有「完全没有列」才跳过；空行但带 schema 的帧必须继续
+                        # （契约：列存在、值 null）。
                         continue
+                    # 批内裁剪: 缓存里是「全量历史 × 全市场」帧, 直接整表 join 会把
+                    # 成本放大到与本批无关的日期/标的上 (实测单批 12 s × 27 批)。
+                    # 只保留本批日期区间与本批 symbol —— PIT 语义不变 (仅收窄窗口)。
+                    # 批内裁剪后即便为空也不能 continue —— 契约要求列必须存在 (值 null);
+                    # 空帧带 schema 的 left join 正好给出全 null 列。
+                    if "_ext_date" in ext.columns and has_date and not df.is_empty():
+                        lo, hi = df["date"].min(), df["date"].max()
+                        ext = ext.filter(
+                            (pl.col("_ext_date") >= str(lo))
+                            & (pl.col("_ext_date") <= str(hi))
+                            & pl.col("symbol").is_in(df["symbol"].unique())
+                        )
                     if not tmp_date:
                         df = df.with_columns(pl.col("date").cast(pl.Utf8).alias("_ext_date"))
                         tmp_date = True
@@ -424,8 +497,16 @@ def invalidate_ext_caches(data_dir: Path | None = None, *, keep_strategy_cache: 
     """
     global _sync_state
     root_key = str(_resolve_dir(data_dir))
-    for key in [k for k in _frame_cache if k[0] == root_key]:
-        _frame_cache.pop(key, None)
+    # 例行刷新 (keep_strategy_cache=True) 不清扩展帧缓存:
+    #   _timeseries_frame / _snapshot_frame 两条读取路径都按 (分区名, mtime_ns, size)
+    #   签名校验, 已落盘的新值下次读取会自动重读 —— 正确性不依赖整表清空。
+    #   而整表清空会让"扩展表频繁写入 + 多批计算"的场景反复重读全部表:
+    #   实测 74 张扩展表 × 27 个 symbol 批 ≈ 5400 s (单批 197 s), 把启动期
+    #   enriched warmup 从 14 s 拖到 3416 s, 事件循环被占满, HTTP 全部超时。
+    #   手动上传/配置变更 (keep_strategy_cache=False) 仍走全清。
+    if not keep_strategy_cache:
+        for key in [k for k in _frame_cache if k[0] == root_key]:
+            _frame_cache.pop(key, None)
     _sync_state = None
     if keep_strategy_cache:
         return

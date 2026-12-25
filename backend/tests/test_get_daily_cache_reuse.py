@@ -115,7 +115,8 @@ def test_get_daily_cold_detail_keeps_indicators_for_single_stored_bar(tmp_path):
         repo.append_enriched(raw)
         repo.rebuild_views()
         detail = repo.get_daily_asset("stock", SYM, day, day)
-    assert detail["turnover_rate"].item() == 10.0
+    # volume 为股: 10000 * 100 / 10_000_000 = 0.1
+    assert detail["turnover_rate"].item() == pytest.approx(0.1)
     assert "ma5" in detail.columns
 
 

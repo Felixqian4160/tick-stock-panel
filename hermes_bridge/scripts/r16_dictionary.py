@@ -209,17 +209,74 @@ def main() -> int:
 
     audit_path = OUT / "r16_factor_audit.json"
     redund: dict[str, list[str]] = {}
+    audit: dict = {}
     if audit_path.exists():
         au = json.loads(audit_path.read_text(encoding="utf-8"))
+        audit = au
         for r in au.get("redundancy_pairs", []):
             redund.setdefault(r["a"], []).append(r["b"])
             redund.setdefault(r["b"], []).append(r["a"])
+
+    # ---- B7：audit_status 三档，由证据推导而不是一律「已审计」 ----
+    # 未审计: 缺描述 / 公式引用了不存在的列 / 无公式
+    # 静态审计: 公式可解析 + 列存在 + 有描述（但没做过值级比对）
+    # 值级审计: 静态审计之上，另有值级证据（前瞻 IC 筛查已过 + 有 OOS 统计）
+    no_desc = set()
+    bad_col: set[str] = set()
+    try:
+        ma = audit.get("metadata_audit", {}) or {}
+        no_desc_n = int(ma.get("missing_description", 0) or 0)
+    except Exception:
+        no_desc_n = 0
+    for x in (audit.get("formula_check", {}) or {}).get("col_ref_missing", []):
+        if isinstance(x, dict) and x.get("factor"):
+            bad_col.add(x["factor"])
+    la_suspects = set((audit.get("lookahead_ic_screen", {}) or {}).get("suspects", {}) or {})
+
+    oos_ok: set[str] = set()
+    oos_map: dict[str, dict] = {}
+    oos_p = OUT / "factor_oos_stats.parquet"
+    if oos_p.exists():
+        try:
+            import polars as pl
+
+            od = pl.read_parquet(oos_p)
+            for r in od.iter_rows(named=True):
+                oos_map.setdefault(r["factor"], {})[r["window"]] = {
+                    k: (float(r[k]) if isinstance(r[k], float) else r[k])
+                    for k in ("n_dates", "ic_mean", "ic_std", "ic_ir", "ic_pos",
+                              "ls_mean", "ls_t", "turnover_proxy", "cover_rate")
+                }
+            okd = od.group_by("factor").agg(pl.col("n_dates").max().alias("n"))
+            oos_ok = set(okd.filter(pl.col("n") >= 5)["factor"].to_list())
+        except Exception as exc:  # 表不存在/结构变 → 不阻断字典生成
+            print("WARN oos stats 读取失败:", exc)
 
     entries = []
     for d in defs:
         e = dict(d)
         e["redundancy"] = sorted(set(redund.get(d["id"], [])))
-        e.setdefault("audit_status", "已审计")
+        # B7：三档状态 + 证据（不写「已审计」一律）
+        has_desc = bool(str(e.get("description") or e.get("definition") or "").strip())
+        # missing_description 是数量口径；逐条以 definition 是否含占位词判断
+        if no_desc_n and "（无描述）" in str(e.get("definition") or ""):
+            has_desc = False
+        static_ok = has_desc and e["id"] not in bad_col and bool(e.get("formula"))
+        if static_ok:
+            e["audit_status"] = "静态审计"   # 下面按 panel_column 复核后才可能升为值级
+        else:
+            e["audit_status"] = "未审计"
+        # 说明：oos 与 panel_column 的绑定在下面 A5 循环里做 ——
+        # 必须用面板列名（panel_column）而不是 id 查统计表，
+        # 因为 base 因子 id 是 std_xxx 而面板列是 xxx（实测只按 id 会漏 108 条）。
+        e["evidence"] = {
+            "audit_round": audit.get("round", ""),
+            "static": {
+                "has_description": has_desc,
+                "formula_present": bool(e.get("formula")),
+                "col_ref_ok": e["id"] not in bad_col,
+            },
+        }
         entries.append(e)
 
     # A5 / B11 / B13：条目级 schema、面板列解析、频率与复权口径。
@@ -233,6 +290,17 @@ def main() -> int:
         e["panel_column"] = _panel_column(e, panel_cols)
         e["panel_table"] = "factor_values" if e["panel_column"] else None
         e["in_panel"] = e["panel_column"] is not None
+
+        # A4：按面板列名查统计（id 与面板列名在 base 因子上不一致）
+        pc = e["panel_column"]
+        e["oos"] = (oos_map.get(pc) or oos_map.get(e["id"])) or None
+        in_oos = bool(e["oos"]) and (pc in oos_ok or e["id"] in oos_ok)
+        e["evidence"]["value"] = {
+            "in_oos_stats": in_oos,
+            "lookahead_suspect": e["id"] in la_suspects,
+        }
+        if e["audit_status"] == "静态审计" and in_oos and e["id"] not in la_suspects:
+            e["audit_status"] = "值级审计"
     n_in = sum(1 for e in entries if e["in_panel"])
     print(f"panel_column 解析: {n_in}/{len(entries)} 命中面板列")
 
@@ -271,7 +339,7 @@ def main() -> int:
         "duplicates_as_alias": dup_notes,
         "fields": ["id", "name", "aliases", "family", "definition", "formula", "implementation",
                    "params", "data_source", "units", "lookback", "causal", "tv_origin",
-                   "redundancy", "audit_status", "version", "schema", "frequency",
+                   "redundancy", "audit_status", "evidence", "oos", "version", "schema", "frequency",
                    "adjust_basis", "panel_column", "panel_table", "in_panel"],
         "entries": entries,
     }
@@ -288,7 +356,9 @@ def main() -> int:
              "| definition | 一句话定义 |", "| formula | 数学/伪代码 |", "| implementation | 代码位置 文件::函数 |",
              "| params | 参数空间 min/max/step/default |", "| data_source | 输入字段 |", "| units | 单位 |",
              "| lookback | 最小回看 |", "| causal | 是否因果 |", "| tv_origin | TV 来源 id |",
-             "| redundancy | 与哪些因子 \\|ρ\\|>0.8 |", "| audit_status | 已审计/待审计/废弃 |", "| version | 版本 |",
+             "| redundancy | 与哪些因子 \\|ρ\\|>0.8 |", "| audit_status | 未审计/静态审计/值级审计（三档由证据推导） |",
+             "| evidence | 该状态的证据（静态检查项 / 值级检查项） |",
+             "| oos | 分段 IC/多空/换手统计（null=无统计，不等于无 alpha） |", "| version | 版本 |",
              "| schema | 条目 schema 版本（tsp.factor.v2） |", "| frequency | 计算频率 |",
              "| adjust_basis | 复权口径 |", "| panel_column | 对应的 factor_values 列名 |",
              "| panel_table | 所在面板表 |", "| in_panel | 是否真有面板列（false=不可评估） |",

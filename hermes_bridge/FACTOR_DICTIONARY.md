@@ -22,7 +22,9 @@
 | causal | 是否因果 |
 | tv_origin | TV 来源 id |
 | redundancy | 与哪些因子 \|ρ\|>0.8 |
-| audit_status | 已审计/待审计/废弃 |
+| audit_status | 未审计/静态审计/值级审计（三档由证据推导） |
+| evidence | 该状态的证据（静态检查项 / 值级检查项） |
+| oos | 分段 IC/多空/换手统计（null=无统计，不等于无 alpha） |
 | version | 版本 |
 | schema | 条目 schema 版本（tsp.factor.v2） |
 | frequency | 计算频率 |

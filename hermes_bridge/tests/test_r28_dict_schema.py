@@ -19,6 +19,9 @@ FIELD = HERE / "registry" / "field_definitions.json"
 FACTOR = HERE / "registry" / "factor_definitions.json"
 PROJECT = HERE.parent
 
+# 非因子列（时间戳 / 市场收益），不应有因子统计
+ID_LIKE = {"quote_ts", "mkt_ret_1d", "symbol", "date"}
+
 
 @pytest.fixture(scope="module")
 def field_dict() -> dict:
@@ -108,3 +111,58 @@ def test_panel_column_really_exists_in_panel(factor_dict):
     claimed = {e["panel_column"] for e in factor_dict["factors"] if e["in_panel"]}
     missing = sorted(claimed - cols)
     assert not missing, f"字典声称的面板列不存在: {missing[:5]}"
+
+
+def test_oos_bound_by_panel_column_not_id(factor_dict):
+    """A4 绑定口径回归：base 因子 id 是 std_xxx、面板列是 xxx。
+
+    只按 id 查统计表会漏掉全部 base 因子（实测 429 → 537，差 108 条）。
+    判据：in_panel 但没绑上 oos 的条目，必须能在统计脚本的「跳过清单」里
+    找到（即列本身全 NaN / 有效观测不足），不能有来历不明的缺失。
+    """
+    entries = factor_dict["factors"]
+    in_panel = [e for e in entries if e["in_panel"]]
+    assert in_panel
+    meta_p = HERE / "out" / "factor_oos_stats.meta.json"
+    skipped: set[str] = set()
+    if meta_p.is_file():
+        meta = json.loads(meta_p.read_text(encoding="utf-8"))
+        for lst in (meta.get("skipped_no_stats") or {}).values():
+            skipped |= set(lst)
+    missing = [e["panel_column"] for e in in_panel if not e.get("oos")]
+    unexplained = [c for c in missing if c not in skipped and c not in ID_LIKE]
+    assert not unexplained, f"in_panel 但既无 oos 也不在跳过清单: {unexplained[:5]}"
+    # 覆盖率下界：绝大多数面板列都必须有统计
+    assert len(in_panel) - len(missing) >= 0.95 * len(in_panel), (
+        f"oos 覆盖过低: {len(in_panel) - len(missing)}/{len(in_panel)}")
+
+
+def test_audit_status_three_tiers_consistent(factor_dict):
+    """B7 三档必须与 evidence 自洽，不允许无证据却标「值级审计」。"""
+    entries = factor_dict["factors"]
+    tiers = {e["audit_status"] for e in entries}
+    assert tiers <= {"未审计", "静态审计", "值级审计"}, tiers
+    assert len(tiers) >= 2, "全部同一档 = 没有区分度（B7 要解决的正是这个）"
+    for e in entries:
+        ev = e.get("evidence") or {}
+        st = ev.get("static") or {}
+        va = ev.get("value") or {}
+        if e["audit_status"] == "值级审计":
+            assert st.get("has_description") and st.get("formula_present") and st.get("col_ref_ok"), e["id"]
+            assert va.get("in_oos_stats") and not va.get("lookahead_suspect"), e["id"]
+        elif e["audit_status"] == "静态审计":
+            assert st.get("has_description") and st.get("formula_present"), e["id"]
+            assert not (va.get("in_oos_stats") and not va.get("lookahead_suspect")), e["id"]
+        else:
+            assert not (st.get("has_description") and st.get("formula_present") and st.get("col_ref_ok")), e["id"]
+
+
+def test_oos_stats_parquet_has_required_columns():
+    """A4 产物列契约：缺列会让下游静默算出 None。"""
+    p = HERE / "out" / "factor_oos_stats.parquet"
+    if not p.is_file():
+        pytest.skip("尚未生成 factor_oos_stats.parquet")
+    cols = set(pl.read_parquet_schema(p))
+    need = {"factor", "window", "n_dates", "ic_mean", "ic_std", "ic_ir", "ic_pos",
+            "ls_mean", "ls_t", "turnover_proxy", "cover_rate"}
+    assert need <= cols, sorted(need - cols)

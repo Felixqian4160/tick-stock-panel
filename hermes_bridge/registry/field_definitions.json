@@ -640,7 +640,7 @@
      "aliases": [
       "ma5"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma10": {
@@ -654,7 +654,7 @@
      "aliases": [
       "ma10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma20": {
@@ -668,7 +668,7 @@
      "aliases": [
       "ma20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma30": {
@@ -682,7 +682,7 @@
      "aliases": [
       "ma30"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma60": {
@@ -696,7 +696,7 @@
      "aliases": [
       "ma60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema5": {
@@ -710,7 +710,7 @@
      "aliases": [
       "ema5"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema10": {
@@ -724,7 +724,7 @@
      "aliases": [
       "ema10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema20": {
@@ -738,7 +738,7 @@
      "aliases": [
       "ema20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema30": {
@@ -752,7 +752,7 @@
      "aliases": [
       "ema30"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema60": {
@@ -766,7 +766,7 @@
      "aliases": [
       "ema60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_ma5": {
@@ -780,7 +780,7 @@
      "aliases": [
       "vol_ma5"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_ma10": {
@@ -794,7 +794,7 @@
      "aliases": [
       "vol_ma10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "high_60d": {
@@ -808,7 +808,7 @@
      "aliases": [
       "high_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "low_60d": {
@@ -822,7 +822,7 @@
      "aliases": [
       "low_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "macd_dif": {
@@ -836,7 +836,7 @@
      "aliases": [
       "macd_dif"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "boll_upper": {
@@ -850,7 +850,7 @@
      "aliases": [
       "boll_upper"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "boll_lower": {
@@ -864,7 +864,7 @@
      "aliases": [
       "boll_lower"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "macd_dea": {
@@ -878,7 +878,7 @@
      "aliases": [
       "macd_dea"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "macd_hist": {
@@ -892,7 +892,7 @@
      "aliases": [
       "macd_hist"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "kdj_k": {
@@ -906,7 +906,7 @@
      "aliases": [
       "kdj_k"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "kdj_d": {
@@ -920,7 +920,7 @@
      "aliases": [
       "kdj_d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "kdj_j": {
@@ -934,7 +934,7 @@
      "aliases": [
       "kdj_j"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "atr_14": {
@@ -948,7 +948,7 @@
      "aliases": [
       "atr_14"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_ratio_5d": {
@@ -962,7 +962,7 @@
      "aliases": [
       "vol_ratio_5d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "momentum_5d": {
@@ -976,7 +976,7 @@
      "aliases": [
       "momentum_5d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "momentum_10d": {
@@ -990,7 +990,7 @@
      "aliases": [
       "momentum_10d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "momentum_20d": {
@@ -1004,7 +1004,7 @@
      "aliases": [
       "momentum_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "momentum_30d": {
@@ -1018,7 +1018,7 @@
      "aliases": [
       "momentum_30d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "momentum_60d": {
@@ -1032,7 +1032,7 @@
      "aliases": [
       "momentum_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "change_pct": {
@@ -1046,7 +1046,7 @@
      "aliases": [
       "change_pct"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "change_amount": {
@@ -1060,7 +1060,7 @@
      "aliases": [
       "change_amount"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "amplitude": {
@@ -1074,7 +1074,7 @@
      "aliases": [
       "amplitude"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "annual_vol_20d": {
@@ -1088,7 +1088,7 @@
      "aliases": [
       "annual_vol_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "rsi_6": {
@@ -1102,7 +1102,7 @@
      "aliases": [
       "rsi_6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "rsi_14": {
@@ -1116,7 +1116,7 @@
      "aliases": [
       "rsi_14"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "rsi_24": {
@@ -1130,7 +1130,7 @@
      "aliases": [
       "rsi_24"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "debt_ratio_latest": {
@@ -1144,7 +1144,7 @@
      "aliases": [
       "debt_ratio_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "gross_margin_latest": {
@@ -1158,7 +1158,7 @@
      "aliases": [
       "gross_margin_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "net_income_yoy_latest": {
@@ -1172,7 +1172,7 @@
      "aliases": [
       "net_income_yoy_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "net_margin_latest": {
@@ -1186,7 +1186,7 @@
      "aliases": [
       "net_margin_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "pb_latest": {
@@ -1200,7 +1200,7 @@
      "aliases": [
       "pb_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "revenue_yoy_latest": {
@@ -1214,7 +1214,7 @@
      "aliases": [
       "revenue_yoy_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "roe_latest": {
@@ -1228,7 +1228,7 @@
      "aliases": [
       "roe_latest"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_ami": {
@@ -1242,7 +1242,7 @@
      "aliases": [
       "Acd-l_ami"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_dtva": {
@@ -1256,7 +1256,7 @@
      "aliases": [
       "Acd-l_dtva"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_dtvm": {
@@ -1270,7 +1270,7 @@
      "aliases": [
       "Acd-l_dtvm"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_size": {
@@ -1284,7 +1284,7 @@
      "aliases": [
       "Acd-l_size"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_size3": {
@@ -1298,7 +1298,7 @@
      "aliases": [
       "Acd-l_size3"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_turna": {
@@ -1312,7 +1312,7 @@
      "aliases": [
       "Acd-l_turna"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_turnm": {
@@ -1326,7 +1326,7 @@
      "aliases": [
       "Acd-l_turnm"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_l_vdtv": {
@@ -1340,7 +1340,7 @@
      "aliases": [
       "Acd-l_vdtv"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_52w": {
@@ -1354,7 +1354,7 @@
      "aliases": [
       "Acd-p_52w"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_m1": {
@@ -1368,7 +1368,7 @@
      "aliases": [
       "Acd-p_m1"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_m11": {
@@ -1382,7 +1382,7 @@
      "aliases": [
       "Acd-p_m11"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_m24": {
@@ -1396,7 +1396,7 @@
      "aliases": [
       "Acd-p_m24"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_m3": {
@@ -1410,7 +1410,7 @@
      "aliases": [
       "Acd-p_m3"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_m6": {
@@ -1424,7 +1424,7 @@
      "aliases": [
       "Acd-p_m6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_mchg": {
@@ -1438,7 +1438,7 @@
      "aliases": [
       "Acd-p_mchg"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_mdr": {
@@ -1452,7 +1452,7 @@
      "aliases": [
       "Acd-p_mdr"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_p_season": {
@@ -1466,7 +1466,7 @@
      "aliases": [
       "Acd-p_season"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_r_tv": {
@@ -1480,7 +1480,7 @@
      "aliases": [
       "Acd-r_tv"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_acad_v_bm": {
@@ -1494,7 +1494,7 @@
      "aliases": [
       "Acd-v_bm"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_alph_alpha026_v2": {
@@ -1508,7 +1508,7 @@
      "aliases": [
       "A2-alpha026_v2"
      ],
-     "audit_status": "已审计",
+     "audit_status": "静态审计",
      "version": "1"
     },
     "uf_csr_open": {
@@ -1522,7 +1522,7 @@
      "aliases": [
       "截面排名_开盘"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_volume": {
@@ -1536,7 +1536,7 @@
      "aliases": [
       "截面排名_成交量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_low": {
@@ -1550,7 +1550,7 @@
      "aliases": [
       "截面排名_最低"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_007": {
@@ -1564,7 +1564,7 @@
      "aliases": [
       "Alpha101_007 放量反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_009": {
@@ -1578,7 +1578,7 @@
      "aliases": [
       "Alpha101_009 短期动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_010": {
@@ -1592,7 +1592,7 @@
      "aliases": [
       "Alpha010 趋势确认变化"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_alpha101_012": {
@@ -1606,7 +1606,7 @@
      "aliases": [
       "Alpha101_012 量价方向"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_close": {
@@ -1620,7 +1620,7 @@
      "aliases": [
       "收盘截面排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_csr_high": {
@@ -1634,7 +1634,7 @@
      "aliases": [
       "截面排名_最高"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_018": {
@@ -1648,7 +1648,7 @@
      "aliases": [
       "Alpha101_018 日内反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "2"
     },
     "uf_alpha101_019": {
@@ -1662,7 +1662,7 @@
      "aliases": [
       "Alpha101_019 长期反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_020": {
@@ -1676,7 +1676,7 @@
      "aliases": [
       "Alpha101_020 跳空反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_021": {
@@ -1690,7 +1690,7 @@
      "aliases": [
       "Alpha101_021 波动动量切换"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_028": {
@@ -1704,7 +1704,7 @@
      "aliases": [
       "A101-28"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_030": {
@@ -1718,7 +1718,7 @@
      "aliases": [
       "Alpha101_030 量能方向"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_032": {
@@ -1732,7 +1732,7 @@
      "aliases": [
       "A101-32"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_034": {
@@ -1746,7 +1746,7 @@
      "aliases": [
       "Alpha101_034 波动比反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_036": {
@@ -1760,7 +1760,7 @@
      "aliases": [
       "A101-36"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_037": {
@@ -1774,7 +1774,7 @@
      "aliases": [
       "Alpha101_037 开收时序"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_038": {
@@ -1788,7 +1788,7 @@
      "aliases": [
       "Alpha101_038 收盘反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_039": {
@@ -1802,7 +1802,7 @@
      "aliases": [
       "Alpha101_039 缩量反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_045": {
@@ -1816,7 +1816,7 @@
      "aliases": [
       "Alpha101_045 量价多层"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_049": {
@@ -1830,7 +1830,7 @@
      "aliases": [
       "ALPHA101_049"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_alpha101_051": {
@@ -1844,7 +1844,7 @@
      "aliases": [
       "Alpha051 曲率反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_alpha101_052": {
@@ -1858,7 +1858,7 @@
      "aliases": [
       "Alpha101_052 低点动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_053": {
@@ -1872,7 +1872,7 @@
      "aliases": [
       "Alpha101_053 收盘位置"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_054": {
@@ -1886,7 +1886,7 @@
      "aliases": [
       "Alpha101_054 位置反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_060": {
@@ -1900,7 +1900,7 @@
      "aliases": [
       "A101-60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_adv15": {
@@ -1914,7 +1914,7 @@
      "aliases": [
       "中间_15日均额排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_084": {
@@ -1928,7 +1928,7 @@
      "aliases": [
       "Alpha084 VWAP距高点时序排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_csr_adv30": {
@@ -1942,7 +1942,7 @@
      "aliases": [
       "中间_30日均额排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_099": {
@@ -1956,7 +1956,7 @@
      "aliases": [
       "Alpha101_099 均价量额"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha_custom_kurt_filter": {
@@ -1970,7 +1970,7 @@
      "aliases": [
       "Alpha 峰度过滤"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_alpha_custom_zscore_5d": {
@@ -1984,7 +1984,7 @@
      "aliases": [
       "Alpha 5日 zscore 反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_csr_adv40": {
@@ -1998,7 +1998,7 @@
      "aliases": [
       "40日成交额截面rank"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_adv60": {
@@ -2012,7 +2012,7 @@
      "aliases": [
       "60日成交额截面rank"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_mv15": {
@@ -2026,7 +2026,7 @@
      "aliases": [
       "中间: uf_csr_mv15"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_mv40": {
@@ -2040,7 +2040,7 @@
      "aliases": [
       "中间: uf_csr_mv40"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_mv50": {
@@ -2054,7 +2054,7 @@
      "aliases": [
       "中间: uf_csr_mv50"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_mv60": {
@@ -2068,7 +2068,7 @@
      "aliases": [
       "中间: uf_csr_mv60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_mv80": {
@@ -2082,7 +2082,7 @@
      "aliases": [
       "中间: uf_csr_mv80"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_returns": {
@@ -2096,7 +2096,7 @@
      "aliases": [
       "截面排名_日涨幅"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_stochk": {
@@ -2110,7 +2110,7 @@
      "aliases": [
       "中间: uf_csr_stochk"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gith_coskew60": {
@@ -2124,7 +2124,7 @@
      "aliases": [
       "Git-coskew60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_gith_efficiency_ratio": {
@@ -2138,7 +2138,7 @@
      "aliases": [
       "Git-efficiency_ratio"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_fractal_dimension": {
@@ -2152,7 +2152,7 @@
      "aliases": [
       "Git-fractal_dimension"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_hl_52w_disposition": {
@@ -2166,7 +2166,7 @@
      "aliases": [
       "Git-hl_52w_disposition"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_idiovola_clmx": {
@@ -2180,7 +2180,7 @@
      "aliases": [
       "Git-idiovola_clmx"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_kurt21_returns": {
@@ -2194,7 +2194,7 @@
      "aliases": [
       "Git-kurt21_returns"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_gith_maxret_bcw": {
@@ -2208,7 +2208,7 @@
      "aliases": [
       "Git-maxret_bcw"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_mom12m_jt": {
@@ -2222,7 +2222,7 @@
      "aliases": [
       "Git-mom12m_jt"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_overnight_intraday_spread": {
@@ -2236,7 +2236,7 @@
      "aliases": [
       "Git-overnight_intraday_spread"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_pvcorr_21": {
@@ -2250,7 +2250,7 @@
      "aliases": [
       "Git-pvcorr_21"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_gith_resmom_6m": {
@@ -2264,7 +2264,7 @@
      "aliases": [
       "Git-resmom_6m"
      ],
-     "audit_status": "已审计",
+     "audit_status": "静态审计",
      "version": "1"
     },
     "uf_gith_skew21_lottery": {
@@ -2278,7 +2278,7 @@
      "aliases": [
       "Git-skew21_lottery"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gith_winner_ratio": {
@@ -2292,7 +2292,7 @@
      "aliases": [
       "winner_ratio 30日上涨占比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja086": {
@@ -2306,7 +2306,7 @@
      "aliases": [
       "GTJA086 趋势形态反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja095": {
@@ -2320,7 +2320,7 @@
      "aliases": [
       "GTJA095 成交额波动"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_002": {
@@ -2334,7 +2334,7 @@
      "aliases": [
       "GTJA-2"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_003": {
@@ -2348,7 +2348,7 @@
      "aliases": [
       "GTJA_003"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_004": {
@@ -2362,7 +2362,7 @@
      "aliases": [
       "GTJA004 波动区间择向"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_006": {
@@ -2376,7 +2376,7 @@
      "aliases": [
       "GTJA-6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_008": {
@@ -2390,7 +2390,7 @@
      "aliases": [
       "GTJA-8"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_009": {
@@ -2404,7 +2404,7 @@
      "aliases": [
       "GTJA-9"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_010": {
@@ -2418,7 +2418,7 @@
      "aliases": [
       "GTJA010 波动平方下限"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_011": {
@@ -2432,7 +2432,7 @@
      "aliases": [
       "GTJA-11"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_012": {
@@ -2446,7 +2446,7 @@
      "aliases": [
       "GTJA-12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_014": {
@@ -2460,7 +2460,7 @@
      "aliases": [
       "GTJA-14"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_019": {
@@ -2474,7 +2474,7 @@
      "aliases": [
       "GTJA019 VWAP非对称变动"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_020": {
@@ -2488,7 +2488,7 @@
      "aliases": [
       "GTJA020 成交额变化"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_gtja_021": {
@@ -2502,7 +2502,7 @@
      "aliases": [
       "GTJA021 VWAP回归斜率"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_022": {
@@ -2516,7 +2516,7 @@
      "aliases": [
       "GTJA-22"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_023": {
@@ -2530,7 +2530,7 @@
      "aliases": [
       "GTJA_023"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_024": {
@@ -2544,7 +2544,7 @@
      "aliases": [
       "GTJA-24"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_025": {
@@ -2558,7 +2558,7 @@
      "aliases": [
       "GTJA-25"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_026": {
@@ -2572,7 +2572,7 @@
      "aliases": [
       "GTJA-26"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_027": {
@@ -2586,7 +2586,7 @@
      "aliases": [
       "GTJA027 SMA12(vwap 3d+6d 动量)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_029": {
@@ -2600,7 +2600,7 @@
      "aliases": [
       "GTJA-29"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_031": {
@@ -2614,7 +2614,7 @@
      "aliases": [
       "GTJA-31"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_033": {
@@ -2628,7 +2628,7 @@
      "aliases": [
       "GTJA-33"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_034": {
@@ -2642,7 +2642,7 @@
      "aliases": [
       "GTJA-34"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_035": {
@@ -2656,7 +2656,7 @@
      "aliases": [
       "GTJA-35"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_037": {
@@ -2670,7 +2670,7 @@
      "aliases": [
       "GTJA-37"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_038": {
@@ -2684,7 +2684,7 @@
      "aliases": [
       "GTJA-38"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_039": {
@@ -2698,7 +2698,7 @@
      "aliases": [
       "GTJA-39"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_040": {
@@ -2712,7 +2712,7 @@
      "aliases": [
       "GTJA_040"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_041": {
@@ -2726,7 +2726,7 @@
      "aliases": [
       "GTJA-41"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_043": {
@@ -2740,7 +2740,7 @@
      "aliases": [
       "GTJA_043"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_044": {
@@ -2754,7 +2754,7 @@
      "aliases": [
       "GTJA-44"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_045": {
@@ -2768,7 +2768,7 @@
      "aliases": [
       "GTJA-45"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_046": {
@@ -2782,7 +2782,7 @@
      "aliases": [
       "GTJA-46"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_048": {
@@ -2796,7 +2796,7 @@
      "aliases": [
       "GTJA-48"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_049": {
@@ -2810,7 +2810,7 @@
      "aliases": [
       "GTJA_049 下跌区间占比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_052": {
@@ -2824,7 +2824,7 @@
      "aliases": [
       "GTJA-52"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_053": {
@@ -2838,7 +2838,7 @@
      "aliases": [
       "GTJA-53 上涨日占比12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_gtja_054": {
@@ -2852,7 +2852,7 @@
      "aliases": [
       "GTJA-54"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_056": {
@@ -2866,7 +2866,7 @@
      "aliases": [
       "GTJA_056 高低量相关负向"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_059": {
@@ -2880,7 +2880,7 @@
      "aliases": [
       "GTJA_059"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_060": {
@@ -2894,7 +2894,7 @@
      "aliases": [
       "GTJA-60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_065": {
@@ -2908,7 +2908,7 @@
      "aliases": [
       "GTJA_065 6日均价/价格"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_066": {
@@ -2922,7 +2922,7 @@
      "aliases": [
       "GTJA_066 6日乖离率"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_067": {
@@ -2936,7 +2936,7 @@
      "aliases": [
       "GTJA-67"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_068": {
@@ -2950,7 +2950,7 @@
      "aliases": [
       "GTJA-68"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_070": {
@@ -2964,7 +2964,7 @@
      "aliases": [
       "GTJA_070 6日成交额标准差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_071": {
@@ -2978,7 +2978,7 @@
      "aliases": [
       "GTJA_071 24日乖离率"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_073": {
@@ -2992,7 +2992,7 @@
      "aliases": [
       "GTJA-73"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_076": {
@@ -3006,7 +3006,7 @@
      "aliases": [
       "GTJA_076 波动/相对量比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_077": {
@@ -3020,7 +3020,7 @@
      "aliases": [
       "GTJA-77"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_078": {
@@ -3034,7 +3034,7 @@
      "aliases": [
       "GTJA-78"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_079": {
@@ -3048,7 +3048,7 @@
      "aliases": [
       "GTJA-79"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_080": {
@@ -3062,7 +3062,7 @@
      "aliases": [
       "GTJA_080 量5日变化率"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_084": {
@@ -3076,7 +3076,7 @@
      "aliases": [
       "GTJA_084"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_085": {
@@ -3090,7 +3090,7 @@
      "aliases": [
       "GTJA-85"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_087": {
@@ -3104,7 +3104,7 @@
      "aliases": [
       "GTJA-87"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_091": {
@@ -3118,7 +3118,7 @@
      "aliases": [
       "GTJA-91"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_092": {
@@ -3132,7 +3132,7 @@
      "aliases": [
       "GTJA-92"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_093": {
@@ -3146,7 +3146,7 @@
      "aliases": [
       "GTJA_093"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_094": {
@@ -3160,7 +3160,7 @@
      "aliases": [
       "GTJA_094"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_097": {
@@ -3174,7 +3174,7 @@
      "aliases": [
       "GTJA_097 10日量标准差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_100": {
@@ -3188,7 +3188,7 @@
      "aliases": [
       "GTJA_100 20日量标准差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_102": {
@@ -3202,7 +3202,7 @@
      "aliases": [
       "GTJA-102"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_103": {
@@ -3216,7 +3216,7 @@
      "aliases": [
       "GTJA_103 20日相对低位(近似)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_106": {
@@ -3230,7 +3230,7 @@
      "aliases": [
       "GTJA_106 20日动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_110": {
@@ -3244,7 +3244,7 @@
      "aliases": [
       "GTJA_110 上下影线比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_112": {
@@ -3258,7 +3258,7 @@
      "aliases": [
       "GTJA_112 上涨下跌动能差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_113": {
@@ -3272,7 +3272,7 @@
      "aliases": [
       "GTJA_113 三重量价相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_pd114": {
@@ -3286,7 +3286,7 @@
      "aliases": [
       "114: rank(delay(rng/ma5,2))"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_117": {
@@ -3300,7 +3300,7 @@
      "aliases": [
       "GTJA_117 量价时序综合"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_118": {
@@ -3314,7 +3314,7 @@
      "aliases": [
       "GTJA_118 开口相对区间偏度"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_122": {
@@ -3328,7 +3328,7 @@
      "aliases": [
       "GTJA122 三次SMA对数动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_123": {
@@ -3342,7 +3342,7 @@
      "aliases": [
       "GTJA-123"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_maxc30": {
@@ -3356,7 +3356,7 @@
      "aliases": [
       "124: rank(ts_max(close,30))"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_127": {
@@ -3370,7 +3370,7 @@
      "aliases": [
       "GTJA_127 12日波动强度"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_128": {
@@ -3384,7 +3384,7 @@
      "aliases": [
       "GTJA128 加权资金流"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_129": {
@@ -3398,7 +3398,7 @@
      "aliases": [
       "GTJA_129 12日跌幅和"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_134": {
@@ -3412,7 +3412,7 @@
      "aliases": [
       "GTJA_134 12日动量×量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_136": {
@@ -3426,7 +3426,7 @@
      "aliases": [
       "GTJA_136 负动量×开量相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_d2_142": {
@@ -3440,7 +3440,7 @@
      "aliases": [
       "142: rank(d2)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_tsrc10_142": {
@@ -3454,7 +3454,7 @@
      "aliases": [
       "142: rank(tsr(c,10))"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_tsrvrel_142": {
@@ -3468,7 +3468,7 @@
      "aliases": [
       "142: rank(tsr(vrel,5))"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_145": {
@@ -3482,7 +3482,7 @@
      "aliases": [
       "GTJA_145 量均线动能"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_148": {
@@ -3496,7 +3496,7 @@
      "aliases": [
       "GTJA_148 开量相关判断"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_150": {
@@ -3510,7 +3510,7 @@
      "aliases": [
       "GTJA_150 典型价×量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_151": {
@@ -3524,7 +3524,7 @@
      "aliases": [
       "GTJA-151"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_161": {
@@ -3538,7 +3538,7 @@
      "aliases": [
       "GTJA_161 12日真实波幅均值"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_165": {
@@ -3552,7 +3552,7 @@
      "aliases": [
       "GTJA_165 48日波动区间"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_167": {
@@ -3566,7 +3566,7 @@
      "aliases": [
       "GTJA_167 12日涨幅和"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_168": {
@@ -3580,7 +3580,7 @@
      "aliases": [
       "GTJA_168 负量比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_r1_170": {
@@ -3594,7 +3594,7 @@
      "aliases": [
       "170: rank(1/c)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_r2_170": {
@@ -3608,7 +3608,7 @@
      "aliases": [
       "170: rank(h-c)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_175": {
@@ -3622,7 +3622,7 @@
      "aliases": [
       "GTJA_175 6日真实波幅"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_178": {
@@ -3636,7 +3636,7 @@
      "aliases": [
       "GTJA_178 1日动量×量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_180": {
@@ -3650,7 +3650,7 @@
      "aliases": [
       "GTJA-180"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_183": {
@@ -3664,7 +3664,7 @@
      "aliases": [
       "GTJA183 偏离和区间/波动"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_gtja_187": {
@@ -3678,7 +3678,7 @@
      "aliases": [
       "GTJA_187 20日上攻量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_189": {
@@ -3692,7 +3692,7 @@
      "aliases": [
       "GTJA_189 6日均线绝对偏差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_191": {
@@ -3706,7 +3706,7 @@
      "aliases": [
       "GTJA-191"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_idio20": {
@@ -3720,7 +3720,7 @@
      "aliases": [
       "IDIO20_特质波动率20日"
      ],
-     "audit_status": "已审计",
+     "audit_status": "静态审计",
      "version": "1"
     },
     "uf_kst": {
@@ -3734,7 +3734,7 @@
      "aliases": [
       "KST 确然指标"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_dlogvol2": {
@@ -3748,7 +3748,7 @@
      "aliases": [
       "中间_量变化排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_ocratio": {
@@ -3762,7 +3762,7 @@
      "aliases": [
       "中间_开收比排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_amp_20d_std": {
@@ -3776,7 +3776,7 @@
      "aliases": [
       "QPB-amp_20d_std"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_amp_ratio_20d": {
@@ -3790,7 +3790,7 @@
      "aliases": [
       "QPB-amp_ratio_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_amp_skew_20d": {
@@ -3804,7 +3804,7 @@
      "aliases": [
       "QPB-amp_skew_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_high_tight_flag_score": {
@@ -3818,7 +3818,7 @@
      "aliases": [
       "QPB-high_tight_flag_score"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_limit_up_shakeout_score": {
@@ -3832,7 +3832,7 @@
      "aliases": [
       "QPB-limit_up_shakeout_score"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_ma5_ma20_diff": {
@@ -3846,7 +3846,7 @@
      "aliases": [
       "QPB-ma5_ma20_diff"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_money_flow_20d": {
@@ -3860,7 +3860,7 @@
      "aliases": [
       "QPB-money_flow_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_quantgpt_vwap_decay": {
@@ -3874,7 +3874,7 @@
      "aliases": [
       "Q-gpt_vwap_decay"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_std_lower_shadow": {
@@ -3888,7 +3888,7 @@
      "aliases": [
       "QPB-std_lower_shadow"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_std_upper_shadow": {
@@ -3902,7 +3902,7 @@
      "aliases": [
       "QPB-std_upper_shadow"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_turtle_breakout_20d": {
@@ -3916,7 +3916,7 @@
      "aliases": [
       "QPB-turtle_breakout_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_upper_shadow_ratio": {
@@ -3930,7 +3930,7 @@
      "aliases": [
       "QPB-upper_shadow_ratio"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_vol_price_trend": {
@@ -3944,7 +3944,7 @@
      "aliases": [
       "QPB-vol_price_trend"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_vol_ratio_5d": {
@@ -3958,7 +3958,7 @@
      "aliases": [
       "QPB-vol_ratio_5d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_williams_lower": {
@@ -3972,7 +3972,7 @@
      "aliases": [
       "QPB-williams_lower"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_quan_williams_upper": {
@@ -3986,7 +3986,7 @@
      "aliases": [
       "QPB-williams_upper"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_rank_corr_ov10": {
@@ -4000,7 +4000,7 @@
      "aliases": [
       "中间_开量相关排名10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_olhc": {
@@ -4014,7 +4014,7 @@
      "aliases": [
       "中间_开低减高低排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_pos12": {
@@ -4028,7 +4028,7 @@
      "aliases": [
       "中间_收盘位置排名12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_sequ_seq_v2_htf": {
@@ -4042,7 +4042,7 @@
      "aliases": [
       "seq_v2_htf 高紧致旗形"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_sequ_seq_v2_limitup_shakeout": {
@@ -4056,7 +4056,7 @@
      "aliases": [
       "seq_v2_limitup_shakeout 涨停洗盘"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_sequ_seq_v2_turtle": {
@@ -4070,7 +4070,7 @@
      "aliases": [
       "seq_v2_turtle 唐奇安突破"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_sequ_seq_v2_uptrend_limitdown": {
@@ -4084,7 +4084,7 @@
      "aliases": [
       "seq_v2_uptrend_limitdown 上行跌停"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_ad": {
@@ -4098,7 +4098,7 @@
      "aliases": [
       "TA-Lib AD"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_adosc": {
@@ -4112,7 +4112,7 @@
      "aliases": [
       "TA-Lib ADOSC"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_adx": {
@@ -4126,7 +4126,7 @@
      "aliases": [
       "TA-Lib ADX"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_adxr": {
@@ -4140,7 +4140,7 @@
      "aliases": [
       "TA-Lib ADXR"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_atr_30": {
@@ -4154,7 +4154,7 @@
      "aliases": [
       "ATR(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_atr_5": {
@@ -4168,7 +4168,7 @@
      "aliases": [
       "ATR(5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_atr_60": {
@@ -4182,7 +4182,7 @@
      "aliases": [
       "ATR(60)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_atr_7": {
@@ -4196,7 +4196,7 @@
      "aliases": [
       "ATR(7)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_avgprice": {
@@ -4210,7 +4210,7 @@
      "aliases": [
       "TA-Lib 均价"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bbands_lower_10": {
@@ -4224,7 +4224,7 @@
      "aliases": [
       "BBANDS(10) lower"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bbands_lower_30": {
@@ -4238,7 +4238,7 @@
      "aliases": [
       "BBANDS(30) lower"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bbands_lower_60": {
@@ -4252,7 +4252,7 @@
      "aliases": [
       "BBANDS(60) lower"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bbands_upper_10": {
@@ -4266,7 +4266,7 @@
      "aliases": [
       "BBANDS(10) upper"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bbands_upper_30": {
@@ -4280,7 +4280,7 @@
      "aliases": [
       "BBANDS(30) upper"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bbands_upper_60": {
@@ -4294,7 +4294,7 @@
      "aliases": [
       "BBANDS(60) upper"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_beta": {
@@ -4308,7 +4308,7 @@
      "aliases": [
       "TA-Lib BETA"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_bop": {
@@ -4322,7 +4322,7 @@
      "aliases": [
       "TA-Lib BOP"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_cmo": {
@@ -4336,7 +4336,7 @@
      "aliases": [
       "TA-Lib CMO"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_cmo_10": {
@@ -4350,7 +4350,7 @@
      "aliases": [
       "CMO(10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_cmo_20": {
@@ -4364,7 +4364,7 @@
      "aliases": [
       "CMO(20)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_cmo_30": {
@@ -4378,7 +4378,7 @@
      "aliases": [
       "CMO(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_cmo_5": {
@@ -4392,7 +4392,7 @@
      "aliases": [
       "CMO(5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_correl": {
@@ -4406,7 +4406,7 @@
      "aliases": [
       "TA-Lib CORREL"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_covar": {
@@ -4420,7 +4420,7 @@
      "aliases": [
       "TA-Lib COVAR"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_dema": {
@@ -4434,7 +4434,7 @@
      "aliases": [
       "TA-Lib DEMA双指数"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_dx": {
@@ -4448,7 +4448,7 @@
      "aliases": [
       "TA-Lib DX"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_ema_144": {
@@ -4462,7 +4462,7 @@
      "aliases": [
       "EMA(144)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_ema_34": {
@@ -4476,7 +4476,7 @@
      "aliases": [
       "EMA(34)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_linearreg": {
@@ -4490,7 +4490,7 @@
      "aliases": [
       "TA-Lib 线性回归"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_linearreg_angle": {
@@ -4504,7 +4504,7 @@
      "aliases": [
       "TA-Lib 回归角度"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_talib_linearreg_intercept": {
@@ -4518,7 +4518,7 @@
      "aliases": [
       "TA-Lib 回归截距"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_linearreg_slope": {
@@ -4532,7 +4532,7 @@
      "aliases": [
       "TA linearreg_slope"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_linearreg_slope_10": {
@@ -4546,7 +4546,7 @@
      "aliases": [
       "LINEARREG_SLOPE(10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_linearreg_slope_20": {
@@ -4560,7 +4560,7 @@
      "aliases": [
       "LINEARREG_SLOPE(20)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_linearreg_slope_30": {
@@ -4574,7 +4574,7 @@
      "aliases": [
       "LINEARREG_SLOPE(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_talib_linearreg_slope_60": {
@@ -4588,7 +4588,7 @@
      "aliases": [
       "LINEARREG_SLOPE(60)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_talib_max": {
@@ -4602,7 +4602,7 @@
      "aliases": [
       "TA-Lib 最高"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_max_10": {
@@ -4616,7 +4616,7 @@
      "aliases": [
       "MAX(10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_max_30": {
@@ -4630,7 +4630,7 @@
      "aliases": [
       "MAX(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_mfi_21": {
@@ -4644,7 +4644,7 @@
      "aliases": [
       "MFI(21)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_mfi_40": {
@@ -4658,7 +4658,7 @@
      "aliases": [
       "MFI(40)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_mfi_7": {
@@ -4672,7 +4672,7 @@
      "aliases": [
       "MFI(7)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_midpoint": {
@@ -4686,7 +4686,7 @@
      "aliases": [
       "TA-Lib 中点"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_min": {
@@ -4700,7 +4700,7 @@
      "aliases": [
       "TA-Lib 最低"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_min_10": {
@@ -4714,7 +4714,7 @@
      "aliases": [
       "MIN(10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_min_30": {
@@ -4728,7 +4728,7 @@
      "aliases": [
       "MIN(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_minus_di": {
@@ -4742,7 +4742,7 @@
      "aliases": [
       "TA-Lib -DI"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_minus_dm": {
@@ -4756,7 +4756,7 @@
      "aliases": [
       "TA-Lib -DM"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_mom": {
@@ -4770,7 +4770,7 @@
      "aliases": [
       "TA-Lib MOM动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_mom_60": {
@@ -4784,7 +4784,7 @@
      "aliases": [
       "MOM(60)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_natr_10": {
@@ -4798,7 +4798,7 @@
      "aliases": [
       "NATR(10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_natr_20": {
@@ -4812,7 +4812,7 @@
      "aliases": [
       "NATR(20)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_natr_30": {
@@ -4826,7 +4826,7 @@
      "aliases": [
       "NATR(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_plus_di": {
@@ -4840,7 +4840,7 @@
      "aliases": [
       "TA-Lib +DI"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_plus_dm": {
@@ -4854,7 +4854,7 @@
      "aliases": [
       "TA-Lib +DM"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_ppo": {
@@ -4868,7 +4868,7 @@
      "aliases": [
       "TA-Lib PPO"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_roc_120": {
@@ -4882,7 +4882,7 @@
      "aliases": [
       "ROC(120)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_rsi_21": {
@@ -4896,7 +4896,7 @@
      "aliases": [
       "RSI(21)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_rsi_60": {
@@ -4910,7 +4910,7 @@
      "aliases": [
       "RSI(60)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_stddev_10": {
@@ -4924,7 +4924,7 @@
      "aliases": [
       "STDDEV(10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_stddev_120": {
@@ -4938,7 +4938,7 @@
      "aliases": [
       "STDDEV(120)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_stddev_5": {
@@ -4952,7 +4952,7 @@
      "aliases": [
       "STDDEV(5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_stoch_d": {
@@ -4966,7 +4966,7 @@
      "aliases": [
       "TA-Lib STOCH慢D"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_stoch_k": {
@@ -4980,7 +4980,7 @@
      "aliases": [
       "TA-Lib STOCH慢K"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_t3": {
@@ -4994,7 +4994,7 @@
      "aliases": [
       "TA-Lib T3"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_tema": {
@@ -5008,7 +5008,7 @@
      "aliases": [
       "TA-Lib TEMA三指数"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_trima": {
@@ -5022,7 +5022,7 @@
      "aliases": [
       "TA-Lib TRIMA三角均线"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_trix": {
@@ -5036,7 +5036,7 @@
      "aliases": [
       "TA-Lib TRIX"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_trix_20": {
@@ -5050,7 +5050,7 @@
      "aliases": [
       "TRIX(20)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_trix_30": {
@@ -5064,7 +5064,7 @@
      "aliases": [
       "TRIX(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_trix_5": {
@@ -5078,7 +5078,7 @@
      "aliases": [
       "TRIX(5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_tsf": {
@@ -5092,7 +5092,7 @@
      "aliases": [
       "TA-Lib TSF"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_ultosc": {
@@ -5106,7 +5106,7 @@
      "aliases": [
       "TA-Lib ULTOSC"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_var": {
@@ -5120,7 +5120,7 @@
      "aliases": [
       "TA var"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_willr": {
@@ -5134,7 +5134,7 @@
      "aliases": [
       "TA-Lib 威廉%R"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_willr_30": {
@@ -5148,7 +5148,7 @@
      "aliases": [
       "WILLR(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_willr_5": {
@@ -5162,7 +5162,7 @@
      "aliases": [
       "WILLR(5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_willr_60": {
@@ -5176,7 +5176,7 @@
      "aliases": [
       "WILLR(60)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_wma_30": {
@@ -5190,7 +5190,7 @@
      "aliases": [
       "WMA(30)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_talib_wma_5": {
@@ -5204,7 +5204,7 @@
      "aliases": [
       "WMA(5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_talib_wma_60": {
@@ -5218,7 +5218,7 @@
      "aliases": [
       "WMA(60)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_asi_asi": {
@@ -5232,7 +5232,7 @@
      "aliases": [
       "ZB ASI"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_asi_asit": {
@@ -5246,7 +5246,7 @@
      "aliases": [
       "ZB ASI MA6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_atr10": {
@@ -5260,7 +5260,7 @@
      "aliases": [
       "ZB ATR10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_atr20": {
@@ -5274,7 +5274,7 @@
      "aliases": [
       "ZB ATR20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_bias6_b1": {
@@ -5288,7 +5288,7 @@
      "aliases": [
       "ZB BIAS6 MA3"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_bias6_b2": {
@@ -5302,7 +5302,7 @@
      "aliases": [
       "ZB BIAS6 MA6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_bias6_b3": {
@@ -5316,7 +5316,7 @@
      "aliases": [
       "ZB BIAS6 MA12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_brar_ar_ar": {
@@ -5330,7 +5330,7 @@
      "aliases": [
       "ZB BRAR AR"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_brar_ar_br": {
@@ -5344,7 +5344,7 @@
      "aliases": [
       "ZB BRAR BR"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_cci14": {
@@ -5358,7 +5358,7 @@
      "aliases": [
       "ZB CCI14"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_zb_cci20": {
@@ -5372,7 +5372,7 @@
      "aliases": [
       "ZB CCI20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_zb_cr20": {
@@ -5386,7 +5386,7 @@
      "aliases": [
       "ZB CR20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_dfma_dif": {
@@ -5400,7 +5400,7 @@
      "aliases": [
       "ZB DFMA DIF"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_dfma_difma": {
@@ -5414,7 +5414,7 @@
      "aliases": [
       "ZB DFMA DIFMA"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_dmi_pdi_adx": {
@@ -5428,7 +5428,7 @@
      "aliases": [
       "ZB DMI ADX"
      ],
-     "audit_status": "已审计",
+     "audit_status": "静态审计",
      "version": "2"
     },
     "uf_zb_dmi_pdi_adxr": {
@@ -5442,7 +5442,7 @@
      "aliases": [
       "ZB DMI ADXR"
      ],
-     "audit_status": "已审计",
+     "audit_status": "静态审计",
      "version": "2"
     },
     "uf_zb_dpo20_dpo": {
@@ -5456,7 +5456,7 @@
      "aliases": [
       "ZB DPO20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_dpo20_madpo": {
@@ -5470,7 +5470,7 @@
      "aliases": [
       "ZB DPO20 MA6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ema100": {
@@ -5484,7 +5484,7 @@
      "aliases": [
       "ZB EMA100"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ema200": {
@@ -5498,7 +5498,7 @@
      "aliases": [
       "ZB EMA200"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ema50": {
@@ -5512,7 +5512,7 @@
      "aliases": [
       "ZB EMA50"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_emv14_emv": {
@@ -5526,7 +5526,7 @@
      "aliases": [
       "ZB EMV14"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_emv14_maemv": {
@@ -5540,7 +5540,7 @@
      "aliases": [
       "ZB EMV14 MA"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_hhv20": {
@@ -5554,7 +5554,7 @@
      "aliases": [
       "ZB HHV20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_hhv60": {
@@ -5568,7 +5568,7 @@
      "aliases": [
       "ZB HHV60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_kdj_k_d": {
@@ -5582,7 +5582,7 @@
      "aliases": [
       "ZB KDJ D"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_zb_kdj_k_j": {
@@ -5596,7 +5596,7 @@
      "aliases": [
       "ZB KDJ J"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_zb_kdj_k_k": {
@@ -5610,7 +5610,7 @@
      "aliases": [
       "ZB KDJ K"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_zb_ktn_up_down": {
@@ -5624,7 +5624,7 @@
      "aliases": [
       "ZB KTN DOWN"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ktn_up_up": {
@@ -5638,7 +5638,7 @@
      "aliases": [
       "ZB KTN UP"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_llv20": {
@@ -5652,7 +5652,7 @@
      "aliases": [
       "ZB LLV20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_llv60": {
@@ -5666,7 +5666,7 @@
      "aliases": [
       "ZB LLV60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ma120": {
@@ -5680,7 +5680,7 @@
      "aliases": [
       "ZB MA120"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ma250": {
@@ -5694,7 +5694,7 @@
      "aliases": [
       "ZB MA250"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_mass_mamass": {
@@ -5708,7 +5708,7 @@
      "aliases": [
       "ZB MASS MA9"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_mass_mass": {
@@ -5722,7 +5722,7 @@
      "aliases": [
       "ZB MASS"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_mfi14": {
@@ -5736,7 +5736,7 @@
      "aliases": [
       "ZB MFI14"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_mtm12_mtm": {
@@ -5750,7 +5750,7 @@
      "aliases": [
       "ZB MTM12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_mtm12_mtmma": {
@@ -5764,7 +5764,7 @@
      "aliases": [
       "ZB MTM12 MA12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_obv": {
@@ -5778,7 +5778,7 @@
      "aliases": [
       "ZB OBV"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_zb_psy12_psyma": {
@@ -5792,7 +5792,7 @@
      "aliases": [
       "ZB PSY12 MA6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_psy24_psy": {
@@ -5806,7 +5806,7 @@
      "aliases": [
       "ZB PSY24"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_psy24_psyma": {
@@ -5820,7 +5820,7 @@
      "aliases": [
       "ZB PSY24 MA6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ref_c_1": {
@@ -5834,7 +5834,7 @@
      "aliases": [
       "ZB REF(C,1)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ref_c_10": {
@@ -5848,7 +5848,7 @@
      "aliases": [
       "ZB REF(C,10)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ref_c_20": {
@@ -5862,7 +5862,7 @@
      "aliases": [
       "ZB REF(C,20)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_ref_c_5": {
@@ -5876,7 +5876,7 @@
      "aliases": [
       "ZB REF(C,5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_roc12_maroc": {
@@ -5890,7 +5890,7 @@
      "aliases": [
       "ZB ROC12 MA6"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_roc12_roc": {
@@ -5904,7 +5904,7 @@
      "aliases": [
       "ZB ROC12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_rsi12": {
@@ -5918,7 +5918,7 @@
      "aliases": [
       "ZB RSI12"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_rsi36": {
@@ -5932,7 +5932,7 @@
      "aliases": [
       "ZB RSI36"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_sma20_1": {
@@ -5946,7 +5946,7 @@
      "aliases": [
       "ZB SMA(20,1)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_sma60_1": {
@@ -5960,7 +5960,7 @@
      "aliases": [
       "ZB SMA(60,1)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_std20": {
@@ -5974,7 +5974,7 @@
      "aliases": [
       "ZB STD20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "4"
     },
     "uf_zb_std60": {
@@ -5988,7 +5988,7 @@
      "aliases": [
       "ZB STD60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "4"
     },
     "uf_zb_taq_up_mid": {
@@ -6002,7 +6002,7 @@
      "aliases": [
       "ZB TAQ MID"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_trix_trix": {
@@ -6016,7 +6016,7 @@
      "aliases": [
       "ZB TRIX"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_trix_trma": {
@@ -6030,7 +6030,7 @@
      "aliases": [
       "ZB TRIX MA20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_vr26": {
@@ -6044,7 +6044,7 @@
      "aliases": [
       "ZB VR26"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_vr40": {
@@ -6058,7 +6058,7 @@
      "aliases": [
       "ZB VR40"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_wma10": {
@@ -6072,7 +6072,7 @@
      "aliases": [
       "ZB WMA10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_wma20": {
@@ -6086,7 +6086,7 @@
      "aliases": [
       "ZB WMA20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_wr10_wr": {
@@ -6100,7 +6100,7 @@
      "aliases": [
       "ZB WR10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_zb_xsii_x2": {
@@ -6114,7 +6114,7 @@
      "aliases": [
       "ZB XSII +1σ"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "4"
     },
     "uf_zb_xsii_x3": {
@@ -6128,7 +6128,7 @@
      "aliases": [
       "ZB XSII -1σ"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "4"
     },
     "amihud_20d": {
@@ -6142,7 +6142,7 @@
      "aliases": [
       "amihud_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "amount_mean_20d": {
@@ -6156,7 +6156,7 @@
      "aliases": [
       "amount_mean_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "amount_ratio_5d": {
@@ -6170,7 +6170,7 @@
      "aliases": [
       "amount_ratio_5d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "amplitude_trend_20_60": {
@@ -6184,7 +6184,7 @@
      "aliases": [
       "amplitude_trend_20_60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "atr_pct": {
@@ -6198,7 +6198,7 @@
      "aliases": [
       "atr_pct"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "boll_position": {
@@ -6212,7 +6212,7 @@
      "aliases": [
       "boll_position"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "boll_width": {
@@ -6226,7 +6226,7 @@
      "aliases": [
       "boll_width"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "close_position": {
@@ -6240,7 +6240,7 @@
      "aliases": [
       "close_position"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "distance_from_low_60d": {
@@ -6254,7 +6254,7 @@
      "aliases": [
       "distance_from_low_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "distance_to_high_240d": {
@@ -6268,7 +6268,7 @@
      "aliases": [
       "distance_to_high_240d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "distance_to_high_60d": {
@@ -6282,7 +6282,7 @@
      "aliases": [
       "distance_to_high_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "downside_vol_20d": {
@@ -6296,7 +6296,7 @@
      "aliases": [
       "downside_vol_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema10_bias": {
@@ -6310,7 +6310,7 @@
      "aliases": [
       "ema10_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema20_bias": {
@@ -6324,7 +6324,7 @@
      "aliases": [
       "ema20_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema30_bias": {
@@ -6338,7 +6338,7 @@
      "aliases": [
       "ema30_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema5_bias": {
@@ -6352,7 +6352,7 @@
      "aliases": [
       "ema5_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ema60_bias": {
@@ -6366,7 +6366,7 @@
      "aliases": [
       "ema60_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "gap_return": {
@@ -6380,7 +6380,7 @@
      "aliases": [
       "gap_return"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "intraday_ret_20d": {
@@ -6394,7 +6394,7 @@
      "aliases": [
       "intraday_ret_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "intraday_return": {
@@ -6408,7 +6408,7 @@
      "aliases": [
       "intraday_return"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "kdj_kd_diff": {
@@ -6422,7 +6422,7 @@
      "aliases": [
       "kdj_kd_diff"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "limit_up_count_20d": {
@@ -6436,7 +6436,7 @@
      "aliases": [
       "limit_up_count_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "limit_up_count_60d": {
@@ -6450,7 +6450,7 @@
      "aliases": [
       "limit_up_count_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "log_amount": {
@@ -6464,7 +6464,7 @@
      "aliases": [
       "log_amount"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "log_float_mv": {
@@ -6478,7 +6478,7 @@
      "aliases": [
       "log_float_mv"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma10_bias": {
@@ -6492,7 +6492,7 @@
      "aliases": [
       "ma10_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma20_bias": {
@@ -6506,7 +6506,7 @@
      "aliases": [
       "ma20_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma30_bias": {
@@ -6520,7 +6520,7 @@
      "aliases": [
       "ma30_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma5_bias": {
@@ -6534,7 +6534,7 @@
      "aliases": [
       "ma5_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ma60_bias": {
@@ -6548,7 +6548,7 @@
      "aliases": [
       "ma60_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "macd_dea_pct": {
@@ -6562,7 +6562,7 @@
      "aliases": [
       "macd_dea_pct"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "macd_dif_pct": {
@@ -6576,7 +6576,7 @@
      "aliases": [
       "macd_dif_pct"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "macd_hist_pct": {
@@ -6590,7 +6590,7 @@
      "aliases": [
       "macd_hist_pct"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "max_ret_20d": {
@@ -6604,7 +6604,7 @@
      "aliases": [
       "max_ret_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "mom_accel_20_60": {
@@ -6618,7 +6618,7 @@
      "aliases": [
       "mom_accel_20_60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "momentum_120d": {
@@ -6632,7 +6632,7 @@
      "aliases": [
       "momentum_120d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "obv_trend_20d": {
@@ -6646,7 +6646,7 @@
      "aliases": [
       "obv_trend_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "overnight_ret_20d": {
@@ -6660,7 +6660,7 @@
      "aliases": [
       "overnight_ret_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "position_240d": {
@@ -6674,7 +6674,7 @@
      "aliases": [
       "position_240d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "ret_skew_20d": {
@@ -6688,7 +6688,7 @@
      "aliases": [
       "ret_skew_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "rsi_14_delta_5d": {
@@ -6702,7 +6702,7 @@
      "aliases": [
       "rsi_14_delta_5d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "turnover_mean_20d": {
@@ -6716,7 +6716,7 @@
      "aliases": [
       "turnover_mean_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "turnover_ratio_5d": {
@@ -6730,7 +6730,7 @@
      "aliases": [
       "turnover_ratio_5d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "turnover_std_20d": {
@@ -6744,7 +6744,7 @@
      "aliases": [
       "turnover_std_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "turnover_z_60d": {
@@ -6758,7 +6758,7 @@
      "aliases": [
       "turnover_z_60d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vwap_bias": {
@@ -6772,7 +6772,7 @@
      "aliases": [
       "vwap_bias"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "up_days_20d": {
@@ -6786,7 +6786,7 @@
      "aliases": [
       "up_days_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_price_corr_20d": {
@@ -6800,7 +6800,7 @@
      "aliases": [
       "vol_price_corr_20d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_ratio_10d": {
@@ -6814,7 +6814,7 @@
      "aliases": [
       "vol_ratio_10d"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_regime_5_60": {
@@ -6828,7 +6828,7 @@
      "aliases": [
       "vol_regime_5_60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_trend_5_10": {
@@ -6842,7 +6842,7 @@
      "aliases": [
       "vol_trend_5_10"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "vol_trend_5_60": {
@@ -6856,7 +6856,7 @@
      "aliases": [
       "vol_trend_5_60"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "1"
     },
     "uf_alph_alpha052_v2": {
@@ -6870,7 +6870,7 @@
      "aliases": [
       "alpha052_v2 低点轮动"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_003": {
@@ -6884,7 +6884,7 @@
      "aliases": [
       "GTJA105 量价相关性(修复inf)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_alpha101_004": {
@@ -6898,7 +6898,7 @@
      "aliases": [
       "Alpha101_004 低价时序"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_005": {
@@ -6912,7 +6912,7 @@
      "aliases": [
       "Alpha101_005 开盘偏离"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_011": {
@@ -6926,7 +6926,7 @@
      "aliases": [
       "Alpha101_011 量价位置"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_013": {
@@ -6940,7 +6940,7 @@
      "aliases": [
       "Alpha101_013 收量协变"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_016": {
@@ -6954,7 +6954,7 @@
      "aliases": [
       "Alpha101_016 高量协变"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_022": {
@@ -6968,7 +6968,7 @@
      "aliases": [
       "Alpha101_022 量价相关变化(修复inf)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "3"
     },
     "uf_alpha101_025": {
@@ -6982,7 +6982,7 @@
      "aliases": [
       "Alpha101_025 量额反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_csr_vwap": {
@@ -6996,7 +6996,7 @@
      "aliases": [
       "截面排名_VWAP"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_040": {
@@ -7010,7 +7010,7 @@
      "aliases": [
       "Alpha101_040 高低std相关(修复inf)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "值级审计",
      "version": "2"
     },
     "uf_alpha101_041": {
@@ -7024,7 +7024,7 @@
      "aliases": [
       "Alpha101_041 几何均价差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_044": {
@@ -7038,7 +7038,7 @@
      "aliases": [
       "Alpha101_044 高量相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_061": {
@@ -7052,7 +7052,7 @@
      "aliases": [
       "Alpha101_061 VWAP趋势"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_062": {
@@ -7066,7 +7066,7 @@
      "aliases": [
       "Alpha101_062 VWAP量额"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_064": {
@@ -7080,7 +7080,7 @@
      "aliases": [
       "Alpha101_064 开盘低点量额"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_065": {
@@ -7094,7 +7094,7 @@
      "aliases": [
       "Alpha101_065 开盘量额"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_068": {
@@ -7108,7 +7108,7 @@
      "aliases": [
       "Alpha101_068 高低价相关判断"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_072": {
@@ -7122,7 +7122,7 @@
      "aliases": [
       "Alpha101_072 均价量额比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_073": {
@@ -7136,7 +7136,7 @@
      "aliases": [
       "Alpha101_073 VWAP动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_hvw": {
@@ -7150,7 +7150,7 @@
      "aliases": [
       "中间_高VWAP混合排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_075": {
@@ -7164,7 +7164,7 @@
      "aliases": [
       "Alpha101_075 量价对比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_077": {
@@ -7178,7 +7178,7 @@
      "aliases": [
       "Alpha101_077 均价压缩"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_083": {
@@ -7192,7 +7192,7 @@
      "aliases": [
       "Alpha101_083 振幅修正"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_086": {
@@ -7206,7 +7206,7 @@
      "aliases": [
       "Alpha101_086 价格异动排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_092": {
@@ -7220,7 +7220,7 @@
      "aliases": [
       "Alpha101_092 形态量额"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_001": {
@@ -7234,7 +7234,7 @@
      "aliases": [
       "GTJA-1"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_005": {
@@ -7248,7 +7248,7 @@
      "aliases": [
       "GTJA-5"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_corr_hv3": {
@@ -7262,7 +7262,7 @@
      "aliases": [
       "中间_高量相关排名3"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_061": {
@@ -7276,7 +7276,7 @@
      "aliases": [
       "GTJA-61"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_062": {
@@ -7290,7 +7290,7 @@
      "aliases": [
       "GTJA-62"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_064": {
@@ -7304,7 +7304,7 @@
      "aliases": [
       "GTJA-64"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_069": {
@@ -7318,7 +7318,7 @@
      "aliases": [
       "GTJA_069 开盘动量差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_074": {
@@ -7332,7 +7332,7 @@
      "aliases": [
       "GTJA-74"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_101": {
@@ -7346,7 +7346,7 @@
      "aliases": [
       "GTJA-101"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_119": {
@@ -7360,7 +7360,7 @@
      "aliases": [
       "GTJA_119 双衰减相关差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_124": {
@@ -7374,7 +7374,7 @@
      "aliases": [
       "GTJA_124 价差/排名衰减"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_125": {
@@ -7388,7 +7388,7 @@
      "aliases": [
       "GTJA_125 量价相关衰减比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_138": {
@@ -7402,7 +7402,7 @@
      "aliases": [
       "GTJA_138 加权价量衰减差"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_140": {
@@ -7416,7 +7416,7 @@
      "aliases": [
       "GTJA_140 双衰减最小"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_141": {
@@ -7430,7 +7430,7 @@
      "aliases": [
       "GTJA_141 负高低量相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_142": {
@@ -7444,7 +7444,7 @@
      "aliases": [
       "GTJA_142 三重动量排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_144": {
@@ -7458,7 +7458,7 @@
      "aliases": [
       "GTJA_144 下跌日收益率/成交"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_156": {
@@ -7472,7 +7472,7 @@
      "aliases": [
       "GTJA_156 双动量排名负向"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_159": {
@@ -7486,7 +7486,7 @@
      "aliases": [
       "GTJA_159 三窗口区间振荡"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_166": {
@@ -7500,7 +7500,7 @@
      "aliases": [
       "GTJA_166 收益动量偏度"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_r3_170": {
@@ -7514,7 +7514,7 @@
      "aliases": [
       "170: rank(dvwap5)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_172": {
@@ -7528,7 +7528,7 @@
      "aliases": [
       "GTJA_172 波动方向不对称"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_176": {
@@ -7542,7 +7542,7 @@
      "aliases": [
       "GTJA_176 随机指标量相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_179": {
@@ -7556,7 +7556,7 @@
      "aliases": [
       "GTJA_179 量价双重相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_186": {
@@ -7570,7 +7570,7 @@
      "aliases": [
       "GTJA_186 波动方向平滑"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_kst_signal": {
@@ -7584,7 +7584,7 @@
      "aliases": [
       "KST 信号线"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_buy_pressure": {
@@ -7598,7 +7598,7 @@
      "aliases": [
       "buy_pressure 买入压力"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_gap_overnight": {
@@ -7612,7 +7612,7 @@
      "aliases": [
       "gap_overnight 隔夜缺口"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_hf_pv_corr_21": {
@@ -7626,7 +7626,7 @@
      "aliases": [
       "hf_pv_corr_21 高频量价相关"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_lvlh2_alpha21": {
@@ -7640,7 +7640,7 @@
      "aliases": [
       "lvlh2_alpha21 高低区间alpha"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_quantgpt_ret_vol_mom": {
@@ -7654,7 +7654,7 @@
      "aliases": [
       "quantgpt_ret_vol_mom 量价动量"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_quan_salience_str": {
@@ -7668,7 +7668,7 @@
      "aliases": [
       "salience_STR 收益显著性"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_sequ_seq_v2_rps_breakout": {
@@ -7682,7 +7682,7 @@
      "aliases": [
       "seq_v2_rps_breakout RPS突破"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_acad_r_beta": {
@@ -7696,7 +7696,7 @@
      "aliases": [
       "Acd-r_beta (修复)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "2"
     },
     "uf_alph_alpha005_v2": {
@@ -7710,7 +7710,7 @@
      "aliases": [
       "A2-alpha005_v2 (修复)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "2"
     },
     "uf_alpha101_027": {
@@ -7724,7 +7724,7 @@
      "aliases": [
       "Alpha101_027 量价分位"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_alpha101_074": {
@@ -7738,7 +7738,7 @@
      "aliases": [
       "Alpha101_074 高VWAP量额"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_corr_vv5": {
@@ -7752,7 +7752,7 @@
      "aliases": [
       "中间_量价相关排名5"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_032": {
@@ -7766,7 +7766,7 @@
      "aliases": [
       "GTJA_032 高低量相关排名负向"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_rank_corr_vv6": {
@@ -7780,7 +7780,7 @@
      "aliases": [
       "量价6日相关排名(中间)"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_075": {
@@ -7794,7 +7794,7 @@
      "aliases": [
       "GTJA_075 市场跌日上涨占比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_098": {
@@ -7808,7 +7808,7 @@
      "aliases": [
       "GTJA_098 动量偏离条件"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_114": {
@@ -7822,7 +7822,7 @@
      "aliases": [
       "GTJA_114 波动比率排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_130": {
@@ -7836,7 +7836,7 @@
      "aliases": [
       "GTJA_130 双量价相关比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_137": {
@@ -7850,7 +7850,7 @@
      "aliases": [
       "GTJA_137 波动加速TR"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_154": {
@@ -7864,7 +7864,7 @@
      "aliases": [
       "GTJA_154 价量比较信号"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_157": {
@@ -7878,7 +7878,7 @@
      "aliases": [
       "GTJA_157 时序动量双层排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_163": {
@@ -7892,7 +7892,7 @@
      "aliases": [
       "GTJA_163 负收益量价排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_170": {
@@ -7906,7 +7906,7 @@
      "aliases": [
       "GTJA_170 量价排名组合"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_182": {
@@ -7920,7 +7920,7 @@
      "aliases": [
       "GTJA_182 与市场同向占比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_190": {
@@ -7934,7 +7934,7 @@
      "aliases": [
       "GTJA_190 动量偏离对数比"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_kst_hist": {
@@ -7948,7 +7948,7 @@
      "aliases": [
       "KST 柱状图"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_kst_state": {
@@ -7962,7 +7962,7 @@
      "aliases": [
       "KST 多空状态"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja016": {
@@ -7976,7 +7976,7 @@
      "aliases": [
       "GTJA016 量价相关反转"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_036": {
@@ -7990,7 +7990,7 @@
      "aliases": [
       "GTJA_036 量价相关排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_055": {
@@ -8004,7 +8004,7 @@
      "aliases": [
       "GTJA_055 波动加速TR20"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_090": {
@@ -8018,7 +8018,7 @@
      "aliases": [
       "GTJA_090 负量价相关排名"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     },
     "uf_gtja_181": {
@@ -8032,7 +8032,7 @@
      "aliases": [
       "GTJA_181 市场条件偏度"
      ],
-     "audit_status": "已审计",
+     "audit_status": "未审计",
      "version": "1"
     }
    }

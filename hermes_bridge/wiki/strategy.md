@@ -2,7 +2,7 @@
 title: 策略与当前结论
 sources: [STRATEGY.md, RESULT.md, APPLICABILITY.md, REPORT_FINAL_SUMMARY.md, SIGNAL_BACKTEST_REPORT.md]
 tags: [strategy, result, oos]
-date: 2026-12-26
+date: 2026-12-27
 ---
 
 # 策略与当前结论

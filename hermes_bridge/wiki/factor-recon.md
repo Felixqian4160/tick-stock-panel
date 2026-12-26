@@ -2,7 +2,7 @@
 title: 因子重构与输出 schema
 sources: [FACTOR_RECON_LIST.md, OUTPUT_SCHEMA_V1.json, OUTPUT_SCHEMA_V1.0.json, RECON_FREEZE.json]
 tags: [factor-recon, schema, ic]
-date: 2026-12-26
+date: 2026-12-27
 ---
 
 # 因子重构与输出 schema

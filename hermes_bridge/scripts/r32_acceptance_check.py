@@ -266,7 +266,7 @@ def c10_acceptance_package() -> None:
     ]
     names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md",
              "ACCEPTANCE_PACKAGE_R36.md", "ACCEPTANCE_PACKAGE_R37.md",
-             "ACCEPTANCE_PACKAGE_R38.md")
+             "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -414,6 +414,27 @@ def c16_r38_behavioral_results() -> None:
           f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 数据行={rows} / 预注册={has_prereg}")
 
 
+def c17_r39_analyst_results() -> None:
+    """⑰ R39 分析师研报结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× / 数据完整性闸。"""
+    p = HERE / "out" / "r39_analyst_results.json"
+    if not p.is_file():
+        check("⑰ R39 分析师研报结果", False, "缺 out/r39_analyst_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    rows = d.get("data", {}).get("reports_rows", 0)
+    prereg = HERE / "PREREG_ANALYST_R39.md"
+    has_prereg = prereg.is_file()
+    # 数据完整性闸：1337 只、2017→今，全部研报行数应 ≥ 5 万
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_prereg and rows >= 50_000)
+    check("⑰ R39 分析师研报结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 研报行={rows} / 预注册={has_prereg}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -435,6 +456,7 @@ def main() -> int:
     c14_r36_express_results()
     c15_r37_forecast_results()
     c16_r38_behavioral_results()
+    c17_r39_analyst_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

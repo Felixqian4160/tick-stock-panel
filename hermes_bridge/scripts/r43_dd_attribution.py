@@ -88,10 +88,15 @@ def main() -> int:
     r2 = 1.0 - float((resid ** 2).sum()) / ss_tot if ss_tot > 0 else 0.0
 
     # 最大回撤区间分解（NAV 前置 1.0，防首日亏损被吞）
+    # 注意：nav[i] = prod(1+rp[0..i-1])，故 nav 索引 i 对应 rp 索引 i-1。
+    #       峰值 nav 索引 pk → 峰值 NAV 落在 rp 索引 pk-1 的收盘；谷值同理 tr-1。
     nav = np.concatenate([[1.0], np.cumprod(1.0 + rp)])
     pk, tr, mdd = max_dd_span(nav)
     seg_p = rp[pk:tr] if tr > pk else np.array([0.0])
     seg_m = rm[pk:tr] if tr > pk else np.array([0.0])
+    d_all = dates[m]
+    peak_date = str(d_all[pk - 1]) if pk >= 1 else f"OOS 起点之前（{OOS[0]}）"
+    trough_date = str(d_all[tr - 1]) if tr >= 1 else f"OOS 起点之前（{OOS[0]}）"
     tot = float((1 + seg_p).prod() - 1)
     beta_part = beta * float(seg_m.sum())
     resid_part = tot - beta_part
@@ -101,9 +106,9 @@ def main() -> int:
         "target": "C20 (= R41·H01) 回撤归因", "oos": list(OOS), "n_days": int(m.sum()),
         "ols": {"alpha_daily": alpha_d, "alpha_annual": alpha_d * 244,
                 "beta": beta, "r2": r2},
-        "mdd": {"value": mdd, "peak_date": str(dates[np.flatnonzero(m)][pk]) if tr > pk else None,
-                "trough_date": str(dates[np.flatnonzero(m)][tr]) if tr > pk else None,
-                "n_days_in_span": int(tr - pk)},
+        "mdd": {"value": mdd, "peak_date": peak_date, "trough_date": trough_date,
+                "n_days_in_span": int(tr - pk),
+                "note": "nav 前置 1.0：nav 索引 i ↔ rp 索引 i-1，日期已按此对齐"},
         "decomposition": {"total_seg_return": tot, "beta_part": beta_part,
                           "resid_part": resid_part, "beta_share_of_loss": share},
         "verdict": ("系统性 beta 主导" if (share == share and share >= 0.70)

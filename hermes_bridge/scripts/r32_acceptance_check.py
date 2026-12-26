@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -719,6 +720,234 @@ def c24_r46_bound() -> None:
           f"σ反解={sigma_ok} / 措辞闸={wording_ok} / 目标未降级={tgt_ok} / 前沿={len(front)} 点")
 
 
+def c25_r47_paper_loop() -> None:
+    """㉕ R47 闭环模拟交易：时间锁双向证明（正向零拒绝 + 反向越界必拒）/
+    闭环完整性（买卖笔数相等、卖出后空仓、FIFO 回合）/ 成交价 ≈ raw_open /
+    台账归属 TSP 引擎 / 差异必须由暴露解释（残差<1pp）/ 覆盖局限已披露。"""
+    p = HERE / "out" / "r47_paper_loop.json"
+    if not p.is_file():
+        check("㉕ R47 闭环模拟交易", False, "缺 out/r47_paper_loop.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    tl1 = d.get("timelock_decision1") or {}
+    nc = d.get("negative_control") or {}
+    buys = d.get("buy_fills") or []
+    sells = d.get("sell_fills") or []
+    eng = str(d.get("engine") or "")
+    cave = " ".join(d.get("caveats") or [])
+    nav = d.get("nav_series") or []
+
+    # 时间不可逆：反向控制必须被拒
+    neg_ok = nc.get("rejected") is True and nc.get("accepted") is False
+    # 闭环完整性
+    closed_ok = (len(buys) > 0 and len(buys) == len(sells)
+                 and d.get("positions_after") == {} and bool(d.get("rounds")))
+    # 台账归属
+    owner_ok = "app.strategy.paper" in eng and "非自建账本" in eng
+    # 覆盖局限
+    cave_ok = ("T+1" in cave and "created_at" in cave and "raw_open" in cave)
+    # 差异由暴露解释（残差 <1pp）
+    gap_ok = False
+    gap_txt = "n/a"
+    if nav and d.get("mode") == "submit":
+        exposure = float(nav[0].get("mv") or 0) / 1_000_000.0
+        bt_full = 0.1498
+        paper_ret = float(nav[-1].get("nav") or 0) / 1_000_000.0 - 1.0
+        resid = abs(paper_ret - bt_full * exposure)
+        gap_ok = resid < 0.01
+        gap_txt = f"暴露{exposure:.2%} 残差{resid * 100:+.2f}pp"
+
+    ok = neg_ok and closed_ok and owner_ok and cave_ok and gap_ok
+    check("㉕ R47 闭环模拟交易", ok,
+          f"反向控制被拒={neg_ok} / 买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
+          f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / 局限披露={cave_ok}")
+
+
+def c26_r48_sync() -> None:
+    """㉖ R48 每日同步：只检测不合并（decision 恒 not_merged）/ 有理由 /
+    契约测试 rc=0 / 影响评估与破坏性候选字段齐备 / 日志 append-only。"""
+    p = HERE / "out" / "r48_sync_latest.json"
+    if not p.is_file():
+        check("㉖ R48 每日同步", False, "缺 out/r48_sync_latest.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    never_merge = d.get("decision") == "not_merged"
+    has_reason = bool(d.get("decision_reason"))
+    ct = d.get("contract_test") or {}
+    ct_ok = ct.get("rc") == 0
+    fields_ok = all(k in d for k in ("impact", "breaking_candidates", "changed_files",
+                                     "n_ahead", "n_behind", "fetch_ok"))
+    log = HERE / "out" / "r48_sync_log.jsonl"
+    log_ok = False
+    if log.is_file():
+        lines = [ln for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        log_ok = bool(lines)
+        for ln in lines:
+            json.loads(ln)
+    ok = never_merge and has_reason and ct_ok and fields_ok and log_ok
+    check("㉖ R48 每日同步", ok,
+          f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
+          f"字段齐={fields_ok} / 日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')}")
+
+
+def c27_r49_frontend() -> None:
+    """㉗ R49 TSP 前端：Page Pack 契约合法 / 已启用且清单回填 / 分发 sha 一致 /
+    禁止 import 宿主内部模块 / 单位语义双轨已分离 / 六类数据可查。
+
+    ⚠ 两个 id 必须区分（本判据首版踩过这个坑，导致 HTTP 400 被宽 except 吞成「通过」）：
+      - 扩展 id（bundle 内 default.id）：`hb.research`，带命名空间，前端注册表 ID_RE 要求
+      - 存储 id（上传表单 / URL 路径）：`hb_research`，后端 _VALID_ID 只允许字母数字下划线
+    URL 与清单匹配一律用存储 id，bundle 内声明的用扩展 id。
+    另：**无法验证必须判 FAIL**，不得把「服务不可达」当通过。
+    """
+    bundle = HERE / "ext_pages" / "hb_research.js"
+    if not bundle.is_file():
+        check("㉗ R49 TSP 前端", False, "缺 ext_pages/hb_research.js")
+        return
+    src = bundle.read_text(encoding="utf-8")
+    ext_id_m = re.search(r"id:\s*'([^']+)'", src)
+    ext_id = ext_id_m.group(1) if ext_id_m else ""
+    # 存储 id = 文件名 stem（上传时用的就是它）；扩展 id 必须能由它按 _ 规范化而来
+    store_id = bundle.stem
+    id_ok = (bool(re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*", ext_id))
+             and "." in ext_id
+             and bool(re.fullmatch(r"[a-zA-Z0-9_]{1,64}", store_id))
+             and ext_id.replace(".", "_") == store_id)
+    path_m = re.search(r"path:\s*'([^']+)'", src)
+    pth = path_m.group(1) if path_m else ""
+    path_ok = pth.startswith("/") and pth != "/" and ":" not in pth and "*" not in pth
+    api_ok = bool(re.search(r"apiVersion:\s*1\b", src)) and "export default extension" in src
+    no_host = not re.findall(r"from\s+'(@/[^']+)'", src)
+    unit_ok = ("fmtPctAlready" in src and "fmtDrawdown" in src)
+    tabs = ["因子库", "因子 IC", "策略候选", "回测指标", "模拟账户"]
+    tabs_ok = all(t in src for t in tabs)
+
+    # 分发一致 + 已启用：服务不可达即判 FAIL（不把未验证当通过）
+    try:
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:3018/api/ext-pages/{store_id}/bundle.js",
+                timeout=15) as r:
+            served = r.read()
+        served_ok = hashlib.sha256(served).hexdigest() == hashlib.sha256(
+            bundle.read_bytes()).hexdigest()
+        with urllib.request.urlopen("http://127.0.0.1:3018/api/ext-pages",
+                                    timeout=15) as r:
+            packs = json.loads(r.read().decode() or "[]")
+        hit = next((x for x in packs if x.get("id") == store_id), None)
+        enabled_ok = bool(hit and hit.get("enabled") and hit.get("label")
+                          and hit.get("path") and not hit.get("error"))
+        detail = (f" / 分发sha={served_ok} / 已启用={enabled_ok} "
+                  f"label={(hit or {}).get('label')} path={(hit or {}).get('path')}")
+    except Exception as exc:  # noqa: BLE001
+        served_ok = enabled_ok = False
+        detail = f" / 服务验证失败（判 FAIL，不当通过）: {type(exc).__name__}: {exc}"
+
+    ok = (id_ok and path_ok and api_ok and no_host and unit_ok and tabs_ok
+          and served_ok and enabled_ok)
+    check("㉗ R49 TSP 前端", ok,
+          f"ext_id={ext_id} store_id={store_id} id一致={id_ok} path={pth} / "
+          f"契约={api_ok} / 无宿主import={no_host} / 单位双轨={unit_ok} / "
+          f"五页签={tabs_ok}{detail}")
+
+
+def c28_r50_monitor() -> None:
+    """㉘ R50 监控门控：不调 LLM（只查 import）/ 只读 / 阈值预注册 /
+    自检 rc=0 / 无事件静默 / 时间不可逆 crit 分支存在。"""
+    p = HERE / "scripts" / "r50_monitor_gate.py"
+    if not p.is_file():
+        check("㉘ R50 监控门控", False, "缺 scripts/r50_monitor_gate.py")
+        return
+    src = p.read_text(encoding="utf-8")
+    import re as _re
+    import_lines = " ".join(ln.lower() for ln in src.splitlines()
+                            if re.match(r"\s*(import|from)\s+\S", ln))
+    no_llm = not any(k in import_lines for k in
+                     ("openai", "anthropic", "llm", "completion", "deepseek",
+                      "minimax", "tokenhub", "aicodee", "transformers", "langchain"))
+    read_only = not any(b in src for b in ('method="POST"', "method='POST'",
+                                           'method="PUT"', "method='PUT'",
+                                           'method="DELETE"', "method='DELETE'"))
+    th_ok = all(k in src for k in ("nav_drawdown_warn", "nav_drawdown_crit",
+                                   "single_position_warn", "stale_days_warn",
+                                   "cash_idle_days_warn"))
+    future_ok = "future_dated_data" in src and "crit" in src
+    # 自检实跑
+    import subprocess as _sp
+    import sys as _sys
+    r = _sp.run([_sys.executable, str(p), "--self-test"],
+                capture_output=True, text=True, timeout=180)
+    self_ok = r.returncode == 0
+    ok = no_llm and read_only and th_ok and future_ok and self_ok
+    check("㉘ R50 监控门控", ok,
+          f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
+          f"时间不可逆={future_ok} / 自检rc={r.returncode}")
+
+
+def c29_r51_datasource() -> None:
+    """㉙ R51 数据源台账：边界只读 / 许可字段无空串 / 不落明文 Key /
+    source_authority 预注册且 chosen∈候选 / PIT 校验无失败。"""
+    p = HERE / "out" / "r51_datasource_ledger.json"
+    if not p.is_file():
+        check("㉙ R51 数据源台账", False, "缺 out/r51_datasource_ledger.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    raw = json.dumps(d, ensure_ascii=False)
+    import re as _re
+    no_key = not re.search(r"sk-[A-Za-z0-9]{8,}", raw) and not re.search(r"\b[0-9a-f]{32,}\b", raw)
+    srcs = d.get("sources") or []
+    lic_ok = bool(srcs) and all(s.get("license") for s in srcs)
+    auth = d.get("source_authority") or {}
+    auth_ok = bool(auth)
+    for dset, a in auth.items():
+        if a.get("chosen") is not None:
+            if a["chosen"] not in (a.get("candidates_found") or []):
+                auth_ok = False
+        elif not a.get("blocked"):
+            auth_ok = False
+    pit_ok = all(c.get("pass") is not False for c in (d.get("pit_checks") or []))
+    boundary_ok = ("TSP paper execution" in str(d.get("boundary") or "")
+                   and "只读" in str(d.get("boundary") or ""))
+    ok = no_key and lic_ok and auth_ok and pit_ok and boundary_ok
+    check("㉙ R51 数据源台账", ok,
+          f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
+          f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok}")
+
+
+def c30_r52_search_log() -> None:
+    """㉚ R52 搜索日志：12 轮 120 条 / 目标未降级（13.30）/ BH 实现正确 /
+    全局校正已算 / 假阳性期望=0.05×n / holdout 警告 / 证伪分级 / 尝试次数≠业绩。"""
+    p = HERE / "out" / "r52_search_log.json"
+    if not p.is_file():
+        check("㉚ R52 搜索日志", False, "缺 out/r52_search_log.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    ss = d.get("search_space") or {}
+    n_rounds = int(ss.get("n_rounds_present") or 0)
+    n_att = int(ss.get("n_attempts_total") or 0)
+    missing = ss.get("missing_rounds") or []
+    tgt = d.get("target") or {}
+    tgt_ok = (abs(float(tgt.get("oos_calmar_target", 0)) - 13.30) < 1e-6
+              and abs(float(tgt.get("base_oos_calmar", 0)) - 1.3297) < 1e-6)
+    gc = d.get("global_correction") or {}
+    gc_ok = gc.get("method", "").startswith("Benjamini") and "n_reject" in gc
+    fp = d.get("false_positive_risk") or {}
+    exp = fp.get("expected_fp_at_0.05_if_all_null")
+    fp_ok = exp is not None and abs(float(exp) - round(0.05 * n_att, 2)) < 0.02
+    warn_ok = ("holdout" in str(d.get("no_holdout_warning") or "").lower()
+               and "不得进入交付" in str(d.get("no_holdout_warning") or ""))
+    grade_ok = ("path 级" in str((d.get("summary") or {}).get("falsification_grading_note") or ""))
+    npp = ("不是业绩" in str(d.get("attempts_are_not_performance") or ""))
+    s = d.get("summary") or {}
+    ok = (n_rounds == 12 and n_att == 120 and not missing and tgt_ok and gc_ok
+          and fp_ok and warn_ok and grade_ok and npp)
+    check("㉚ R52 搜索日志", ok,
+          f"{n_rounds} 轮/{n_att} 条/缺{missing or '无'} / 目标未降级={tgt_ok} / "
+          f"全局BH拒绝={gc.get('n_reject')} / 假阳性期望={exp} / holdout警告={warn_ok} / "
+          f"证伪分级={grade_ok} / 尝试≠业绩={npp} / "
+          f"最高Calmar={s.get('best_oos_calmar', float('nan')):.4f} "
+          f"命中10x={s.get('n_hit_target_calmar')} MDD通过={s.get('n_mdd_pass')}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -748,6 +977,12 @@ def main() -> int:
     c22_r44_notice_results()
     c23_r45_indcap_results()
     c24_r46_bound()
+    c25_r47_paper_loop()
+    c26_r48_sync()
+    c27_r49_frontend()
+    c28_r50_monitor()
+    c29_r51_datasource()
+    c30_r52_search_log()
 
     w = max(len(n) for n, _, _ in results)
     print()

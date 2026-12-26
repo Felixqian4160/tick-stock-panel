@@ -152,3 +152,63 @@ def test_F7_bundle_parses_as_esm():
     tmp.write_bytes(BUNDLE.read_bytes())
     p = subprocess.run(["node", "--check", str(tmp)], capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, f"ESM 语法错误: {p.stderr[:400]}"
+
+
+# ── F8 两个 id 必须区分（本项踩过的真实 bug）───────────────────
+def test_F8_store_id_vs_extension_id():
+    """扩展 id 带命名空间（前端 ID_RE 要求），存储 id 只允许字母数字下划线（后端
+    _VALID_ID 要求）。用扩展 id 拼 URL 会得到 HTTP 400；首版验收判据因此把
+    「无法验证」当成了通过。"""
+    src = _src()
+    m = re.search(r"id:\s*'([^']+)'", src)
+    assert m, "缺 default.id"
+    ext_id = m.group(1)
+    store_id = BUNDLE.stem
+
+    assert re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*", ext_id), f"扩展 id 不合法: {ext_id}"
+    assert "." in ext_id, "扩展 id 必须带命名空间"
+    assert re.fullmatch(r"[a-zA-Z0-9_]{1,64}", store_id), f"存储 id 不合法: {store_id}"
+    assert ext_id.replace(".", "_") == store_id, (
+        f"扩展 id {ext_id} 与存储 id {store_id} 必须一一对应（点→下划线）")
+
+
+def test_F8_store_id_url_works_extension_id_url_400():
+    """反例锁死：用扩展 id 拼 URL 必须被后端拒（400），用存储 id 必须成功。"""
+    m = re.search(r"id:\s*'([^']+)'", _src())
+    if not m:
+        pytest.skip("缺 default.id")
+    ext_id, store_id = m.group(1), BUNDLE.stem
+    if ext_id == store_id:
+        pytest.skip("本包两种 id 相同，无区分可测")
+
+    def _status(pack: str) -> int:
+        try:
+            with urllib.request.urlopen(
+                    f"{BASE}/api/ext-pages/{pack}/bundle.js", timeout=15) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+        except (urllib.error.URLError, TimeoutError):
+            pytest.skip("TSP 不可达")
+
+    assert _status(ext_id) == 400, f"用扩展 id {ext_id} 拼 URL 应被拒 400（反例）"
+    assert _status(store_id) == 200, f"用存储 id {store_id} 拼 URL 应 200"
+
+
+# ── F9 验收判据不得把「无法验证」当「通过」────────────────────
+def test_F9_acceptance_check_fails_on_unverifiable():
+    """锁定：r32 判据 ㉗ 在服务不可达时必须判 FAIL，而不是放过。"""
+    chk = HERE / "scripts" / "r32_acceptance_check.py"
+    if not chk.is_file():
+        pytest.skip("缺验收判据脚本")
+    src = chk.read_text(encoding="utf-8")
+    i = src.find("def c27_r49_frontend")
+    assert i >= 0, "缺 ㉗ 判据函数"
+    body = src[i:src.find("\ndef c28", i)]
+    # 不得出现「None 也当通过」的写法
+    assert "served_ok is not False" not in body, "禁止把未验证（None）当通过"
+    # 异常分支必须置 False
+    assert "served_ok = enabled_ok = False" in body, "异常时必须显式置 False"
+    # 必须用存储 id 拼 URL
+    assert "/api/ext-pages/{store_id}/bundle.js" in body, "URL 必须用存储 id"
+

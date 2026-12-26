@@ -371,6 +371,27 @@ def c14_r36_express_results() -> None:
           f"OOS Calmar max={cal_max:.3f}（达标线 13.30）")
 
 
+def c15_r37_forecast_results() -> None:
+    """⑮ R37 业绩预告结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× / 自更正留痕。"""
+    p = HERE / "out" / "r37_forecast_results.json"
+    if not p.is_file():
+        check("⑮ R37 业绩预告结果", False, "缺 out/r37_forecast_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    prereg = HERE / "PREREG_FORECAST_R37.md"
+    has_fix = prereg.is_file() and "## 9. 数字自更正" in prereg.read_text(encoding="utf-8")
+    # 数据完整性：必须含补全后的行数（不完整数据跑出的结果不得视为有效）
+    rows = d.get("data", {}).get("forecast_rows", 0)
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_fix and rows >= 7000)
+    check("⑮ R37 业绩预告结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 数据行={rows} / 自更正={has_fix}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -390,6 +411,7 @@ def main() -> int:
     c12_r34_external_results()
     c13_r35_valuation_results()
     c14_r36_express_results()
+    c15_r37_forecast_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

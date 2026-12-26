@@ -1,0 +1,38 @@
+{
+ "artifact": "r37_forecast_route",
+ "schema": "tsp.r37_forecast_route.v1",
+ "generated_by": "hermes_bridge/scripts/r37_fetch_forecast.py / r37_forecast_lab.py",
+ "reproduce": "/usr/bin/python3.14 hermes_bridge/scripts/r37_fetch_forecast.py --chunks 10\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r37_forecast_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python -m pytest hermes_bridge/tests/test_r37_forecast.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_FORECAST_R37.md",
+   "bytes": 10720,
+   "sha256": "b23c86d3def0a4d36e78c4c93aaed0d7f96fe1a78747a9109c0676b0044775b3"
+  },
+  {
+   "path": "hermes_bridge/out/r37_forecast_results.json",
+   "bytes": 8100,
+   "sha256": "ae612795c0202e6100d970e12456b730a31bca3354e5932c15bf7d07b3011867"
+  },
+  {
+   "path": "data/research/r37_forecast/_manifest.json",
+   "bytes": 307,
+   "sha256": "b05535e95a345be4c713f9fb336ffb0688dc792426706a2c2f8434ca714d4045"
+  }
+ ],
+ "note": "out/ 与 data/research/ 不纳入版本控制；此处只登记哈希与复现命令。",
+ "summary": {
+  "n_trials": 10,
+  "all_falsified": true,
+  "data_rows": 7297,
+  "baseline_oos_calmar": 1.3297,
+  "max_oos_calmar": 1.388,
+  "target_calmar": 13.3,
+  "dsr_max": 0.205,
+  "bh_sig": 2,
+  "bh_sig_direction": "both_worse",
+  "self_corrections": [
+   "incomplete_chunk_09_rate_limit"
+  ]
+ }
+}

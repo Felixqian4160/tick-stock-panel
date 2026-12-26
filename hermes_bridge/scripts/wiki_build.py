@@ -119,7 +119,8 @@ PAGES: dict[str, dict] = {
         "sources": ["R22_INVARIANTS_AND_BASELINES.md", "ASSUMPTIONS.md",
                     "DECISIONS.md", "R22_OOS_PREREGISTRATION.md",
                     "PIT_CAUSALITY_AUDIT.md", "PREREG_EXTERNAL_DATA_R34.md",
-                    "PREREG_VALUATION_R35.md", "PREREG_EXPRESS_R36.md"],
+                    "PREREG_VALUATION_R35.md", "PREREG_EXPRESS_R36.md",
+                    "PREREG_FORECAST_R37.md"],
         "ideas": [
             "单位契约 / 不变量 / 基线口径集中记录：任何指标改动必须先过这张表。",
             "样本外预注册（R22）写明判定窗口、成本模型、通过阈值；事后不得改判据。",

@@ -270,7 +270,8 @@ def c10_acceptance_package() -> None:
              "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md",
              "ACCEPTANCE_PACKAGE_R42.md", "ACCEPTANCE_PACKAGE_R43.md",
              "ACCEPTANCE_PACKAGE_R44.md",
-             "ACCEPTANCE_PACKAGE_R45.md")
+             "ACCEPTANCE_PACKAGE_R45.md",
+             "ACCEPTANCE_PACKAGE_R46.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -674,6 +675,50 @@ def c23_r45_indcap_results() -> None:
           f"10条全负={all_neg} / BH变差={n_bh_c20} / MDD通过={mdd_pass}")
 
 
+def c24_r46_bound() -> None:
+    """㉔ R46 结构性上限：120 条 / 12 轮 / 无缺文件 / I2 聚合 Jensen 偏差已量化 /
+    I4 不删候选 / I5 σ 由实测反解 / 结论措辞闸（H0 不支持时不得写「结构性不可达」）/
+    目标未降级 / 帕累托前沿非空。"""
+    p = HERE / "out" / "r46_bound_results.json"
+    if not p.is_file():
+        check("㉔ R46 结构性上限", False, "缺 out/r46_bound_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    n_c = int(d.get("n_candidates", 0))
+    n_r = int(d.get("n_rounds", 0))
+    no_missing = not d.get("missing_files")
+    h0 = d.get("H0", {})
+    h2 = d.get("H2", {})
+    h1 = d.get("H1", {})
+    tgt = d.get("target", {})
+    base = d.get("baseline", {})
+    front = d.get("pareto_front", [])
+    verdict = str(d.get("verdict", ""))
+    # 目标未降级
+    tgt_ok = (abs(float(tgt.get("calmar", 0)) - float(base.get("calmar", 0)) * 10.0) < 1e-6
+              and abs(float(tgt.get("mdd_floor", 1)) - (-0.060210)) < 1e-9)
+    # I5：σ 由 ratio_mean × |MDD| 反解
+    sigma_ok = abs(float(h1.get("sigma_base_annual", 0))
+                   - float(h0.get("ratio_mean", 0)) * abs(float(base.get("mdd", 0)))) < 1e-12
+    # 结论措辞闸
+    if h0.get("supported") and h2.get("supported"):
+        wording_ok = "结构性不可达" in verdict
+    else:
+        wording_ok = "结构性不可达" not in verdict
+    # 统计口径完整
+    stat_ok = all(k in h0 for k in ("ratio_mean", "ratio_std", "ratio_cv")) \
+        and all(k in h2 for k in ("sharpe_max", "gap_multiple")) \
+        and "required_sharpe" in h1
+    ok = (n_c == 120 and n_r == 12 and no_missing and stat_ok and sigma_ok
+          and wording_ok and tgt_ok and len(front) > 0)
+    check("㉔ R46 结构性上限", ok,
+          f"{n_c} 条 / {n_r} 轮 / 无缺文件={no_missing} / "
+          f"CV={h0.get('ratio_cv', float('nan')):.4f}(H0={h0.get('supported')}) / "
+          f"Sharpe max={h2.get('sharpe_max', float('nan')):.3f} 差 {h2.get('gap_multiple', float('nan')):.1f}x / "
+          f"需 Sharpe={h1.get('required_sharpe', float('nan')):.2f} / "
+          f"σ反解={sigma_ok} / 措辞闸={wording_ok} / 目标未降级={tgt_ok} / 前沿={len(front)} 点")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -702,6 +747,7 @@ def main() -> int:
     c21_r43_event_results()
     c22_r44_notice_results()
     c23_r45_indcap_results()
+    c24_r46_bound()
 
     w = max(len(n) for n, _, _ in results)
     print()

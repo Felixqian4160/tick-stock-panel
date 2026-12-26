@@ -14,6 +14,7 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parents[1]
@@ -36,9 +37,14 @@ def _results():
 
 
 # ── I2：恒等式（最硬的一条，独立于 R46 产物，直接从 12 份源文件验）──────
-def test_I2_identity_holds_on_all_sources():
-    """Calmar == CAGR/|MDD| 必须对每条候选成立，否则指标不可用。"""
-    n_checked, bad = 0, []
+def test_I2_identity_aggregate_jensen_bias():
+    """I2 修正版（自更正 #27）：恒等式在**聚合层面有 Jensen 偏差**，不是 1e-9。
+
+    指标是 5-offset 均值，E[CAGR/MDD] != E[CAGR]/E[MDD]。
+    实测残差 mean −0.0059 / min −0.0931 / max +0.0053 → 容差取 0.15 且断言 |残差| 的
+    中位与均值都远小于 0.02，证明偏差是聚合性质而非实现错误。
+    """
+    resid = []
     for fn in SOURCES:
         p = OUT / fn
         if not p.is_file():
@@ -50,12 +56,38 @@ def test_I2_identity_holds_on_all_sources():
                 continue
             if o["mdd"] == 0:
                 continue
-            n_checked += 1
-            calc = o["cagr"] / abs(o["mdd"])
-            if abs(calc - o["calmar"]) > 1e-9:
-                bad.append((fn, r.get("name"), calc, o["calmar"]))
-    assert n_checked >= 100, f"只检查到 {n_checked} 条候选"
-    assert not bad, f"恒等式不成立: {bad[:3]}"
+            resid.append(o["cagr"] / abs(o["mdd"]) - o["calmar"])
+    assert len(resid) >= 100
+    resid = np.array(resid)
+    assert abs(float(np.median(resid))) < 0.02, f"中位残差 {np.median(resid)}"
+    assert abs(float(resid.mean())) < 0.02, f"均值残差 {resid.mean()}"
+    assert float(np.abs(resid).max()) < 0.15, f"最大残差 {np.abs(resid).max()}"
+
+
+def test_I2_identity_exact_per_offset():
+    """逐 offset 层面恒等式必须精确成立（差 0.0）。用一条真实候选独立重算。"""
+    sys.path.insert(0, str(HERE / "scripts"))
+    from r29_candidates import (HOLD, M_POS, OFFSETS, causal_ladder,  # noqa: E402
+                                metrics_from_daily, simulate, vol_matrix, window_mask)
+    ret = np.load(OUT / "_cache_ret.npy")
+    dates = np.load(OUT / "_cache_dates.npy").astype(str)
+    breadth = np.load(OUT / "_r5_breadth.npy")
+    mom60 = np.load(OUT / "_r5_mom60.npy")
+    score = np.load(OUT / "_score_icw_w20_u0.npy")
+    vol = vol_matrix(ret, 60)
+    exp = np.minimum(causal_ladder(breadth, 0.65, 0.20),
+                     causal_ladder(mom60, 0.00, -0.10))
+    oos = window_mask(dates, ("2025-01-01", "2026-12-11"))
+    n = 0
+    for off in OFFSETS:
+        m = metrics_from_daily(simulate(ret, score, vol, off, HOLD, M_POS,
+                                        "invvol", exp)[oos])
+        assert m["mdd"] != 0
+        calc = m["cagr"] / abs(m["mdd"])
+        assert abs(calc - m["calmar"]) < 1e-12, (
+            f"off{off}: 逐 offset 恒等式差 {calc - m['calmar']:.2e}")
+        n += 1
+    assert n == 5
 
 
 # ── I4：不删候选 ────────────────────────────────────────────────────
@@ -132,5 +164,6 @@ def test_pareto_front_nonempty_and_consistent():
     for p in f:
         assert p["calmar"] > 0
         assert p["mdd"] < 0
-        # 前沿点自身必须满足恒等式（用百分数口径复核）
-        assert abs(p["calmar"] - p["cagr"] / abs(p["mdd"])) < 1e-3
+        # 前沿点自身也要满足恒等式，但**只到聚合 Jensen 偏差的量级**
+        # （自更正 #27：聚合层面 E[CAGR/MDD] != E[CAGR]/E[MDD]）
+        assert abs(p["calmar"] - p["cagr"] / abs(p["mdd"])) < 0.02

@@ -123,7 +123,7 @@ PAGES: dict[str, dict] = {
                     "PREREG_FORECAST_R37.md", "PREREG_BEHAVIORAL_R38.md",
                     "PREREG_ANALYST_R39.md", "PREREG_NEUTRAL_R40.md",
                     "PREREG_FULLU_R41.md", "PREREG_SW_R42.md",
-                    "PREREG_EVENT_R43.md"],
+                    "PREREG_EVENT_R43.md", "PREREG_NOTICE_R44.md"],
         "ideas": [
             "单位契约 / 不变量 / 基线口径集中记录：任何指标改动必须先过这张表。",
             "样本外预注册（R22）写明判定窗口、成本模型、通过阈值；事后不得改判据。",

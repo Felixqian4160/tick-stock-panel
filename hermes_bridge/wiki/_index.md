@@ -17,7 +17,7 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 | [[factor-dictionary]] | 762 条因子元数据（uf 434 / tv 218 / base 110） | 1 |
 | [[factor-recon]] | 因子重构清单 + 冻结的输出 schema 与 IC 口径 | 4 |
 | [[strategy]] | 当前策略构造、扩展回测结论、适用性边界 | 5 |
-| [[invariants-and-caliber]] | 单位契约、不变量、样本外预注册 | 15 |
+| [[invariants-and-caliber]] | 单位契约、不变量、样本外预注册 | 16 |
 | [[experiments]] | R7–R30 各轮实验台账与结论 | 37 |
 | [[audits]] | R7–R28 独立审计记录 | 16 |
 | [[pitfalls]] | 已踩坑清单 + 对应回归测试（含 P0 前视 bug） | 1 |
@@ -37,8 +37,8 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 
 ## 覆盖检查
 
-- 源 md 总数：**92**
-- 已被页面引用：**92**
+- 源 md 总数：**93**
+- 已被页面引用：**93**
 - 未引用（孤儿）：**0**
 
 ## 维护规则

@@ -39,6 +39,7 @@
 | `hermes_bridge/out/_cache_ret_pre_r17.npy` / `_score_icw_w20k10/k15/k35/k40.npy` 等 | 旧参数扫描缓存 | 含在上面的 520.4 MB 内 | 倾向归档 | 与上面同一批，扫描结论已写进 REPORT_R13/R20 |
 | `hermes_bridge/out/__pycache__/` | 字节码 | 12 KB | 可删 | 可再生 |
 | `hermes_bridge/out/_bench_*.py`（3 个） | 临时压测脚本 | 1.4 KB | 可删 | 一次性压测，无消费者 |
+| `backend/_diag_start.py` | 一次性诊断脚本 | 223 B | 可删 | 内容为「启动 uvicorn 并在 60s 后 dump 卡点栈」；`grep -rn _diag_start` 在 scripts/tests/backend/md/json 下**零命中**，`git log --all` 显示**从未入库**，无任何报告引用 |
 
 ## 不清理（明确不在范围）
 

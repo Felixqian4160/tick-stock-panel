@@ -248,12 +248,8 @@ def c10_acceptance_package() -> None:
 
     「报告说齐了」和「机器验证齐了」是两件事。这里只认小节标题，
     因为每节内容是给人和审计看的，标题是机器能核对的锚点。
+    检查**所有已产出的**验收包（R33、R35）——新增一份就得挂上，不能只查最新。
     """
-    p = HERE / "ACCEPTANCE_PACKAGE_R33.md"
-    if not p.is_file():
-        check("⑩ 本轮验收包齐全", False, "缺 ACCEPTANCE_PACKAGE_R33.md")
-        return
-    txt = p.read_text(encoding="utf-8")
     need = [
         "## 1. 验收判据脚本",
         "## 2. 基线 / 候选指标表",
@@ -268,13 +264,22 @@ def c10_acceptance_package() -> None:
         "## 11. 未达标项表",
         "## 12. 覆盖局限声明",
     ]
-    miss = [s for s in need if s not in txt]
-    # 未达标项表必须含扩展路径，且不得把 10× 写成已达成
-    has_path = "下一步扩展路径" in txt
-    no_fake = "10× 目标" not in txt or "未达标" in txt
-    ok = not miss and has_path and no_fake
-    check("⑩ 本轮验收包齐全", ok,
-          f"12 节缺 {miss or '无'}；含扩展路径={has_path}；未伪造 10× 达标={no_fake}")
+    names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md")
+    details, ok = [], True
+    for fn in names:
+        p = HERE / fn
+        if not p.is_file():
+            details.append(f"{fn}: 缺文件")
+            ok = False
+            continue
+        txt = p.read_text(encoding="utf-8")
+        miss = [s for s in need if s not in txt]
+        has_path = "下一步扩展路径" in txt
+        no_fake = "10× 目标" not in txt or "未达标" in txt
+        if miss or not has_path or not no_fake:
+            ok = False
+        details.append(f"{fn}: 缺 {miss or '无'} 路径={has_path} 未伪造={no_fake}")
+    check("⑩ 本轮验收包齐全", ok, " | ".join(details))
 
 
 def c11_prereg_external_data() -> None:

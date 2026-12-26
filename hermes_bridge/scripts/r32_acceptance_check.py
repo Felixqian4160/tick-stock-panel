@@ -264,7 +264,8 @@ def c10_acceptance_package() -> None:
         "## 11. 未达标项表",
         "## 12. 覆盖局限声明",
     ]
-    names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md")
+    names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md",
+             "ACCEPTANCE_PACKAGE_R36.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn

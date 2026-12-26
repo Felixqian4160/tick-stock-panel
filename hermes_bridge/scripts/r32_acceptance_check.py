@@ -392,6 +392,27 @@ def c15_r37_forecast_results() -> None:
           f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 数据行={rows} / 自更正={has_fix}")
 
 
+def c16_r38_behavioral_results() -> None:
+    """⑯ R38 行为数据结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× / 数据完整性闸。"""
+    p = HERE / "out" / "r38_behavioral_results.json"
+    if not p.is_file():
+        check("⑯ R38 行为数据结果", False, "缺 out/r38_behavioral_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    rows = d.get("data", {}).get("behavioral_rows", 0)
+    prereg = HERE / "PREREG_BEHAVIORAL_R38.md"
+    has_prereg = prereg.is_file()
+    # 数据完整性闸：8 年 × ~240 交易日 × 1337 只 → 至少 150 万行，否则视为残缺
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_prereg and rows >= 1_500_000)
+    check("⑯ R38 行为数据结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 数据行={rows} / 预注册={has_prereg}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -412,6 +433,7 @@ def main() -> int:
     c13_r35_valuation_results()
     c14_r36_express_results()
     c15_r37_forecast_results()
+    c16_r38_behavioral_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

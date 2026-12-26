@@ -353,6 +353,23 @@ def c13_r35_valuation_results() -> None:
           f"自更正留痕={has_fix}")
 
 
+def c14_r36_express_results() -> None:
+    """⑭ R36 业绩快报结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10×。"""
+    p = HERE / "out" / "r36_express_results.json"
+    if not p.is_file():
+        check("⑭ R36 业绩快报结果", False, "缺 out/r36_express_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    ok = (d.get("n_trials") == 10 and len(rs) == 10
+          and dsr_max < 0.95 and cal_max < 13.30)
+    check("⑭ R36 业绩快报结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -371,6 +388,7 @@ def main() -> int:
     c11_prereg_external_data()
     c12_r34_external_results()
     c13_r35_valuation_results()
+    c14_r36_express_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

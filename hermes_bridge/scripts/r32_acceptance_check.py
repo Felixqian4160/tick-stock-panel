@@ -269,7 +269,8 @@ def c10_acceptance_package() -> None:
              "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md",
              "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md",
              "ACCEPTANCE_PACKAGE_R42.md", "ACCEPTANCE_PACKAGE_R43.md",
-             "ACCEPTANCE_PACKAGE_R44.md")
+             "ACCEPTANCE_PACKAGE_R44.md",
+             "ACCEPTANCE_PACKAGE_R45.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -622,6 +623,57 @@ def c22_r44_notice_results() -> None:
           f"MDD通过={mdd_pass} / 公告行={rows}")
 
 
+def c23_r45_indcap_results() -> None:
+    """㉓ R45 行业权重上限：10 条 / n_trials=10 / DSR<0.95 / 未达 10× /
+    四对照（C00+C20+C42+C23 空 cap）+ 成本三档 + 换手 + 诊断 +
+    I6 空 cap 逐位对照 + I3 Σw 无杠杆 + 主判据 vs-C20 且 10/10 ΔCalmar<0。"""
+    p = HERE / "out" / "r45_indcap_results.json"
+    if not p.is_file():
+        check("㉓ R45 行业权重上限", False, "缺 out/r45_indcap_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    if not rs:
+        check("㉓ R45 行业权重上限", False, "results 为空")
+        return
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    ctrl = d.get("controls", {})
+    has_ctrl = all(k in ctrl for k in ("C00", "C20", "C42", "C23_empty_cap"))
+    has_cost = all("cost_calmar" in r and set(r["cost_calmar"]) == {"x1", "x2", "x4"}
+                   for r in rs)
+    has_to = all("turnover_pct" in r for r in rs)
+    has_diag = all("diag" in r and "cand_per_day_median" in r["diag"] for r in rs)
+    has_cap_stats = all("cap_stats" in r and "sum_w_mean" in r["cap_stats"] for r in rs)
+    # I6：空 cap 对照必须等于 C20
+    i6 = float(d.get("i6_abs_diff", 9.9))
+    i6_ok = i6 <= 0.02
+    # I3：无杠杆（重分配档 Σw=1，留现金档 Σw<1）
+    lev_ok = all(r["cap_stats"]["sum_w_mean"] <= 1.0 + 1e-9 for r in rs)
+    # 主判据：vs-C20 且本轮是「10/10 显著变差」（这一形态本身就是结论，必须锁住）
+    prim = "vs C20" in str(d.get("primary_criterion", ""))
+    ref_only = d.get("vs_base_is_reference_only") is True
+    all_neg = all(r["delta_vs_C20"] < 0 for r in rs)
+    n_bh_c20 = int(d.get("correction", {}).get("n_sig_bh_vs_c20", -1))
+    n_primary = int(d.get("correction", {}).get("n_primary_effective", -1))
+    verdict_ok = (all_neg and n_bh_c20 == 10 and n_primary == 0)
+    # 覆盖度闸（C20 覆盖必须 ≥ 30%）
+    cov = ctrl.get("C20", {}).get("diag", {}).get("score_coverage_pct", 0.0)
+    cov_ok = cov >= 30.0
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_ctrl and has_cost and has_to and has_diag
+          and has_cap_stats and i6_ok and lev_ok and prim and ref_only
+          and verdict_ok and cov_ok)
+    mdd_pass = [r["name"] for r in rs
+                if r["oos"]["mdd"] >= ctrl.get("C00", {}).get("oos", {}).get("mdd", 0)]
+    check("㉓ R45 行业权重上限", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 四对照={has_ctrl} / "
+          f"成本三档={has_cost} / 换手={has_to} / 诊断={has_diag} / cap统计={has_cap_stats} / "
+          f"I6空cap={i6_ok}(|Δ|={i6:.1e}) / I3无杠杆={lev_ok} / 主判据vsC20={prim} / "
+          f"10条全负={all_neg} / BH变差={n_bh_c20} / MDD通过={mdd_pass}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -649,6 +701,7 @@ def main() -> int:
     c20_r42_sw_results()
     c21_r43_event_results()
     c22_r44_notice_results()
+    c23_r45_indcap_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

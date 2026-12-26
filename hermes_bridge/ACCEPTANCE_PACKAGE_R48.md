@@ -77,9 +77,21 @@
 
 | 未达标 | 现状 | 原因 | 证据 | 帕累托判断 | 下一步扩展路径 |
 |---|---|---|---|---|---|
-| **自动化程度** | 目前是「手动/定时跑脚本」，未接入 Hermes cron | 需先验证脚本稳定 | `out/r48_sync_log.jsonl` 已累积 | 不冲突 | 下一轮接入 Hermes cron（每日固定时刻），无事件静默退出 |
+| **自动化程度** | 脚本已支持 `--quiet` 门控（无变更零输出，实测 rc=0 静默），但**未接入 Hermes cron** | **边界冲突**：Hermes cron 的 `script` 字段要求脚本位于 `~/.hermes/profiles/buffett/scripts/`，超出「只修改本项目目录内文件」边界 | `--quiet` 实测静默且日志仍累积（3 条） | 不冲突，是边界优先 | 由钱先生决定是否允许在该目录放一行启动器；命令见下方 |
 | **上游变更影响评估未在真实变更上验证** | 本轮 behind=0，无变更可评 | 上游当前无新提交 | `r48_sync_latest.json` | — | 等上游有新提交时按流程走一遍并记录 |
 | **未验证破坏性变更处理路径** | 破坏性候选分支代码已写但未触发 | 同上 | — | — | 构造一次模拟变更验证（下一轮） |
+
+**cron 接入所需的一行启动器（需钱先生确认后可放行）**：
+
+```bash
+# 放到 ~/.hermes/profiles/buffett/scripts/r48_sync_cron.sh（当前未创建，越界）
+#!/usr/bin/env bash
+cd /media/felix/f/quant/tsp/tick-stock-panel/hermes_bridge
+TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r48_daily_sync.py --quiet
+```
+
+对应 cron 参数：`no_agent=true`、`schedule="every day at 16:30"`、`workdir=hermes_bridge`、
+`deliver=origin`。**不调 LLM**，无变更静默退出。
 
 ## 12. 覆盖局限声明（未验证项清单）
 

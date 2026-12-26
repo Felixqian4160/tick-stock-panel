@@ -75,6 +75,8 @@ def main() -> int:
     ap.add_argument("--run-contract", action="store_true", default=True,
                     help="跑契约测试子集（默认开）")
     ap.add_argument("--no-contract", dest="run_contract", action="store_false")
+    ap.add_argument("--quiet", action="store_true",
+                    help="门控模式：上游无变更且契约测试通过时零输出（供 cron 静默退出）")
     args = ap.parse_args()
 
     rec: dict = {
@@ -174,6 +176,11 @@ def main() -> int:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     (OUT / "r48_sync_latest.json").write_text(
         json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    quiet_ok = bool(args.quiet and rec["fetch_ok"] and (rec["n_behind"] or 0) == 0
+                    and rec["contract_test"] and rec["contract_test"]["rc"] == 0)
+    if quiet_ok:
+        return 0        # 门控模式：无变更且契约通过 → 零输出静默退出
 
     print(f"分支 {rec['branch']} @ {rec['local_head']} | fetch_ok={rec['fetch_ok']}")
     if rec["upstream_head"]:

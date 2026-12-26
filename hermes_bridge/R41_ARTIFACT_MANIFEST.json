@@ -1,0 +1,80 @@
+{
+ "artifact": "r41_fullu_route",
+ "schema": "tsp.r41_fullu_route.v1",
+ "generated_by": "hermes_bridge/scripts/r41_fullu_lab.py",
+ "prereg_commit": "ae4e996e",
+ "reproduce": "cd hermes_bridge\n../backend/.venv/bin/python scripts/build_score.py --window 20 --k 25 --l 120 --universe 0 --out _score_icw_w20_u0.npy\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r41_fullu_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r41_fullu.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_FULLU_R41.md",
+   "bytes": 14825,
+   "sha256": "ebd9e8c410b0f71c44ff4a0cf1d53206d2a863910a4c451e6bfcbe7ec7f25547"
+  },
+  {
+   "path": "hermes_bridge/ACCEPTANCE_PACKAGE_R41.md",
+   "bytes": 16770,
+   "sha256": "d3d1e80ce4f6563dd81a1ba119b25995e2c5e0d0a50b6350ce04af12789d1b40"
+  },
+  {
+   "path": "hermes_bridge/out/r41_fullu_results.json",
+   "bytes": 16033,
+   "sha256": "f9e9ef24cc334361e889cf1ed1fc6e37bc21e8fe766c20c1878321f209300f42"
+  }
+ ],
+ "unversioned_inputs": [
+  {
+   "path": "hermes_bridge/out/_score_icw_w20_u0.npy",
+   "note": "全宇宙分数（--universe 0 重建）；out/ 不入库，可由 reproduce 第一步重现"
+  }
+ ],
+ "note": "out/ 不纳入版本控制；此处只登记哈希与复现命令。",
+ "summary": {
+  "n_trials": 10,
+  "u0_coverage_pct": 39.58,
+  "u0_cand_per_day_median": 564,
+  "c00_cand_per_day_median": 43,
+  "c00_oos_calmar": 1.3297,
+  "c01_oos_calmar": null,
+  "c10_u0_raw_calmar": 1.039,
+  "c11_u0_u150_calmar": 1.312,
+  "c12_pure_size_calmar": 0.082,
+  "max_oos_calmar": 2.074,
+  "target_calmar": 13.3,
+  "mdd_pass": 3,
+  "dsr_max": 0.355,
+  "bh_sig": 4,
+  "h01": {
+   "cagr": 0.1314,
+   "mdd": -0.0635,
+   "calmar": 2.074,
+   "worst_offset_calmar": 1.915,
+   "turnover_pct": 0.249,
+   "cost_x4_calmar": 1.061,
+   "p": 0.02,
+   "dsr": 0.355,
+   "bh_sig": true,
+   "mdd_pass": false
+  },
+  "h01_per_offset_dcalmar": [
+   0.389,
+   0.211,
+   0.768,
+   1.065,
+   1.291
+  ],
+  "h01_per_offset_dmdd_pp": [
+   0.93,
+   0.92,
+   0.18,
+   -0.03,
+   -0.36
+  ]
+ },
+ "key_findings": [
+  "扩池有效：每日候选 43 → 564（覆盖率 3.94% → 39.58%）",
+  "规模中性是扩池后的必需前置变换：C10 原分 1.039 → H01 2.074",
+  "H01 是八轮 80 条来首个「BH-FDR 显著 + Calmar 5/5 offset 改善 + 成本×4 仍>1.0」的候选",
+  "但 H01 的 MDD −6.35% 破硬约束（+0.33pp）→ 按优先级拒绝交付",
+  "口径 bug：规模必须用 factor_values.log_float_mv（59.75%），不得用 r35_daily_basic.total_mv（92.53%）"
+ ]
+}

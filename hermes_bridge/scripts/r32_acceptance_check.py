@@ -267,7 +267,7 @@ def c10_acceptance_package() -> None:
     names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md",
              "ACCEPTANCE_PACKAGE_R36.md", "ACCEPTANCE_PACKAGE_R37.md",
              "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md",
-             "ACCEPTANCE_PACKAGE_R40.md")
+             "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -460,6 +460,36 @@ def c18_r40_neutral_results() -> None:
           f"候选诊断={has_diag} / 行业数={n_ind}")
 
 
+def c19_r41_fullu_results() -> None:
+    """⑲ R41 全宇宙+规模中性结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× /
+    含 C10/C11/C12 对照 + 成本三档 + 换手 + 候选诊断。"""
+    p = HERE / "out" / "r41_fullu_results.json"
+    if not p.is_file():
+        check("⑲ R41 全宇宙+规模中性结果", False, "缺 out/r41_fullu_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    if not rs:
+        check("⑲ R41 全宇宙+规模中性结果", False, "results 为空")
+        return
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    ctrl = d.get("controls", {})
+    has_ctrl = all(k in ctrl for k in ("C00", "C10", "C11", "C12"))
+    has_cost = all("cost_calmar" in r and set(r["cost_calmar"]) == {"x1", "x2", "x4"} for r in rs)
+    has_to = all("turnover_pct" in r for r in rs)
+    has_diag = all("diag" in r and "cand_per_day_median" in r["diag"] for r in rs)
+    # C11 对照必须有效（不是 0 / nan）——
+    c11 = ctrl.get("C11", {}).get("oos", {}).get("calmar")
+    c11_ok = bool(c11 is not None and c11 == c11 and abs(c11 - 1.330) < 0.30)
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_ctrl and has_cost and has_to and has_diag and c11_ok)
+    check("⑲ R41 全宇宙+规模中性结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 对照={has_ctrl} / "
+          f"成本三档={has_cost} / 换手={has_to} / 候选诊断={has_diag} / C11={c11}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -483,6 +513,7 @@ def main() -> int:
     c16_r38_behavioral_results()
     c17_r39_analyst_results()
     c18_r40_neutral_results()
+    c19_r41_fullu_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

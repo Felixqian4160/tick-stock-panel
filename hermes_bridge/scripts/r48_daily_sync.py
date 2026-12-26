@@ -1,0 +1,194 @@
+#!/usr/bin/env python
+"""R48 — 每日 TSP 上游同步检测（只检测，不自动合并）。
+
+对应目标提示词「每日 TSP 同步」段：检测 → 影响评估（API/契约/字段/前端/模拟盘）
+→ 契约测试 → 隔离适配 → 验收 → **合入或回退（由人决定，本脚本不自动合并）**。
+
+设计约束（来自边界条款）：
+- 只改本项目目录内文件；本脚本只读 TSP 仓库状态 + 写自己的日志。
+- **不自动合并**：`git merge/pull` 一律不执行，只 `git fetch`。
+- 破坏性变更不直接合入：输出迁移方案与回退点，由人决定。
+
+产物：
+- `out/r48_sync_log.jsonl`（每条一行，可 append，跨日累积）
+- `out/r48_sync_latest.json`（最新一次完整记录）
+
+用法：
+  ../backend/.venv/bin/python scripts/r48_daily_sync.py            # 检测并记录
+  ../backend/.venv/bin/python scripts/r48_daily_sync.py --offline   # 不 fetch，只看本地状态
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+REPO = HERE.parent
+OUT = HERE / "out"
+CST = timezone(timedelta(hours=8))
+
+# 影响评估分区：路径前缀 → 影响模块（按「先长后短」匹配，避免误归类）
+IMPACT_RULES: list[tuple[str, str]] = [
+    ("backend/app/api/", "API 契约"),
+    ("backend/app/strategy/paper", "模拟盘引擎"),
+    ("backend/app/strategy/", "策略引擎"),
+    ("backend/app/backtest/", "回测引擎"),
+    ("backend/app/factors/", "因子层"),
+    ("backend/app/jobs/", "调度/管道"),
+    ("backend/app/custom/", "扩展层"),
+    ("backend/app/", "后端其它"),
+    ("backend/tests/", "后端测试"),
+    ("frontend/", "前端"),
+    ("packages/", "打包依赖"),
+    ("scripts/", "运维脚本"),
+    ("docs/", "文档"),
+]
+
+# 破坏性变更候选（需人工评估）——只看路径与关键字，不猜语义
+BREAKING_HINTS = ("BREAKING", "deprecat", "rename", "remove", "schema", "migrat")
+
+
+def run(cmd: list[str], cwd: Path = REPO, timeout: int = 120) -> tuple[int, str]:
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    except Exception as e:  # noqa: BLE001
+        return 1, str(e)
+
+
+def classify(path: str) -> str:
+    for prefix, label in IMPACT_RULES:
+        if path.startswith(prefix):
+            return label
+    return "其它"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--offline", action="store_true", help="不执行 git fetch")
+    ap.add_argument("--run-contract", action="store_true", default=True,
+                    help="跑契约测试子集（默认开）")
+    ap.add_argument("--no-contract", dest="run_contract", action="store_false")
+    args = ap.parse_args()
+
+    rec: dict = {
+        "checked_at": datetime.now(CST).isoformat(),
+        "repo": str(REPO),
+        "branch": "",
+        "local_head": "",
+        "upstream_ref": "origin/main",
+        "upstream_head": None,
+        "fetch_ok": None,
+        "n_ahead": None,
+        "n_behind": None,
+        "changed_files": [],
+        "impact": {},
+        "breaking_candidates": [],
+        "contract_test": None,
+        "decision": "not_merged",
+        "decision_reason": "",
+    }
+
+    rc, out = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    rec["branch"] = out.strip() if rc == 0 else "unknown"
+    rc, out = run(["git", "rev-parse", "--short", "HEAD"])
+    rec["local_head"] = out.strip() if rc == 0 else "unknown"
+
+    # 工作区是否干净（脏工作区时严禁合并，这里只记录）
+    rc, out = run(["git", "status", "--porcelain"])
+    dirty = [ln for ln in out.splitlines() if ln.strip()]
+    rec["worktree_dirty_count"] = len(dirty)
+
+    # ── 1) 检测 ──
+    if args.offline:
+        rec["fetch_ok"] = None
+        rec["decision_reason"] = "offline 模式：未执行 fetch，仅记录本地状态"
+    else:
+        rc, out = run(["git", "fetch", "origin", "--prune"], timeout=180)
+        rec["fetch_ok"] = (rc == 0)
+        if rc != 0:
+            rec["decision_reason"] = f"fetch 失败，未做变更评估：{out.strip()[:200]}"
+            print(f"fetch 失败：{out.strip()[:200]}")
+
+    if rec["fetch_ok"]:
+        rc, out = run(["git", "rev-parse", "--short", "origin/main"])
+        rec["upstream_head"] = out.strip() if rc == 0 else None
+        if rec["upstream_head"]:
+            rc, out = run(["git", "rev-list", "--left-right", "--count",
+                           f"HEAD...origin/main"])
+            if rc == 0 and out.strip():
+                a, b = out.split()
+                rec["n_ahead"], rec["n_behind"] = int(a), int(b)
+            # 变更文件（本地独有与上游独有分开）
+            rc, out = run(["git", "diff", "--name-status", "HEAD...origin/main"])
+            for ln in out.splitlines():
+                parts = ln.split("\t")
+                if len(parts) < 2:
+                    continue
+                status, path = parts[0], parts[-1]
+                rec["changed_files"].append({"status": status, "path": path,
+                                             "impact": classify(path)})
+            # 影响汇总
+            imp: dict[str, int] = {}
+            for f in rec["changed_files"]:
+                imp[f["impact"]] = imp.get(f["impact"], 0) + 1
+            rec["impact"] = dict(sorted(imp.items(), key=lambda kv: -kv[1]))
+            # 破坏性候选：路径含 schema/migrat，或提交信息含关键字
+            rc, out = run(["git", "log", "--oneline", "HEAD..origin/main"])
+            msgs = [ln for ln in out.splitlines() if ln.strip()]
+            rec["n_upstream_commits"] = len(msgs)
+            for m in msgs:
+                low = m.lower()
+                if any(h.lower() in low for h in BREAKING_HINTS):
+                    rec["breaking_candidates"].append(m[:160])
+            for f in rec["changed_files"]:
+                low = f["path"].lower()
+                if any(h in low for h in ("schema", "migrat")):
+                    rec["breaking_candidates"].append(f"path: {f['path']}")
+
+            if rec["n_behind"] == 0:
+                rec["decision_reason"] = "上游无新提交"
+            else:
+                rec["decision_reason"] = (
+                    f"上游领先 {rec['n_behind']} 个 commit / "
+                    f"{len(rec['changed_files'])} 个文件变更 → "
+                    "按纪律不自动合并，等待人工评估")
+
+    # ── 2) 契约测试（只跑本项目自己的，不跑 TSP 全量）──
+    if args.run_contract:
+        rc, out = run([sys.executable, "-m", "pytest", "tests", "-q"],
+                      cwd=HERE, timeout=540)
+        tail = [ln for ln in out.strip().splitlines() if ln.strip()][-3:]
+        rec["contract_test"] = {"rc": rc, "tail": tail,
+                                "note": "hermes_bridge 自身契约测试（非 TSP 全量）"}
+
+    # ── 3) 落盘 ──
+    OUT.mkdir(parents=True, exist_ok=True)
+    with (OUT / "r48_sync_log.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    (OUT / "r48_sync_latest.json").write_text(
+        json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    print(f"分支 {rec['branch']} @ {rec['local_head']} | fetch_ok={rec['fetch_ok']}")
+    if rec["upstream_head"]:
+        print(f"上游 {rec['upstream_ref']} @ {rec['upstream_head']} | "
+              f"ahead {rec['n_ahead']} / behind {rec['n_behind']}")
+        if rec["impact"]:
+            print("影响模块：", rec["impact"])
+        if rec["breaking_candidates"]:
+            print(f"破坏性候选 {len(rec['breaking_candidates'])} 条（需人工评估）")
+    if rec["contract_test"]:
+        print("契约测试：", rec["contract_test"]["tail"])
+    print(f"结论：{rec['decision']} —— {rec['decision_reason']}")
+    print("WROTE out/r48_sync_log.jsonl + out/r48_sync_latest.json")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

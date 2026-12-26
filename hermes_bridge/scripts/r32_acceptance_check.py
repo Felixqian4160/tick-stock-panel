@@ -266,7 +266,8 @@ def c10_acceptance_package() -> None:
     ]
     names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md",
              "ACCEPTANCE_PACKAGE_R36.md", "ACCEPTANCE_PACKAGE_R37.md",
-             "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md")
+             "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md",
+             "ACCEPTANCE_PACKAGE_R40.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -435,6 +436,30 @@ def c17_r39_analyst_results() -> None:
           f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 研报行={rows} / 预注册={has_prereg}")
 
 
+def c18_r40_neutral_results() -> None:
+    """⑱ R40 行业中性化结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× / 含 C01 对照与候选诊断。"""
+    p = HERE / "out" / "r40_neutral_results.json"
+    if not p.is_file():
+        check("⑱ R40 行业中性化结果", False, "缺 out/r40_neutral_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    if not rs:
+        check("⑱ R40 行业中性化结果", False, "results 为空")
+        return
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    has_c01 = "control_C01_universe_only" in d
+    has_diag = all("diag" in r and "cand_per_day_median" in r["diag"] for r in rs)
+    n_ind = d.get("data", {}).get("n_industry", 0)
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_c01 and has_diag and n_ind == 195)
+    check("⑱ R40 行业中性化结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ C01对照={has_c01} / "
+          f"候选诊断={has_diag} / 行业数={n_ind}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -457,6 +482,7 @@ def main() -> int:
     c15_r37_forecast_results()
     c16_r38_behavioral_results()
     c17_r39_analyst_results()
+    c18_r40_neutral_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

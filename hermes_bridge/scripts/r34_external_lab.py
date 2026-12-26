@@ -211,8 +211,12 @@ def pead_signal(pan_fin: pl.DataFrame, dates: np.ndarray, syms: np.ndarray,
     f = pl.read_parquet(DATA / "financials" / "metrics" / "part.parquet",
                         columns=["symbol", "period_end", "report_date", yoy_col])
     f = f.with_columns(pl.col("report_date").str.to_date("%Y-%m-%d").alias("rd"))
+    # 不变量：同一格被多期覆盖时「最新一期胜出」——这依赖下面循环按 rd 升序执行。
+    # polars.unique() **不保证输出顺序**（实测 H08 因此在 2.63/2.45/2.30% 间漂移），
+    # 所以去重后必须显式 sort；否则结果不可复现。
     f = (f.sort(["symbol", "rd", "period_end"])
-          .unique(subset=["symbol", "rd"], keep="last")
+          .unique(subset=["symbol", "rd"], keep="last", maintain_order=True)
+          .sort(["symbol", "rd"])
           .select(["symbol", "rd", yoy_col]))
     f = f.filter((pl.col("rd") >= pl.date(2018, 1, 1)) & pl.col(yoy_col).is_not_null())
 
@@ -236,6 +240,28 @@ def pead_signal(pan_fin: pl.DataFrame, dates: np.ndarray, syms: np.ndarray,
 
 
 # ───────────────────── 主流程 ─────────────────────
+def blend(a: np.ndarray, b: np.ndarray, wa: float = 0.5) -> np.ndarray:
+    """按 pct rank 合成；**宇宙一致性**：a 为 NaN → 结果必须 NaN（不得被 b 扩宇宙）。
+
+    历史 bug：旧实现在 a 为 NaN 时回退取 b，把 baseline 宇宙（每日 ~41 只）
+    扩到 ~1249 只，导致 H01/H02 结果失真且权重不同的两条假设给出同值。
+    由 tests/test_r34_external.py::test_blend_must_not_expand_universe 锁定。
+    """
+    ra, rb = pct_rank(a), pct_rank(b)
+    ok = np.isfinite(ra)
+    out = np.full(ra.shape, np.nan)
+    both = ok & np.isfinite(rb)
+    only_a = ok & ~np.isfinite(rb)
+    out[both] = wa * ra[both] + (1 - wa) * rb[both]
+    out[only_a] = ra[only_a]
+    return out
+
+
+def restrict_score(score: np.ndarray, universe: np.ndarray) -> np.ndarray:
+    """把 score 限制在 universe 内（外面全部 NaN）。"""
+    return np.where(universe, score, np.nan)
+
+
 def main() -> int:
     base = load_base()
     ret, dates, syms = base["ret"], base["dates"], base["symbols"]
@@ -287,10 +313,7 @@ def main() -> int:
     pead = pead_signal(fin, dates, syms)
     print(f"H08 PEAD 有效格 {int(np.isfinite(pead).sum())}", flush=True)
 
-    def blend(a, b, wa=0.5):
-        ra, rb = pct_rank(a), pct_rank(b)
-        return np.where(np.isfinite(ra) & np.isfinite(rb), wa * ra + (1 - wa) * rb,
-                        np.where(np.isfinite(ra), ra, rb))
+    # blend / restrict_score 已提升到模块级（供回归测试直接导入）
 
     cands = [
         {"name": "H01_quality_50", "desc": "质量腿 50/50 合成（0.5 价量 + 0.5 质量）",
@@ -312,7 +335,8 @@ def main() -> int:
         {"name": "H09_pure_financial", "desc": "纯财务打分（质量+价值+成长 等权，无价量）",
          "score": np.nanmean(np.stack([quality, value, growth]), axis=0), "exposure": exp_dual},
         {"name": "H10_three_legs", "desc": "三腿等权（1/3 价量 + 1/3 质量 + 1/3 价值）",
-         "score": np.nanmean(np.stack([pct_rank(base_score), quality, value]), axis=0),
+         "score": restrict_score(np.nanmean(np.stack([pct_rank(base_score), quality, value]), axis=0),
+                           np.isfinite(base_score)),
          "exposure": exp_dual},
     ]
 

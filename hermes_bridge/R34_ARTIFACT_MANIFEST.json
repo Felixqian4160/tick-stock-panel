@@ -6,13 +6,13 @@
  "files": [
   {
    "path": "hermes_bridge/PREREG_EXTERNAL_DATA_R34.md",
-   "bytes": 11444,
-   "sha256": "64d820d781fd616dfafbf32631969a948028a2b9652951f4e3c3b804a9b50c28"
+   "bytes": 13055,
+   "sha256": "aaed14457c0a7be3cb84ae0a11730e5142db95803ca72f20250cd87000382d0c"
   },
   {
    "path": "hermes_bridge/out/r34_external_results.json",
-   "bytes": 8199,
-   "sha256": "cc4210ceee07fdb07e08ccabc827266461d93b6035fb35b22d50c9b445cf01de"
+   "bytes": 8149,
+   "sha256": "29e37343ed32c8c3b0ac38bd89b14fcdf5b6d10f6e17c17976b5d4bfdd443b68"
   },
   {
    "path": "hermes_bridge/out/r34_coverage.json",
@@ -31,7 +31,7 @@
   "n_hypotheses": 10,
   "all_falsified": true,
   "baseline_oos_calmar": 1.3297,
-  "max_oos_calmar": 1.33,
+  "max_oos_calmar": 1.562,
   "target_calmar": 13.3,
   "dsr_max": 0.194,
   "bh_sig": 3,

@@ -106,3 +106,50 @@ def test_r34_prereg_sections_frozen_structure():
     assert "## 8. 结果" in t
     for i in range(1, 11):
         assert f"H{i:02d}" in t
+
+
+# ─────────── 两个已确认 bug 的回归测试（PREREG §9） ───────────
+def test_blend_must_not_expand_universe():
+    """blend 不得把 baseline 宇宙扩大：a 为 NaN 处结果必须 NaN。
+
+    反例（修复前）：旧实现 `np.where(finite(ra)&finite(rb), ..., np.where(finite(ra), ra, rb))`
+    在 a 为 NaN 时回退取 b → 宇宙从每日 ~41 只扩到 ~1249 只，
+    R34 H01/H02 因此失真，且权重不同的两条假设给出逐位相同的结果。
+    """
+    from r34_external_lab import blend
+
+    a = np.array([[1.0, 2.0, np.nan, np.nan]])          # baseline 只有 2 只
+    b = np.array([[0.5, np.nan, 9.0, 3.0]])             # 腿 b 覆盖 3 只
+    out = blend(a, b, 0.5)
+
+    # 宇宙不扩张：a 为 NaN 的两格必须仍是 NaN
+    assert np.isnan(out[0, 2]) and np.isnan(out[0, 3])
+    # a 有值处保留（b 缺值时退化为 a）
+    assert np.isfinite(out[0, 0]) and np.isfinite(out[0, 1])
+
+
+def test_blend_weight_must_matter():
+    """权重不同的两次 blend 必须给出不同的排序（防止 wa 被吞掉）。"""
+    from r34_external_lab import blend
+
+    a = np.array([[0.9, 0.8, 0.7, 0.6, 0.5]])
+    b = np.array([[0.1, 0.2, 0.3, 0.4, 0.5]])
+    o50 = blend(a, b, 0.5)
+    o75 = blend(a, b, 0.75)
+    assert not np.allclose(o50, o75), "wa 未生效：两个权重给出同一结果"
+
+
+def test_pead_signal_is_deterministic():
+    """PEAD 信号必须逐位可复现（polars.unique 输出顺序不稳导致的漂移）。"""
+    from r34_external_lab import pead_signal
+
+    dates = np.array(["2025-04-01", "2025-04-02", "2025-04-03", "2025-04-07"])
+    syms = np.array(["000001.SZ", "600000.SH"])
+    pan = pl.DataFrame({
+        "symbol": [s for s in syms for _ in dates],
+        "date": [d for _ in syms for d in dates],
+    }).with_columns(pl.col("date").str.to_date("%Y-%m-%d"))
+    s1 = pead_signal(pan, dates, syms)
+    s2 = pead_signal(pan, dates, syms)
+    assert np.array_equal(np.isnan(s1), np.isnan(s2))
+    assert np.allclose(np.nan_to_num(s1), np.nan_to_num(s2))

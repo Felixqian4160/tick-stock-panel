@@ -320,6 +320,34 @@ def c12_r34_external_results() -> None:
           f"OOS Calmar max={cal_max:.3f}（达标线 13.30）")
 
 
+def c13_r35_valuation_results() -> None:
+    """⑬ R35 估值数据路线结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× / 修 bug 指纹已消失。
+
+    额外锁两件本轮真发生过的事：
+      1. 首版 blend bug 的指纹是 H01(50/50) 与 H02(25/75) **逐位同值** —— 修正后必须不同。
+      2. 自更正留痕必须写进 PREREG（§9），否则「改过数字」无从追溯。
+    """
+    p = HERE / "out" / "r35_valuation_results.json"
+    if not p.is_file():
+        check("⑬ R35 估值数据结果", False, "缺 out/r35_valuation_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    by = {r["name"]: r for r in rs}
+    weights_differ = abs(by["H01_val_50"]["oos"]["cagr"]
+                         - by["H02_val_25"]["oos"]["cagr"]) > 1e-9
+    prereg = HERE / "PREREG_VALUATION_R35.md"
+    has_fix = prereg.is_file() and "## 9. 数字自更正" in prereg.read_text(encoding="utf-8")
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and weights_differ and has_fix)
+    check("⑬ R35 估值数据结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 权重生效={weights_differ} / "
+          f"自更正留痕={has_fix}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -337,6 +365,7 @@ def main() -> int:
     c10_acceptance_package()
     c11_prereg_external_data()
     c12_r34_external_results()
+    c13_r35_valuation_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

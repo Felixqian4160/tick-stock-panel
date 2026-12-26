@@ -267,7 +267,8 @@ def c10_acceptance_package() -> None:
     names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md",
              "ACCEPTANCE_PACKAGE_R36.md", "ACCEPTANCE_PACKAGE_R37.md",
              "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md",
-             "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md")
+             "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md",
+             "ACCEPTANCE_PACKAGE_R42.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -490,6 +491,42 @@ def c19_r41_fullu_results() -> None:
           f"成本三档={has_cost} / 换手={has_to} / 候选诊断={has_diag} / C11={c11}")
 
 
+def c20_r42_sw_results() -> None:
+    """⑳ R42 行业粗粒度（SW L1 31）结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× /
+    含 C20/C21 对照 + 成本三档 + 换手 + 候选诊断 + SW L1 行业数=31 + PIT 局限披露。"""
+    p = HERE / "out" / "r42_sw_results.json"
+    if not p.is_file():
+        check("⑳ R42 行业粗粒度结果", False, "缺 out/r42_sw_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    if not rs:
+        check("⑳ R42 行业粗粒度结果", False, "results 为空")
+        return
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    ctrl = d.get("controls", {})
+    has_ctrl = all(k in ctrl for k in ("C00", "C20", "C21"))
+    has_cost = all("cost_calmar" in r and set(r["cost_calmar"]) == {"x1", "x2", "x4"} for r in rs)
+    has_to = all("turnover_pct" in r for r in rs)
+    has_diag = all("diag" in r and "cand_per_day_median" in r["diag"] for r in rs)
+    n_ind = d.get("data", {}).get("n_industry")
+    pit = "out_date" in d.get("data", {}).get("pit_limitation", "")
+    # C20 必须 = R41·H01（参照），C21 纯行业必须近似 0（beta 归因对照有效）
+    c20 = ctrl.get("C20", {}).get("oos", {}).get("calmar")
+    c21 = ctrl.get("C21", {}).get("oos", {}).get("calmar")
+    c20_ok = bool(c20 is not None and abs(c20 - 2.074) < 0.30)
+    c21_ok = bool(c21 is not None and abs(c21) < 0.30)
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_ctrl and has_cost and has_to and has_diag
+          and n_ind == 31 and pit and c20_ok and c21_ok)
+    check("⑳ R42 行业粗粒度结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 对照={has_ctrl} / "
+          f"成本三档={has_cost} / 换手={has_to} / 诊断={has_diag} / "
+          f"行业数={n_ind} / PIT披露={pit} / C20={c20} / C21={c21}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -514,6 +551,7 @@ def main() -> int:
     c17_r39_analyst_results()
     c18_r40_neutral_results()
     c19_r41_fullu_results()
+    c20_r42_sw_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

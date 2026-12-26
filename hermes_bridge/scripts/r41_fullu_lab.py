@@ -153,6 +153,19 @@ def size_universe(score: np.ndarray, logmv: np.ndarray, u: int) -> np.ndarray:
     return out
 
 
+def diag_of(sc: np.ndarray) -> dict:
+    """候选池诊断：覆盖率 / 每日候选中位 / 低于 m_pos 的天数。
+
+    提到模块级（原先是 main() 内的嵌套函数）以便 R42 等下游脚本 import 复用。
+    """
+    fin = np.isfinite(sc)
+    c = fin.sum(1)
+    return {"score_coverage_pct": float(fin.mean() * 100),
+            "cand_per_day_median": int(np.median(c)),
+            "days_below_m_pos": int((c < M_POS).sum()),
+            "n_days": int(len(c))}
+
+
 def main() -> int:
     ret = np.load(OUT / "_cache_ret.npy")
     dates = np.load(OUT / "_cache_dates.npy").astype(str)
@@ -188,14 +201,6 @@ def main() -> int:
     print("变换覆盖率：size_neutral %.2f%% | ind_rank %.2f%%"
           % (np.isfinite(size_neutral).mean() * 100, np.isfinite(ind_rank).mean() * 100),
           flush=True)
-
-    def diag_of(sc: np.ndarray) -> dict:
-        fin = np.isfinite(sc)
-        c = fin.sum(1)
-        return {"score_coverage_pct": float(fin.mean() * 100),
-                "cand_per_day_median": int(np.median(c)),
-                "days_below_m_pos": int((c < M_POS).sum()),
-                "n_days": int(len(c))}
 
     data = {"ret": ret, "dates": dates}
 

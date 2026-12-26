@@ -1,0 +1,139 @@
+{
+ "artifact": "r42_sw_l1_route",
+ "schema": "tsp.r42_sw_l1_route.v1",
+ "generated_by": "hermes_bridge/scripts/r42_swlab.py",
+ "prereg_commit": "686609f4",
+ "reproduce": "cd hermes_bridge\n/usr/bin/python3.14 scripts/r42_fetch_sw.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r42_swlab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r42_sw.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_SW_R42.md",
+   "bytes": 12591,
+   "sha256": "740daeebf3c91d9dd93604208a4b3cb24a0ff59e919679b235e6e0c17cadf0ee"
+  },
+  {
+   "path": "hermes_bridge/ACCEPTANCE_PACKAGE_R42.md",
+   "bytes": 14685,
+   "sha256": "d48bb0b53e3584f63a6df7b6ae14a0ee9e4082986e5e6d1ffe696be3e107c391"
+  },
+  {
+   "path": "hermes_bridge/out/r42_sw_results.json",
+   "bytes": 15675,
+   "sha256": "09a3b0272da83c3f42bdb257aa834b176154f06235cf217af13f3db70e669d0a"
+  },
+  {
+   "path": "hermes_bridge/scripts/r42_fetch_sw.py",
+   "bytes": 3736,
+   "sha256": "10f9a3a88e33956cc7a9a8b0c6d9b792b4e2efa38c2ef8c571d9436338ba0d7b"
+  },
+  {
+   "path": "hermes_bridge/scripts/r42_swlab.py",
+   "bytes": 13610,
+   "sha256": "50cd4ce64aa05e1639f6758b008668a36dbac6fbe2a5be7f864b29f984042fbb"
+  },
+  {
+   "path": "hermes_bridge/tests/test_r42_sw.py",
+   "bytes": 6798,
+   "sha256": "41742e979e22ac634f5d070fa8ac8bccea755c172dceb1cc22437450b2659b20"
+  }
+ ],
+ "unversioned_inputs": [
+  {
+   "path": "data/research/r42_sw_l1/part.parquet",
+   "note": "5,896 行 / 31 行业 / 覆盖 1,328 of 1,337；data/ 不入库，可由 r42_fetch_sw.py 重现"
+  }
+ ],
+ "measured": {
+  "lab_elapsed_s": 7.14,
+  "lab_max_rss_kb": 838184
+ },
+ "summary": {
+  "n_trials": 10,
+  "n_industry": 31,
+  "symbols_labeled": 1328,
+  "coverage_pct": 85.67,
+  "baseline_c00": {
+   "cagr": 0.0793,
+   "mdd": -0.06021,
+   "calmar": 1.3297,
+   "worst_offset": 1.021
+  },
+  "ref_c20_r41_h01": {
+   "cagr": 0.1314,
+   "mdd": -0.0635,
+   "calmar": 2.0744,
+   "worst_offset": 1.9146
+  },
+  "c21_pure_sw_l1": {
+   "cagr": -0.0036,
+   "mdd": -0.0495,
+   "calmar": 0.0245
+  },
+  "best_calmar": {
+   "name": "H06_ind_gate",
+   "calmar": 1.974,
+   "mdd": -0.0634,
+   "mdd_pass": false
+  },
+  "best_passing_mdd": {
+   "name": "H01_size_ind",
+   "cagr": 0.0812,
+   "mdd": -0.0465,
+   "calmar": 1.744,
+   "worst_offset": 1.592,
+   "turnover_pct": 0.25,
+   "cost_x4_calmar": 0.29,
+   "p": 0.952,
+   "dsr": 0.254,
+   "bh_sig": false
+  },
+  "mdd_pass": 7,
+  "target_calmar": 13.3,
+  "dsr_max": 0.333,
+  "bh_sig": 0,
+  "raw_p_le_0.05": 1,
+  "h01_per_offset_dmdd_pp": [
+   -1.32,
+   -0.84,
+   -1.43,
+   -1.43,
+   -1.85
+  ],
+  "h01_per_offset_dcalmar": [
+   0.142,
+   0.208,
+   0.431,
+   0.468,
+   0.823
+  ],
+  "cost_gate_pass": 0
+ },
+ "key_findings": [
+  "SW L1 组大小中位 28~37 只（R40 的 195 行业仅 ~2 只）→ 行业中性化首次具备可检验条件",
+  "粗粒度行业中性化确实生效：MDD 从 R41·H01 的 −6.35% 压到 −4.65%（5/5 offset 一致改善）",
+  "但它是「风险减法」：CAGR 13.14%→8.12%，Calmar 2.074→1.744 → 判「非帕累托改进（纯分散化）」",
+  "相对基线 C00 三项同时改善（8.12%/−4.65%/1.744 vs 7.93%/−6.0210%/1.330），5/5 offset 同向",
+  "但 p=0.952、DSR 0.254、BH=0 → 统计上不可区分于基线，不得声称「已证实有效」",
+  "成本闸 0/10：simulate() 每次调仓按完整往返收费，与 25%/期 换手脱钩（基础已高估 ~4×）",
+  "PIT 局限：SW L1 out_date 全空 = 无退出历史，转行业前区间无标签（保守、不产生前视）"
+ ],
+ "pareto_frontier_oos": [
+  {
+   "name": "C00_baseline",
+   "calmar": 1.33,
+   "mdd": -0.06021,
+   "mdd_ok": true
+  },
+  {
+   "name": "R42_H01_size_ind",
+   "calmar": 1.744,
+   "mdd": -0.0465,
+   "mdd_ok": true
+  },
+  {
+   "name": "R41_H01_size_neutral",
+   "calmar": 2.074,
+   "mdd": -0.0635,
+   "mdd_ok": false
+  }
+ ]
+}

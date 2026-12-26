@@ -122,7 +122,7 @@ PAGES: dict[str, dict] = {
                     "PREREG_VALUATION_R35.md", "PREREG_EXPRESS_R36.md",
                     "PREREG_FORECAST_R37.md", "PREREG_BEHAVIORAL_R38.md",
                     "PREREG_ANALYST_R39.md", "PREREG_NEUTRAL_R40.md",
-                    "PREREG_FULLU_R41.md"],
+                    "PREREG_FULLU_R41.md", "PREREG_SW_R42.md"],
         "ideas": [
             "单位契约 / 不变量 / 基线口径集中记录：任何指标改动必须先过这张表。",
             "样本外预注册（R22）写明判定窗口、成本模型、通过阈值；事后不得改判据。",
@@ -152,6 +152,7 @@ PAGES: dict[str, dict] = {
                     "ACCEPTANCE_PACKAGE_R39.md",
                     "ACCEPTANCE_PACKAGE_R40.md",
                     "ACCEPTANCE_PACKAGE_R41.md",
+                    "ACCEPTANCE_PACKAGE_R42.md",
                     "REPORT_R34_R37_CONSOLIDATED.md",
                     "REPORT_ROUND3_20261217_CONSOLIDATED.md",
                     "REPORT_ROUND4_20261218_CONSOLIDATED.md",

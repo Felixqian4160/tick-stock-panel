@@ -268,7 +268,8 @@ def c10_acceptance_package() -> None:
              "ACCEPTANCE_PACKAGE_R36.md", "ACCEPTANCE_PACKAGE_R37.md",
              "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md",
              "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md",
-             "ACCEPTANCE_PACKAGE_R42.md", "ACCEPTANCE_PACKAGE_R43.md")
+             "ACCEPTANCE_PACKAGE_R42.md", "ACCEPTANCE_PACKAGE_R43.md",
+             "ACCEPTANCE_PACKAGE_R44.md")
     details, ok = [], True
     for fn in names:
         p = HERE / fn
@@ -572,6 +573,55 @@ def c21_r43_event_results() -> None:
           f"双基准={dual_ok} / MDD通过={mdd_pass}")
 
 
+def c22_r44_notice_results() -> None:
+    """㉒ R44 公告事件结果：10 条 / n_trials=10 / DSR<0.95 / 未达 10× /
+    四对照（C00/C20/C42/C22空事件）+ 成本三档 + 换手 + 诊断 +
+    I6 空事件对照 + I2 notice_date + 双基准记录 + MDD 硬约束 1/10（H01 首次通过）。"""
+    p = HERE / "out" / "r44_notice_results.json"
+    if not p.is_file():
+        check("㉒ R44 公告事件结果", False, "缺 out/r44_notice_results.json")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rs = d.get("results", [])
+    if not rs:
+        check("㉒ R44 公告事件结果", False, "results 为空")
+        return
+    dsr_max = max((r["dsr"]["dsr"] if isinstance(r["dsr"], dict) else r["dsr"]) for r in rs)
+    cal_max = max(r["oos"]["calmar"] for r in rs)
+    ctrl = d.get("controls", {})
+    has_ctrl = all(k in ctrl for k in ("C00", "C20", "C42", "C22_empty_events"))
+    has_cost = all("cost_calmar" in r and set(r["cost_calmar"]) == {"x1", "x2", "x4"} for r in rs)
+    has_to = all("turnover_pct" in r for r in rs)
+    has_diag = all("diag" in r and "cand_per_day_median" in r["diag"] for r in rs)
+    # I6：空事件对照必须等于 C20
+    c20 = ctrl.get("C20", {}).get("oos", {}).get("calmar")
+    c22 = ctrl.get("C22_empty_events", {}).get("oos", {}).get("calmar")
+    i6_ok = bool(c20 is not None and c22 is not None and abs(c20 - c22) <= 0.02)
+    # I2：事件日用 notice_date
+    ep = d.get("event_params", {})
+    i2_ok = ep.get("date_col") == "notice_date"
+    # I9：主判据是 vs-C20，vs-C00 仅参考
+    prim = "vs C20" in str(d.get("primary_criterion", ""))
+    ref_only = d.get("vs_base_is_reference_only") is True
+    dual_ok = all("vs_C20_oos_p" in r and "sig_vs_C20_bh_q0.10" in r for r in rs)
+    # MDD 硬约束：恰好 1/10 通过（H01 首次通过）
+    bm = ctrl.get("C00", {}).get("oos", {}).get("mdd")
+    mdd_pass = [r["name"] for r in rs if bm is not None and r["oos"]["mdd"] >= bm]
+    mdd_ok = len(mdd_pass) == 1 and mdd_pass[0] == "H01_reduce_veto"
+    # 公告数据行数闸门（≥ 500k）
+    rows = d.get("data", {}).get("stats", {}).get("rows_total", 0)
+    data_ok = rows >= 500_000
+    ok = (d.get("n_trials") == 10 and len(rs) == 10 and dsr_max < 0.95
+          and cal_max < 13.30 and has_ctrl and has_cost and has_to and has_diag
+          and i6_ok and i2_ok and prim and ref_only and dual_ok and mdd_ok and data_ok)
+    check("㉒ R44 公告事件结果", ok,
+          f"{len(rs)} 条 / n_trials={d.get('n_trials')} / DSR max={dsr_max:.3f} / "
+          f"OOS Calmar max={cal_max:.3f}（达标线 13.30）/ 四对照={has_ctrl} / "
+          f"成本三档={has_cost} / 换手={has_to} / 诊断={has_diag} / "
+          f"I6空事件={i6_ok} / I2={i2_ok} / 主判据vsC20={prim} / "
+          f"MDD通过={mdd_pass} / 公告行={rows}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -598,6 +648,7 @@ def main() -> int:
     c19_r41_fullu_results()
     c20_r42_sw_results()
     c21_r43_event_results()
+    c22_r44_notice_results()
 
     w = max(len(n) for n, _, _ in results)
     print()

@@ -1,0 +1,95 @@
+{
+ "schema": "tsp.r49_page_pack.v1",
+ "round": "R49",
+ "scope": "TSP 前端集成（Page Pack v1）—— 验收包第 13 项",
+ "acceptance_section": "ACCEPTANCE_PACKAGE_R49.md",
+ "tests": {"file": "tests/test_r49_page_pack.py", "count": 9, "full_suite": "1494 passed / 5 skipped"},
+ "carrier": {
+  "mechanism": "TSP Page Pack v1 (/api/ext-pages)",
+  "pack_id": "hb_research",
+  "extension_id": "hb.research",
+  "route": "/hb-research",
+  "navigation_label": "研究线数据",
+  "build": "零依赖零构建（原生 DOM 单文件 ES 模块，不用 React）",
+  "source": "ext_pages/hb_research.js",
+  "bytes": 21382,
+  "sha256": "f954df5ad54c707af0bbc6d853e55d1a5cb268b604bc889b1c9c246732a41f81",
+  "served_sha_matches": true,
+  "tsp_core_files_modified": 0
+ },
+ "invariants": [
+  "F1 产物契约（id 命名空间化/apiVersion=1/path 静态非根/export default/mount）",
+  "F2 禁止 import 宿主内部模块 @/lib/*",
+  "F3 单位语义：paper/stats 是百分数不过 ×100；factors/trial 的 ic_win_rate 是小数必须 ×100",
+  "F4 分发 bundle.js 的 sha256 等于上传文件",
+  "F5 已启用 + label/path 回填 + 无试载错误",
+  "F6 navigation.routeId 必须存在于 routes[]",
+  "F7 产物必须可被 node --check 解析为 ESM"
+ ],
+ "browser_verification": {
+  "tool": "camofox",
+  "url": "http://127.0.0.1:3018/hb-research",
+  "tabs_rendered": ["因子库", "因子 IC", "策略候选", "回测指标", "模拟账户"],
+  "verified_values": {
+   "factor_library_total": 605,
+   "paper_account": "acc_r47loop",
+   "total_assets": 1108853.28,
+   "total_pnl": 108853.28,
+   "rounds": 9,
+   "win_rate_display": "55.56%",
+   "win_rate_api": 55.56,
+   "max_drawdown_display": "-2.60%",
+   "max_drawdown_api": 2.6,
+   "avg_holding_days": 29.0,
+   "nav_days": 20,
+   "nav_first": "2025-12-25",
+   "nav_last": "2026-01-23",
+   "orders": 18,
+   "orders_all_filled": true,
+   "sidebar_entry_present": true
+  },
+  "regression_evidence": {
+   "before_fix_contains_5556": true,
+   "before_fix_contains_260_00": true,
+   "after_fix_contains_5556": false,
+   "after_fix_contains_260_00": false
+  }
+ },
+ "bugs_fixed": [
+  {"id": "B4", "what": "kvBox 重复声明导致 SyntaxError", "test": "test_F7_bundle_parses_as_esm"},
+  {"id": "B5", "what": "胜率显示 5556.0%（win_rate 已是百分数却又 ×100）",
+   "test": "test_F3_paper_stats_units_are_percent / test_F3_live_api_units_match_source"},
+  {"id": "B6", "what": "最大回撤显示 260.00%（max_drawdown 是正数幅值且已是百分数）",
+   "test": "test_F3_paper_stats_units_are_percent"}
+ ],
+ "unit_contract_measured": {
+  "/api/paper/stats": {"win_rate": "0-100 百分数", "max_drawdown": "0-100 正数幅值"},
+  "/api/factors/trial": {"ic_win_rate": "0-1 小数", "null_ratio": "0-1 小数"}
+ },
+ "unmet": [
+  {"item": "「回测指标」页签取不到数据",
+   "reason": "宿主 api 封装未暴露 backtest runs 端点（backtestRuns/backtestHistory 均不存在）",
+   "next": "查 docs/page-sdk.md 是否有通用 request 通道；无则提交扩展方案"},
+  {"item": "分组收益未在前端展示",
+   "reason": "factors/trial 只返回 IC 序列；分组收益需计算型 factor backtest，与「页面只读」冲突",
+   "pareto": "冲突：验收项要求可查 vs 页面不发起计算；按只读优先，列为未达标",
+   "next": "宿主回测页跑一次后让页面读结果（需确认宿主暴露该端点）"},
+  {"item": "控制台报错未采集",
+   "reason": "camofox 后端不支持 console 捕获",
+   "next": "换 Playwright 或读 window.onerror 缓冲"}
+ ],
+ "caveats": [
+  "未验证：浏览器控制台无 JS 报错（工具不支持采集）",
+  "未验证：亮/暗两套主题下的视觉表现",
+  "未验证：窄屏/移动端布局",
+  "未验证：宿主重启后的再次加载",
+  "未覆盖：分组收益独立视图、Rank IC 分组视图",
+  "本产物是前端承载证据，不是 alpha 证据"
+ ],
+ "reproduce": [
+  "curl -X POST http://127.0.0.1:3018/api/ext-pages/upload -F 'id=hb_research' -F 'file=@ext_pages/hb_research.js;filename=hb_research.js'",
+  "curl -X PUT http://127.0.0.1:3018/api/ext-pages/hb_research/manifest -H 'Content-Type: application/json' -d '{\"label\":\"研究线数据\",\"path\":\"/hb-research\"}'",
+  "curl -X PUT http://127.0.0.1:3018/api/ext-pages/hb_research/enabled -H 'Content-Type: application/json' -d '{\"enabled\":true}'",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r49_page_pack.py -q"
+ ]
+}

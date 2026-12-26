@@ -1,0 +1,154 @@
+"""R49 前端集成（TSP Page Pack）的回归测试。
+
+锁定不变量：
+  F1 产物契约：id 合法/命名空间化、apiVersion=1、path 静态非根、export default、含 mount
+  F2 禁止 import 宿主内部模块（@/lib/... 在产物构建中不可解析）
+  F3 单位语义：/api/paper/stats 的 win_rate / max_drawdown 已是百分数，
+     不得再过 ×100 的 fmtPct；而 /api/factors/trial 的 ic_win_rate 是 0-1 小数，必须过 ×100。
+     这条锁的是 R49 实测踩到的真实 bug（显示成 5556.0% / 260.00%）。
+  F4 后端分发：/api/ext-pages/<id>/bundle.js 的 sha256 必须等于上传文件
+  F5 已启用且清单回填（enabled=true / label / path）
+  F6 页面声明的导航与路由必须一致（navigation.routeId 能在 routes 里找到）
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+BUNDLE = HERE / "ext_pages" / "hb_research.js"
+BASE = "http://127.0.0.1:3018"
+PACK_ID = "hb_research"
+
+
+def _src() -> str:
+    if not BUNDLE.is_file():
+        pytest.skip("页面包源不存在")
+    return BUNDLE.read_text(encoding="utf-8")
+
+
+def _api(path: str) -> dict | list | None:
+    try:
+        with urllib.request.urlopen(f"{BASE}{path}", timeout=15) as r:
+            return json.loads(r.read().decode())
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
+
+
+# ── F1 产物契约 ──────────────────────────────────────────────────
+def test_F1_manifest_contract():
+    src = _src()
+    m = re.search(r"id:\s*'([^']+)'", src)
+    assert m, "缺 id"
+    pid = m.group(1)
+    assert re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*", pid), f"id 不合法: {pid}"
+    assert "." in pid, f"id 必须带命名空间: {pid}"
+
+    assert re.search(r"apiVersion:\s*1\b", src), "apiVersion 必须为 1"
+
+    pm = re.search(r"path:\s*'([^']+)'", src)
+    assert pm, "缺 routes[].path"
+    path = pm.group(1)
+    assert path.startswith("/") and path != "/", f"path 必须非根绝对路径: {path}"
+    assert ":" not in path and "*" not in path, f"path 必须静态: {path}"
+
+    assert "mount:" in src, "缺 mount"
+    assert "export default extension" in src, "缺 export default"
+
+
+# ── F2 不得 import 宿主内部模块 ─────────────────────────────────
+def test_F2_no_host_internal_import():
+    src = _src()
+    bad = re.findall(r"from\s+'(@/[^']+)'", src)
+    assert not bad, f"产物不得 import 宿主内部模块: {bad}"
+
+
+# ── F3 单位语义（本轮真实 bug）──────────────────────────────────
+def test_F3_paper_stats_units_are_percent():
+    """paper/stats 返回百分数；源码必须用「已百分数」格式化器而非 ×100。"""
+    src = _src()
+    # 必须存在专门处理「已是百分数」的格式化器
+    assert "fmtPctAlready" in src, "缺 fmtPctAlready：paper/stats 的 win_rate 已是百分数"
+    assert "fmtDrawdown" in src, "缺 fmtDrawdown：max_drawdown 是正数幅值"
+    # 胜率/回撤的渲染行不得再走 fmtPct（×100）
+    for field in ("st.win_rate", "st.max_drawdown"):
+        for ln in src.splitlines():
+            if field in ln and "kvBox" in ln:
+                assert "fmtPct(" not in ln, f"{field} 不得过 fmtPct（会二次×100）: {ln.strip()}"
+
+
+def test_F3_factor_trial_units_are_decimal():
+    """factor/trial 的 ic_win_rate / null_ratio 是 0-1 小数，必须走 fmtPct（×100）。"""
+    src = _src()
+    hits = [ln for ln in src.splitlines() if "r.ic_win_rate" in ln and "kvBox" in ln]
+    assert hits, "找不到 ic_win_rate 渲染行"
+    assert any("fmtPct(" in ln for ln in hits), "ic_win_rate 是小数，必须过 fmtPct"
+
+
+def test_F3_live_api_units_match_source():
+    """实测接口单位，若与源码假设不符立即失败（防上游改口径）。"""
+    st = _api(f"/api/paper/stats?account=acc_r47loop")
+    if st is None:
+        pytest.skip("TSP 不可达或账户不存在")
+    wr = st.get("win_rate")
+    mdd = st.get("max_drawdown")
+    if wr is not None:
+        assert 0 <= wr <= 100, f"win_rate 应为 0-100 百分数，实测 {wr}"
+    if mdd is not None:
+        assert 0 <= mdd <= 100, f"max_drawdown 应为 0-100 正数幅值，实测 {mdd}"
+
+
+# ── F4 后端分发逐位一致 ─────────────────────────────────────────
+def test_F4_served_bundle_sha_matches():
+    if not BUNDLE.is_file():
+        pytest.skip("页面包源不存在")
+    try:
+        with urllib.request.urlopen(f"{BASE}/api/ext-pages/{PACK_ID}/bundle.js", timeout=20) as r:
+            served = r.read()
+    except (urllib.error.URLError, TimeoutError):
+        pytest.skip("TSP 不可达")
+    local = hashlib.sha256(BUNDLE.read_bytes()).hexdigest()
+    remote = hashlib.sha256(served).hexdigest()
+    assert local == remote, f"分发产物与源不一致 local={local[:12]} remote={remote[:12]}"
+
+
+# ── F5 已启用 + 清单回填 ────────────────────────────────────────
+def test_F5_pack_enabled_and_manifest_filled():
+    packs = _api("/api/ext-pages")
+    if packs is None:
+        pytest.skip("TSP 不可达")
+    hit = next((p for p in packs if p.get("id") == PACK_ID), None)
+    assert hit is not None, f"{PACK_ID} 未安装"
+    assert hit.get("enabled") is True, "页面包未启用"
+    assert hit.get("label"), "label 未回填"
+    assert hit.get("path"), "path 未回填"
+    assert not hit.get("error"), f"宿主试载报错: {hit.get('error')}"
+
+
+# ── F6 导航与路由一致 ──────────────────────────────────────────
+def test_F6_navigation_route_consistent():
+    src = _src()
+    route_ids = re.findall(r"id:\s*'([^']+)',\s*\n\s*path:", src)
+    nav_route_ids = re.findall(r"routeId:\s*'([^']+)'", src)
+    assert nav_route_ids, "缺 navigation[].routeId"
+    for rid in nav_route_ids:
+        assert rid in route_ids, f"navigation 指向不存在的 route: {rid}"
+
+
+# ── F7 JS 语法必须可解析（ESM）─────────────────────────────────
+def test_F7_bundle_parses_as_esm():
+    if not BUNDLE.is_file():
+        pytest.skip("页面包源不存在")
+    tmp = HERE / "out" / "_hb_check.mjs"
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_bytes(BUNDLE.read_bytes())
+    p = subprocess.run(["node", "--check", str(tmp)], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, f"ESM 语法错误: {p.stderr[:400]}"

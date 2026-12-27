@@ -212,10 +212,57 @@ def c7_tests() -> None:
     m = re.search(r"(\d+) passed", tail)
     npass = int(m.group(1)) if m else 0
     ok = r.returncode == 0 and npass >= TEST_FLOOR
-    # ⑦ 只跑 hermes_bridge/tests（非 backend/tests 全量）→ 有已知缺口，不得判 PASS
+    # ⑦ 只跑 hermes_bridge/tests；TSP 核心 backend/tests 由 ⑦b 单独覆盖（默认不跑）。
+    # 两条都保留：⑦ 快（~12s），⑦b 慢（~14min）且需要基线比对。
     checkg("⑦ 核心功能未破坏", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{tail} / 下限 {TEST_FLOOR}（余量 {npass - TEST_FLOOR}，超下限即静默丢测试） / "
-           f"backend/tests 未纳入")
+           f"backend/tests 由 ⑦b 覆盖（默认未运行，见 ⑦b）")
+
+
+def c7b_backend_tests() -> None:
+    """⑦b TSP 核心（backend/tests）回归：零新增失败。
+
+    为什么单列：⑦ 只跑 hermes_bridge/tests，TSP 核心一行未测 —— 「核心功能未破坏」
+    这条其实没有证据。backend/tests 全量约 15 分钟且存在**上游既存失败**，
+    因此判定口径不是「全绿」，而是「**不得出现基线之外的新失败**」：
+      - 基线：`registry/backend_tests_baseline.json` 记录的 FAILED 用例 id 集合
+      - 本轮：实跑 backend/tests，解析 FAILED 行
+      - 判定：`当前 FAILED - 基线 FAILED` 非空 → FAIL；否则 PASS
+    默认不跑（闸门保持轻量）；`HB_BACKEND_TESTS=1` 时启用。
+    """
+    import os as _os
+    import subprocess
+
+    baseline_p = HERE / "registry" / "backend_tests_baseline.json"
+    if _os.environ.get("HB_BACKEND_TESTS") != "1":
+        checkg("⑦b TSP 核心回归", "PASS_WITH_GAPS",
+               "本轮未运行 backend/tests（需 HB_BACKEND_TESTS=1；全量约 15 分钟）"
+               f" / 基线文件存在={baseline_p.is_file()}")
+        return
+    if not baseline_p.is_file():
+        checkg("⑦b TSP 核心回归", "PASS_WITH_GAPS",
+               f"缺基线 {baseline_p.relative_to(HERE)}，无法区分「既有失败」与「新增回归」")
+        return
+
+    base = json.loads(baseline_p.read_text(encoding="utf-8"))
+    base_failed = set(base.get("failed_ids") or [])
+    env = {k: v for k, v in _os.environ.items()
+           if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP")}
+    env["TICK_HEAVY_MIN_AVAILABLE_BYTES"] = "0"
+    r = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
+        cwd=str(HERE.parent / "backend"), capture_output=True, text=True,
+        timeout=2400, env=env,
+    )
+    out = r.stdout or ""
+    failed = set(re.findall(r"^FAILED\s+(\S+)", out, flags=re.M))
+    tail = out.strip().splitlines()[-1] if out.strip() else ""
+    new_fail = sorted(failed - base_failed)
+    fixed = sorted(base_failed - failed)
+    ok = not new_fail
+    checkg("⑦b TSP 核心回归", "PASS" if ok else "FAIL",
+           f"{tail} / 基线失败 {len(base_failed)} 本轮 {len(failed)} / "
+           f"新增回归={new_fail or '无'} / 本轮转好={fixed or '无'}")
 
 
 def c8_no_fabrication() -> None:
@@ -1242,6 +1289,7 @@ def main() -> int:
     c5_factor_dict()
     c6_diff_explained()
     c7_tests()
+    c7b_backend_tests()
     c8_no_fabrication()
     c9_pit_causality()
     c10_acceptance_package()

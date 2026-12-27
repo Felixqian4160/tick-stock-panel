@@ -141,6 +141,23 @@ size = 29659 B   enabled = true   path = /hb-research
 
 `PASS: 23 tables / 1396 fields match parquet schema`（新增 4 张 ext 表）
 
+### 浏览器端到端渲染（本次补做，此前为未验证）
+
+用 camofox 浏览器实际打开 `http://127.0.0.1:3018/hb-research`（宿主 `auth/status` = 未启用认证，
+无需登录），逐个页签点击并读取渲染后的 DOM 文本：
+
+| 页签 | 实测渲染内容 |
+|---|---|
+| 因子库 | `共 1176 个因子（含内置+自定义）` + 分组分布 + 因子表 |
+| 因子库·因子值快照卡片 | `数据截止 2026-12-23 · 共 799 只 · 该因子非空 799 只`，默认因子 `uf_acad_l_ami`，含「最高 20 / 最低 20」两张表 |
+| 因子 IC·分组收益卡片 | `窗口 train_2020_2024：762 个因子`，表内 g1/g3/g5 年化与单调性均为真实数值（如 `uf_quan_amp_ratio_20d` g1 11.20% / g5 -3.24% / 单调性 -1.00） |
+| 策略候选 | `共 120 条候选，按样本外 Calmar 降序`，含 Calmar/CAGR/Sharpe/MDD/最差相位Calmar/p(vs_base)/p(vs_C20) |
+| 回测指标 | `共 149 条记录`，MDD 显示为 `-2.42%`（**不是 `--2.42%`**，单位修复生效） |
+| 模拟账户 | 账户概览 + 统计 + 净值曲线 13 个交易日 |
+
+截图留档：`out/r53_frontend_render/tabs_factorlib.png`、`out/r53_frontend_render/factor_values_card.png`
+（`out/` 被 gitignore，故此处登记路径；如需长期留存请另拷至受版本控制目录）。
+
 ## 五、复现命令
 
 ```bash
@@ -168,8 +185,13 @@ TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_accepta
 
 ## 七、覆盖局限（未验证，不得写成通过）
 
-- 前端仅在 **API 与源码层**验证：分发 sha 一致、数据端点非空、bundle 语法通过、
-  无宿主内部 import。**未做浏览器端到端渲染验证**（未截图/未驱动浏览器）。
+- 前端已验证到 **API 层 + 源码层 + 浏览器渲染层**：分发 sha 一致、数据端点非空、
+  bundle 语法通过、无宿主内部 import，并且用 camofox 实际打开页面逐页签读取渲染后的 DOM
+  （见上表）。**仍未验证**：交互式操作（切换因子下拉后的重新请求、窗口选择器切换、
+  大数据量下的滚动性能）与视觉样式回归。
+- 该浏览器检查**未纳入机器判据**（判据运行环境不一定有 camofox，纳入会让闸门依赖浏览器）。
+  因此它是「一次性证据」，不是「每次都能复跑的判据」；若日后要求长期回归，需单独建
+  带 skip 语义的可选检查。
 - `hb_factor_values` 只是**最新交易日**快照，不是全历史面板；历史因子值仍无前端通道。
 - `hb_backtest_runs` 是 `data/backtest_runs/*.json` 的静态快照，
   宿主机上新跑的回测**不会自动出现在表里**，需重跑发布脚本。

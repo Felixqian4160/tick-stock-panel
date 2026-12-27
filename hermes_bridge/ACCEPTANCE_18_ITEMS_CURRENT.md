@@ -210,7 +210,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 端到端扰动层**只覆盖 109/762 因子列**，其余 653 条未验证；财务 PIT 由既有回归测试兜底，未在本轮重做 |
 | ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | **T+1 / 涨跌停排队 / 停牌顺延 / 分红送转 均未验证**（回放口径恒通过 ≠ 验证通过）；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | **已注册 cron（weekdays 09:05，id=235a1c935bd0）且调度器实测触发成功（`contract_rc=0`、1556 passed）**；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与一张图片） |
-| ㉗ R49 TSP 前端 | PASS | 见 `R53_FRONTEND_DATA_AVAILABILITY.md`：四张只读快照表经 Open API 发布（`hb_factor_values` 799×545、`hb_factor_eval` 2286、`hb_candidates` 120、`hb_backtest_runs` 149）；判据 `data_gaps` 由硬编码改为逐项实测 + 反例测试。**覆盖局限**：未做浏览器端到端渲染验证 |
+| ㉗ R49 TSP 前端 | PASS | 见 `R53_FRONTEND_DATA_AVAILABILITY.md`：四张只读快照表经 Open API 发布（`hb_factor_values` 799×545、`hb_factor_eval` 2286、`hb_candidates` 120、`hb_backtest_runs` 149）；判据 `data_gaps` 由硬编码改为逐项实测 + 反例测试；已用 camofox 浏览器逐页签实测渲染（因子库/因子值快照/分组收益/策略候选/回测指标/模拟账户全部有真实数据）。**覆盖局限**：浏览器检查是一次性证据未纳入机器判据（闸门不依赖浏览器）；交互式操作与视觉样式回归未验证 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | **已注册 cron（weekdays 16:00，id=4b156a58f18f）且调度器实测触发成功**；**首次「到点自动触发」尚未发生**（2026-12-28 16:00）；阈值在真实极端行情下的误报率未测 |
 | ㉙ R51 数据源台账 | PASS_WITH_GAPS | 真实 failover 故障未验证（仅反例测试）；**多源同字段数值层对拍缺失** |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 `vs_C20_oos_p`，R34–R43 用 `vs_base_oos_p`）→ 该轮判据按纪律标 PASS_WITH_GAPS；两种口径结果：主口径拒绝 10 条（crit_p=0.00548）、全 vs_base 口径拒绝 0 条 |

@@ -33,6 +33,9 @@ PROJECT = HERE.parent
 #   FAIL             任一硬约束违反
 # 禁止把 PASS_WITH_GAPS / PARTIAL 写成 PASS；同类 bug 复发未修不得 PASS。
 GRADES = ("PASS", "PASS_WITH_GAPS", "PARTIAL", "FAIL")
+# ⑦ 测试条数下限：必须是「当前实测条数」而不是宽松的旧值 —— 旧值 1300 相对 1550 实测
+# 允许静默丢 250 条测试而仍判通过，等于判据宽于验收。上调后余量 50 条。
+TEST_FLOOR = 1500
 
 results: list[tuple[str, str, str]] = []
 
@@ -203,9 +206,11 @@ def c7_tests() -> None:
     tail = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
     m = re.search(r"(\d+) passed", tail)
     npass = int(m.group(1)) if m else 0
-    ok = r.returncode == 0 and npass >= 1300
+    ok = r.returncode == 0 and npass >= TEST_FLOOR
     # ⑦ 只跑 hermes_bridge/tests（非 backend/tests 全量）→ 有已知缺口，不得判 PASS
-    checkg("⑦ 核心功能未破坏", "PASS_WITH_GAPS" if ok else "FAIL", tail or r.stderr[-200:])
+    checkg("⑦ 核心功能未破坏", "PASS_WITH_GAPS" if ok else "FAIL",
+           f"{tail} / 下限 {TEST_FLOOR}（余量 {npass - TEST_FLOOR}，超下限即静默丢测试） / "
+           f"backend/tests 未纳入")
 
 
 def c8_no_fabrication() -> None:
@@ -843,7 +848,7 @@ def c26_r48_sync() -> None:
            f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
            f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
-           f"路径={path_mark}（变更→影响评估→契约→适配 未演练；cron 未接）")
+           f"路径={path_mark}（变更→影响评估→契约→适配 未演练；cron 未注册：审批卡片超时未保存，启动器已交付）")
 
 
 def c27_r49_frontend() -> None:
@@ -944,11 +949,11 @@ def c28_r50_monitor() -> None:
                 capture_output=True, text=True, timeout=180)
     self_ok = r.returncode == 0
     ok = no_llm and read_only and th_ok and future_ok and blind_spot_ok and self_ok
-    # 档位：cron 未接 → 无真实调度验证，固定 PASS_WITH_GAPS
+    # 档位：cron 未注册 → 无真实调度验证，固定 PASS_WITH_GAPS
     checkg("㉘ R50 监控门控", "PASS_WITH_GAPS" if ok else "FAIL",
            f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
            f"时间不可逆={future_ok} / 账户失败不静默={blind_spot_ok} / 自检rc={r.returncode} / "
-           f"cron未接：手动可跑，未构成实时自动监控（无真实调度验证）")
+           f"cron未注册（审批卡片超时未保存）：启动器已交付并手动验证，未构成实时自动监控（无真实调度验证）")
 
 
 def c29_r51_datasource() -> None:

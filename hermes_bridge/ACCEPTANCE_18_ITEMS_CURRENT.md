@@ -4,7 +4,7 @@
 > 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（30 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
 
 **本轮验收结果（审计更正后口径）：PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
-**测试：1535 passed / 5 skipped**
+**测试：1550 passed / 5 skipped**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
 
 > ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。
@@ -27,12 +27,12 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | 依据 |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1535），未跑 `backend/tests` |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1550），未跑 `backend/tests` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
 | ㉕ R47 闭环 | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证；整手容量下实际暴露 71.44% |
-| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未接 |
+| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未注册（审批卡片超时未保存；启动器已交付并手动验证） |
 | ㉗ R49 前端 | **PARTIAL** | 「回测指标」取不到数据、「分组收益」未实现、「策略候选」空缓存 |
-| ㉘ R50 监控 | PASS_WITH_GAPS | cron 未接：手动可跑，未构成实时自动监控 |
+| ㉘ R50 监控 | PASS_WITH_GAPS | cron 未注册（审批卡片超时未保存；启动器已交付并手动验证）：未构成实时自动监控 |
 | ㉙ R51 数据源 | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 vs_C20、R34–R43 用 vs_base）→ 按纪律降档；两口径结果：主口径拒绝 10 条、全 vs_base 拒绝 0 条 |
 
@@ -202,12 +202,12 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | gap（同条进入本清单） |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1535），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限 1300 低于当前值，允许静默丢失约 235 条测试 |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1550），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限已由 1300 上调至 **1500**（余量 50 条，防止静默丢测试） |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 端到端扰动层**只覆盖 109/762 因子列**，其余 653 条未验证；财务 PIT 由既有回归测试兜底，未在本轮重做 |
 | ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | **T+1 / 涨跌停排队 / 停牌顺延 / 分红送转 均未验证**（回放口径恒通过 ≠ 验证通过）；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
-| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径（behind 0、changed_files=[]、impact={}）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路从未演练**；cron 未接 |
+| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径（behind 0、changed_files=[]、impact={}）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路从未演练**；cron 未注册（审批卡片超时未保存；启动器已交付并手动验证） |
 | ㉗ R49 TSP 前端 | **PARTIAL** | 「回测指标」页签**取不到数据**（宿主 api 未暴露 backtest runs 端点）；「分组收益」**未实现**（源码 0 处出现）；「策略候选」页签当前为空缓存 —— 实际仅 4/7 类数据可查 |
-| ㉘ R50 监控门控 | PASS_WITH_GAPS | **cron 未接：手动可跑，未构成实时自动监控**；无真实调度验证；阈值在真实极端行情下的误报率未测 |
+| ㉘ R50 监控门控 | PASS_WITH_GAPS | **cron 未注册（审批卡片超时未保存；启动器已交付并手动验证）：未构成实时自动监控**；无真实调度验证；阈值在真实极端行情下的误报率未测 |
 | ㉙ R51 数据源台账 | PASS_WITH_GAPS | 真实 failover 故障未验证（仅反例测试）；**多源同字段数值层对拍缺失** |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 `vs_C20_oos_p`，R34–R43 用 `vs_base_oos_p`）→ 该轮判据按纪律标 PASS_WITH_GAPS；两种口径结果：主口径拒绝 10 条（crit_p=0.00548）、全 vs_base 口径拒绝 0 条 |
 
@@ -309,6 +309,13 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | 事件队列 | `out/r50_events.jsonl`（append-only） |
 | 时间锁拒绝日志 | 门控读取带 `data_date`；`future_dated_data` 分支存在并判 `crit`（测试 M6 构造未来日期验证） |
 | **不产出调参建议** | 是（测试 M8 禁 `suggested_param`/`tune`/`reoptimize` 等字段） |
+| 启动器（已交付并手动验证） | `~/.hermes/profiles/buffett/scripts/hb_r50_monitor_gate.py`：只做「路径 + 解释器 + 心跳 + 输出裁剪」，判定逻辑仍在项目内 `scripts/r50_monitor_gate.py`。实跑输出 `1 个事件 / [info] cash_idle: 连续 13 个净值日空仓且持有现金 1,000,000`，rc=0 |
+| 启动器（R48 同步） | `hb_r48_daily_sync.py`：上游无变更且契约测试 rc=0 时**静默**（实跑零输出，rc=0） |
+| 心跳（用于验收「是否已定时触发」） | `hermes_bridge/out/cron_heartbeat.jsonl`，每次运行追加一行（job/at/rc/note）；两次手动实跑均写入成功 |
+| **是否已定时触发** | **否** —— Hermes cron 注册在审批卡片环节**超时未保存**（两个任务各等 2 分钟无响应），按「do not retry」规则未重试；启动器已就绪，待用户批准卡片后再注册 |
+
+> 结论：本项仍为 **PASS_WITH_GAPS**。缺口 = 「已注册定时触发」这一子项未完成（不是脚本不可用），
+> 措辞保持「手动可跑，未构成实时自动监控」。
 
 ## 第 17 项 —— Hermes 数据源记录
 

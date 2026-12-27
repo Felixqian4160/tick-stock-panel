@@ -3,8 +3,8 @@
 > 项目：`/media/felix/f/quant/tsp/tick-stock-panel`（TSP）
 > 分支：`feature/r28-build-optimize`
 > 机器判据：`hermes_bridge/scripts/r32_acceptance_check.py`（**30 项；FAIL→1，存在缺口/部分交付→2，全 PASS→0**）
-> 测试：`hermes_bridge` 全量 **1535 passed / 5 skipped**
-> wiki：**108 源 md**（13 主题页）
+> 测试：`hermes_bridge` 全量 **1550 passed / 5 skipped**
+> wiki：**109 源 md**（13 主题页）
 > 核心生产 LOC：**135,535**（`backend/app/`，本轮**未改 TSP 核心一行**）
 > 本报告不含时钟字段；数字全部来自本轮工具实测输出。
 
@@ -17,12 +17,12 @@
 | 项 | 原口径 | 更正后 | 依据 |
 |---|---|---|---|
 | 验收总计 | 30/30 PASS | **PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0**（退出码 2） | 判据改为四档分级 |
-| ⑦ 核心功能未破坏 | PASS | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1535），未跑 `backend/tests` |
+| ⑦ 核心功能未破坏 | PASS | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1550），未跑 `backend/tests`；下限 1300→1500 |
 | ⑨ 未来函数/PIT | PASS | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
 | ㉕ R47 闭环 | PASS | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证 |
-| ㉖ R48 每日同步 | PASS | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未接 |
+| ㉖ R48 每日同步 | PASS | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未注册（审批卡片超时未保存；启动器已交付并手动验证） |
 | ㉗ R49 前端 | PASS | **PARTIAL** | 「回测指标」取不到数据、「分组收益」未实现、「策略候选」空缓存 |
-| ㉘ R50 监控 | PASS | PASS_WITH_GAPS | cron 未接：手动可跑，未构成实时自动监控 |
+| ㉘ R50 监控 | PASS | PASS_WITH_GAPS | cron 未注册（审批卡片超时未保存；启动器已交付并手动验证）：未构成实时自动监控 |
 | ㉙ R51 数据源 | PASS | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
 | ㉚ R52 搜索日志 | PASS（「全局 BH 0 条显著」） | **PASS_WITH_GAPS，且结论被推翻** | 全局 BH 此前根本没执行（p 值字段名错配）；修复后 **n_with_p_value=120、拒绝 10 条**；因**混用 vs_base/vs_C20 基线**，按【多重比较基线一致性】降为 PASS_WITH_GAPS |
 
@@ -96,7 +96,7 @@
    硬约束下，达标需要 Sharpe **9.71**，而 120 条实测最高 Sharpe **1.390**。**目标不降**，已列
    扩展路径。
 
-3. **30 条判据 + 1535 测试 + 108 篇 wiki**：机器可核对；未达标项如实列，12 个 bug 全部
+3. **30 条判据 + 1550 测试 + 109 篇 wiki**：机器可核对；未达标项如实列，12 个 bug 全部
    有回归测试（含审计查出的 B10 全局 BH 空集、B11 卖出侧时间锁未调用、B12 账户 API 失败静默）。
 
 ---
@@ -501,9 +501,9 @@ D6 PIT 校验 / D7 schema 与边界声明完整。
 | 11 | 未达标项表 | 7 条（含距离与帕累托判断） | ✅ |
 | 12 | 覆盖局限声明 | 12 条未验证 / 未覆盖 | ✅ |
 | 13 | TSP 前端可用性 | R49（5 页签，camofox 实测） | ✅（回测指标/分组收益缺） |
-| 14 | 每日 TSP 同步记录 | R48（上游无变更，behind 0） | ✅（cron 未接） |
+| 14 | 每日 TSP 同步记录 | R48（上游无变更，behind 0） | ✅（启动器已交付；cron 未注册） |
 | 15 | 闭环模拟交易记录 | R47（9 买 9 卖，+10.89%，时间不可逆双向） | ✅ |
-| 16 | 实时监控记录 | R50（门控 1 info 事件，self-test OK） | ✅（cron 未接） |
+| 16 | 实时监控记录 | R50（门控 1 info 事件，self-test OK） | ✅（启动器已交付；cron 未注册） |
 | 17 | Hermes 数据源记录 | R51（3 源，source_authority 裁决） | ✅ |
 | 18 | 搜索日志与多重比较报告 | R52（120 条，全局 n_with_p_value=0） | ✅ |
 
@@ -658,7 +658,7 @@ export TICK_HEAVY_MIN_AVAILABLE_BYTES=0
 # 1) 机器判据（30 项，非零退出即失败）
 ../backend/.venv/bin/python scripts/r32_acceptance_check.py
 
-# 2) 全量测试（1535 passed / 5 skipped）
+# 2) 全量测试（1550 passed / 5 skipped）
 ../backend/.venv/bin/python -m pytest tests -q
 
 # 3) 各轮产物重生成
@@ -684,7 +684,7 @@ curl -s -X PUT http://127.0.0.1:3018/api/ext-pages/hb_research/enabled \
 
 ## 一句话结论
 
-**18 项验收包全部有本轮产物；30 条机器判据在审计更正后为 PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0（退出码 2，不得宣称全绿），1535 测试通过，108 篇 wiki；
+**18 项验收包全部有本轮产物；30 条机器判据在审计更正后为 PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0（退出码 2，不得宣称全绿），1550 测试通过，109 篇 wiki；
 收益 10× 未达成（最高 Calmar 2.2175，差 6.0×）且已给出结构性证据与不降目标的扩展路径；
 审计查出的 3 个实质缺陷（R52 全局 BH 从未执行、R47 卖出侧时间锁从未被调用、R50 账户 API 失败被静默吞掉）已全部修复并加测试锁死，
 其中 R52 修复后按主判据口径实际拒绝 10 条（crit_p=0.00548）——原「0 条显著」的结论作废。**

@@ -162,3 +162,45 @@ def test_M9_drawdown_boundary():
     assert classify(-0.149) == "warn"
     assert classify(-0.15) == "crit"
     assert classify(-0.30) == "crit"
+
+
+# ── M10 账户 API 失败不得静默（B8 同类盲区）─────────────────────
+def test_M10_accounts_api_failure_is_not_silent(monkeypatch, tmp_path):
+    """api() 返回 None 时不得折叠成「0 个账户」静默退出——必须出事件。
+
+    背景：曾出现 n_accounts=0 静默（api 瞬时失败被 `or []` 吞掉），与 B8
+    「未验证当通过」同形状。修法：出 accounts_api_unavailable 事件 + diag 标记。
+    """
+    def fake_api(path, timeout=15.0):
+        if path == "/health":
+            return {"status": "ok", "version": "0.5.3"}
+        if path == "/api/paper/accounts":
+            return None                      # 失败
+        if path == "/api/screener/trading-dates":
+            return {"available_dates": [str(date.today())]}
+        return None
+
+    monkeypatch.setattr(gate, "api", fake_api)
+    monkeypatch.setattr(gate, "OUT", tmp_path)
+    rc = gate.run(verbose=False)
+    assert rc == 0
+    d = json.loads((tmp_path / "r50_monitor_latest.json").read_text(encoding="utf-8"))
+    kinds = [e["kind"] for e in d["events"]]
+    assert "accounts_api_unavailable" in kinds, f"账户 API 失败必须出事件，实得 {kinds}"
+    assert d["diagnostics"].get("accounts_api_ok") is False
+    # 反向：正常返回空账户列表时不得报该事件（不能把合法空当失败）
+    def fake_api_ok(path, timeout=15.0):
+        if path == "/health":
+            return {"status": "ok", "version": "0.5.3"}
+        if path == "/api/paper/accounts":
+            return {"accounts": []}
+        if path == "/api/screener/trading-dates":
+            return {"available_dates": [str(date.today())]}
+        return None
+
+    monkeypatch.setattr(gate, "api", fake_api_ok)
+    gate.run(verbose=False)
+    d2 = json.loads((tmp_path / "r50_monitor_latest.json").read_text(encoding="utf-8"))
+    kinds2 = [e["kind"] for e in d2["events"]]
+    assert "accounts_api_unavailable" not in kinds2, f"合法空账户列表不得误报，实得 {kinds2}"
+    assert d2["diagnostics"].get("accounts_api_ok") is True

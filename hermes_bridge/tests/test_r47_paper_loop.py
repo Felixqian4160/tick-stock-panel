@@ -30,10 +30,12 @@ from r47_paper_loop import TimeLock  # noqa: E402
 
 
 def _res():
-    p = OUT / "r47_paper_loop.json"
-    if not p.is_file():
-        pytest.skip("闭环未跑")
-    return json.loads(p.read_text(encoding="utf-8"))
+    """优先读 v2（卖出侧时间锁修复后重跑）；v1 保留为历史证据。"""
+    for name in ("r47_paper_loop_v2.json", "r47_paper_loop.json"):
+        p = OUT / name
+        if p.is_file():
+            return json.loads(p.read_text(encoding="utf-8"))
+    pytest.skip("闭环未跑")
 
 
 # ── L1：时间锁语义（纯单元，不依赖产物）────────────────────────────
@@ -101,11 +103,12 @@ def test_L6_gap_explained_by_exposure():
     d = _res()
     if d["mode"] != "submit":
         pytest.skip("dry-run 产物")
+    bt_ref = (d.get("backtest_reference") or {}).get("pct")
+    if bt_ref is None:
+        pytest.skip("v1 旧产物无 backtest_reference 字段（判据已改为读产物，不再硬编码）")
     nav0 = d["nav_series"][0]
     exposure = float(nav0["mv"]) / 1_000_000.0
-    # 同口径满仓回测（等权、含 0.0014 往返）由独立计算得出，写死为基线
-    bt_full = 0.1498
-    scaled = bt_full * exposure
+    scaled = float(bt_ref) * exposure
     paper_ret = float(d["nav_series"][-1]["nav"]) / 1_000_000.0 - 1.0
     assert abs(paper_ret - scaled) < 0.01, (
         f"差异未被暴露解释：paper {paper_ret:.4%} vs 暴露缩放 {scaled:.4%}")
@@ -119,3 +122,43 @@ def test_L7_caveats_disclosed():
     assert "T+1" in c, "必须披露 T+1 未验证"
     assert "created_at" in c, "必须披露 created_at 是回放时刻"
     assert "raw_open" in c, "必须披露成交价语义"
+
+
+# ── L8：卖出侧时间锁必须真的被调用（B11 回归）────────────────────
+def test_L8_sell_side_timelock_is_exercised():
+    """decision2 若为 0/0，语义是「没有任何数据经过时间锁」= 没检查，不是通过。
+
+    B11：sell_lock 构造后从未 check()，判据却把它当「零泄漏」放行。
+    修复后要求：卖出锁至少接受 1 条（卖出决策数据）且至少拒绝 1 条（反向控制），
+    并且独立字段 timelock_decision2_negative_control 存在且 rejected=True。
+    """
+    d = _res()
+    if d["mode"] != "submit":
+        pytest.skip("dry-run 产物")
+    tl2 = d.get("timelock_decision2") or {}
+    if not tl2:
+        pytest.skip("v1 旧产物无卖出侧时间锁记录")
+    assert (tl2.get("n_accepted") or 0) >= 1, (
+        f"卖出侧时间锁未被喂数据（{tl2}）→ 0/0 不能算通过")
+    assert (tl2.get("n_rejected") or 0) >= 1, f"卖出侧反向控制缺失（{tl2}）"
+    nc2 = d.get("timelock_decision2_negative_control") or {}
+    assert nc2.get("rejected") is True and nc2.get("accepted") is False, (
+        f"卖出侧越界数据必须被拒，实得 {nc2}")
+
+
+def test_L8_source_has_sell_lock_check():
+    """源码级：sell_lock 必须出现在 check( 调用里（防止再次构造即忘）。"""
+    src = (HERE / "scripts" / "r47_paper_loop.py").read_text(encoding="utf-8")
+    assert "sell_lock.check(" in src, "sell_lock 构造后必须调用 check()"
+
+
+# ── L9：单次模拟结果不得进入收益目标证据链（硬规则）──────────────
+def test_L9_single_run_not_performance_evidence():
+    d = _res()
+    c = " ".join(d.get("caveats") or [])
+    assert "不得用于任何收益目标" in c, (
+        "必须显式声明：单次模拟结果不得用于任何收益目标达成声明")
+    bt = d.get("backtest_reference") or {}
+    if bt:
+        assert "不是收益目标证据" in str(bt.get("note") or ""), (
+            "backtest_reference 必须标注不是收益目标证据")

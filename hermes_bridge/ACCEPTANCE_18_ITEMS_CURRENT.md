@@ -1,26 +1,43 @@
 # 18 项验收包汇总（本轮闭环）
 
 > 分支 `feature/r28-build-optimize`。这是**本轮**的 18 项汇总，每项都有本轮产物与机器判据。
-> 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（30 项，非零退出即失败）。
+> 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（30 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
 
-**本轮验收结果：30/30 PASS（含 18 项对应的全部判据）**
-**测试：1527 passed / 5 skipped**
+**本轮验收结果（审计更正后口径）：PASS 23 / PASS_WITH_GAPS 6 / PARTIAL 1 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
+**测试：1528 passed / 5 skipped**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
+
+> ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。
+> 现已改为四档分级，降级明细见第 1 项与第 11 项。**「30/30」这一表述已作废。**
 
 ---
 
 ## 第 1 项 —— 验收判据脚本入库
 
-`hermes_bridge/scripts/r32_acceptance_check.py`，**30 项判据**（①–㉚），任一项不达标即非零退出。
+`hermes_bridge/scripts/r32_acceptance_check.py`，**30 项判据**（①–㉚），四档分级：
+FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出 0。
 本轮新增 ㉕–㉚（对应 R47–R52）。实测输出：
 
 ```
-30/30 项通过
+共 30 项：PASS 23 / PASS_WITH_GAPS 6 / PARTIAL 1 / FAIL 0
+（存在已披露缺口 / 部分交付：不得对外宣称「全绿」）
 ```
+
+降级明细（审计后）：
+
+| 判据 | 档位 | 依据 |
+|---|---|---|
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1528），未跑 `backend/tests` |
+| ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
+| ㉕ R47 闭环 | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证 |
+| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未接 |
+| ㉗ R49 前端 | **PARTIAL** | 「回测指标」取不到数据、「分组收益」未实现、「策略候选」空缓存 |
+| ㉘ R50 监控 | PASS_WITH_GAPS | cron 未接（无真实调度验证） |
+| ㉙ R51 数据源 | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
 
 其中三条是**纪律性闸门**（不是功能检查）：
 - ㉗ 禁止把「服务不可达/无法验证」当通过（本轮踩过，见第 8 项 bug B8）
-- ㉚ 目标不得降级（`oos_calmar_target` 恒 13.30、基线 1.3297）
+- ㉚ 目标不得降级（`oos_calmar_target` 恒 13.30、基线 1.3297）；且必须 `status=executed` 且 `n_with_p_value>0` 才算真的做了全局 BH
 - ㉔ 结论措辞闸（H0 不支持时不得写「结构性不可达」）
 
 ## 第 2 项 —— 基线候选指标表
@@ -49,7 +66,9 @@
 | 最高 | **2.2175（R44 · H08_buyback_boost）**，仅为目标的 1/6 |
 | 命中 10× 目标 | **0** |
 | 多重比较校正（各轮内部 BH） | 见 `per_round_correction` |
-| **全局 BH(q=0.10) 校正后显著** | **0 条** |
+| **全局 BH(q=0.10)：有 p 值条数** | **120**（此前误报 0 —— 字段名错配，见第 8 项 B10） |
+| **全局 BH：校正后拒绝条数（主判据口径）** | **10 条**（crit_p=0.00548；集中在 R45 行业权重上限与 R41 规模中性，最高 Calmar 仅 1.9801，仍远低于 13.30） |
+| **全局 BH：口径敏感性（120 条统一用 vs_base）** | **0 条** —— 两种口径必须同时报告 |
 
 各轮代表候选（10 条，含本轮引用口径）：
 
@@ -126,6 +145,9 @@
 | **B7 M1 判定误报** | 报「命中 llm」，脚本不调 LLM | 整份源码 grep 命中文档串「不调 LLM」 | `test_M1_no_llm_client` | `pytest tests/test_r50_monitor_gate.py -q` |
 | **B8 未验证被当通过**（最严重） | ㉗ 显示「服务不可达（分项未验证）」却 PASS，而 ① 报 status=ok | ① 用扩展 id `hb.research` 拼 URL → 后端 `_VALID_ID` 拒 → **HTTP 400**，被宽 `except` 吞掉，且判定写成 `served_ok is not False`（None 也算过） | `test_F8_store_id_url_works_extension_id_url_400` / `test_F9_acceptance_check_fails_on_unverifiable` | 同上 |
 | **B9 批量替换误伤变量** | `NameError: winre is not defined` | 我用 `_re.`→`re.` 批量替换，误伤已有变量 `win_re.`（含子串 `_re.`） | 由 `test_F9` 的「必须用 store_id」与 30 项全跑覆盖 | `python scripts/r32_acceptance_check.py` |
+| **B10 R52 全局 BH 空集假象**（最严重，审计查出） | 产物写「校正后 0 条显著」，实际全局 BH 从未执行 | 脚本读 `p_value`，源产物字段是 `vs_base_oos_p` / `vs_C20_oos_p` → 120 条 p 值全被丢 → `n_with_p_value=0`，BH 在空集上跑 | `test_S6_global_correction_coverage`（已加强） | `python scripts/r52_search_log.py` → `status=executed, n_with_p_value=120, n_reject=10` |
+| **B11 R47 卖出侧时间锁从未调用** | decision2 显示「接受 0 / 拒绝 0」却判通过 | `sell_lock` 构造后无任何 `check()`；0/0 是「没检查」不是「零泄漏」 | `test_L8_sell_side_timelock_is_exercised` / `test_L8_source_has_sell_lock_check` | 见 `out/r47_paper_loop_v2.json`：卖出锁 1 接 1 拒 |
+| **B12 R50 账户 API 失败被静默吞掉** | `n_accounts=0` 时无事件、rc=0 静默退出 | `api()` 返 None 被 `(api(...) or {}).get("accounts") or []` 折叠成空列表 | `test_M10_accounts_api_failure_is_not_silent`（正反双向） | `python scripts/r50_monitor_gate.py --self-test` |
 
 ## 第 9 项 —— 数据正确性指标
 
@@ -162,7 +184,7 @@
 | 未达标 | 现状 | 原因 | 证据 | 帕累托判断 | 下一步扩展路径 |
 |---|---|---|---|---|---|
 | **收益 10× 未达成** | 最高 OOS Calmar **2.2175**，目标 **13.30**，差 **6.0×** | 12 轮 120 条全落 1.30–2.22 窄带；R46 实测 CV=0.1715 > 0.15（H0 不支持） | `out/r52_search_log.json`、`out/r46_bound_results.json` | **目标冲突，非未努力**：MDD 不劣化为硬约束下，Calmar 提升只能靠 CAGR 或压 MDD；R46 算出达标需 CAGR 80.06% / σ 8.25% / **Sharpe 9.71**，实测 Sharpe max 1.390（差 7.0×） | **不降目标**。已预注册扩展路径：① 分钟级数据（当前网络级阻塞）② 另类数据（用户已说可用免费源爬取）③ 预注册新判据 |
-| **全局 BH 校正后 0 条显著** | 120 条无一条通过校正 | 真实效应太小，无法在多比较下存活 | `global_correction.n_reject = 0` | **正确性优先**：不把假阳性当成果 | 若未来出现 p<1e-4 的候选再评估 |
+| **全局 BH 校正后拒绝 10 条（非「0 条显著」）** | 主判据口径下 120 条里有 10 条通过 FDR | 此前脚本读错 p 值字段名（`p_value` vs `vs_base_oos_p`/`vs_C20_oos_p`），全局 BH 在空集上跑，输出「0 条显著」是假象 | `global_correction.status=executed, n_with_p_value=120, n_reject=10, crit_p=0.00548`；敏感性：全 vs_base 口径 0 条 | **正确性优先**：先修字段名再谈显著性；两口径并存全部报告 | 10 条中最高 Calmar 1.9801，仍远低于 13.30，不构成达标；若未来出现 p<1e-4 且 Calmar 接近目标再评估 |
 | **分钟级数据不可用** | 路径阻塞 | akshare 6 次 `ConnectionError`；TSP `sync_minute` 403 权限 | R46 探测记录 | 环境依赖 | 需 Tushare Pro+ 权限或换数据源 |
 | **Hermes Cron 未接入**（R48/R50） | 脚本可跑、支持静默 | **边界冲突**：cron `script` 要求脚本在 `~/.hermes/profiles/buffett/scripts/`，超出「只改本项目目录」边界 | `--quiet`/`--self-test` 实测通过 | 边界优先，不越界 | 启动器命令已写进各轮 §11，等钱先生放行 |
 | **前端「回测指标」页签取不到数据** | 显示兜底提示 | 宿主 api 未暴露 backtest runs 端点 | R49 §11 | 宿主 API 覆盖面 | 查 `docs/page-sdk.md` 是否有通用 request 通道 |
@@ -290,8 +312,10 @@
 | 命中 10× 目标 | **0** |
 | MDD 不劣化通过 | **69** |
 | 两者同时满足 | **0** |
-| **全局 BH(q=0.10) 校正后显著** | **0 条** |
-| 假阳性期望 | 若全为真零假设，约 **6.0 条**会因随机性 p<0.05 |
+| **全局 BH(q=0.10)：有 p 值条数** | **120** |
+| **全局 BH：校正后拒绝（主判据口径）** | **10 条**（crit_p=0.00548） |
+| **全局 BH：口径敏感性（全 vs_base）** | **0 条** |
+| 假阳性期望 | 若全为真零假设，约 **6.0 条**会因随机性 p<0.05（**理论上限，不是已执行校正的结果**） |
 | holdout 警告 | 已写入产物：**任何「可用」结论必须在未参与搜索的 holdout 上验证后才能合入** |
 | 证伪分级 | 已写入产物：单次失败只记 **path 级**；同路径多次独立失败才可升级；因子/方向级需多路径独立证据。**本脚本不执行任何升级判定** |
 | 尝试次数≠业绩 | 已写入产物 |

@@ -185,7 +185,16 @@ def run(verbose: bool = False) -> int:
     diag: dict = {"checked_at": now.isoformat(), "thresholds": TH}
 
     check_service(events, diag)
-    accounts = (api("/api/paper/accounts") or {}).get("accounts") or []
+    acc_resp = api("/api/paper/accounts")
+    if acc_resp is None:
+        # 不许把「读不到」当成「0 个账户」静默放过（B8 同类：未验证当通过）
+        events.append({"kind": "accounts_api_unavailable", "severity": "warn",
+                       "detail": "GET /api/paper/accounts 失败（api 返回 None），无法检查模拟账户"})
+        diag["accounts_api_ok"] = False
+        accounts = []
+    else:
+        diag["accounts_api_ok"] = True
+        accounts = acc_resp.get("accounts") or []
     diag["n_accounts"] = len(accounts)
     for a in accounts:
         acc_id = a.get("id") or a.get("account_id")

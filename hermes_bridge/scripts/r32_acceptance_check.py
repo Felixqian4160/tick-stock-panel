@@ -26,11 +26,25 @@ import polars as pl
 HERE = Path(__file__).resolve().parents[1]
 PROJECT = HERE.parent
 
-results: list[tuple[str, bool, str]] = []
+# 四档分级：判据口径不得宽于验收标准。
+#   PASS             验收标准全部满足，无已知缺口
+#   PASS_WITH_GAPS   验收动作已执行且通过，但存在已披露的已知缺口 / 未演练路径
+#   PARTIAL          验收项只有部分子标准通过
+#   FAIL             任一硬约束违反
+# 禁止把 PASS_WITH_GAPS / PARTIAL 写成 PASS；同类 bug 复发未修不得 PASS。
+GRADES = ("PASS", "PASS_WITH_GAPS", "PARTIAL", "FAIL")
+
+results: list[tuple[str, str, str]] = []
+
+
+def checkg(name: str, grade: str, detail: str) -> None:
+    assert grade in GRADES, f"非法档位 {grade}"
+    results.append((name, grade, detail))
 
 
 def check(name: str, ok: bool, detail: str) -> None:
-    results.append((name, bool(ok), detail))
+    """二元快捷：ok → PASS，否则 FAIL。有已知缺口的判据必须显式用 checkg。"""
+    checkg(name, "PASS" if ok else "FAIL", detail)
 
 
 def c1_service(skip: bool) -> None:
@@ -190,7 +204,8 @@ def c7_tests() -> None:
     m = re.search(r"(\d+) passed", tail)
     npass = int(m.group(1)) if m else 0
     ok = r.returncode == 0 and npass >= 1300
-    check("⑦ 核心功能未破坏", ok, tail or r.stderr[-200:])
+    # ⑦ 只跑 hermes_bridge/tests（非 backend/tests 全量）→ 有已知缺口，不得判 PASS
+    checkg("⑦ 核心功能未破坏", "PASS_WITH_GAPS" if ok else "FAIL", tail or r.stderr[-200:])
 
 
 def c8_no_fabrication() -> None:
@@ -238,10 +253,12 @@ def c9_pit_causality() -> None:
     pairs, bad = pair_grid_runs(grid.get("runs", []))
     grid_ok = bool(pairs) and not bad
 
-    check("⑨ 未来函数/PIT", static_ok and ctl_ok and prt_ok and grid_ok,
-          f"静态命中 0={static_ok}；基准对照 {ctl['n_changed']}/扰动 {prt['n_changed']}；"
-          f"网格 {len(pairs)} 组合全 0={grid_ok}（不达标 {bad or 0}）；"
-          f"覆盖 {prt['n_factors']} 个因子列（非全量 762，报告已注明）")
+    pit_ok = static_ok and ctl_ok and prt_ok and grid_ok
+    # ⑨ 层2 仅覆盖 109/762 因子列 → 有已知缺口，不得判 PASS
+    checkg("⑨ 未来函数/PIT", "PASS_WITH_GAPS" if pit_ok else "FAIL",
+           f"静态命中 0={static_ok}；基准对照 {ctl['n_changed']}/扰动 {prt['n_changed']}；"
+           f"网格 {len(pairs)} 组合全 0={grid_ok}（不达标 {bad or 0}）；"
+           f"覆盖 {prt['n_factors']} 个因子列（非全量 762 → 覆盖缺口，未验证项）")
 
 
 def c10_acceptance_package() -> None:
@@ -265,15 +282,13 @@ def c10_acceptance_package() -> None:
         "## 11. 未达标项表",
         "## 12. 覆盖局限声明",
     ]
-    names = ("ACCEPTANCE_PACKAGE_R33.md", "ACCEPTANCE_PACKAGE_R35.md",
-             "ACCEPTANCE_PACKAGE_R36.md", "ACCEPTANCE_PACKAGE_R37.md",
-             "ACCEPTANCE_PACKAGE_R38.md", "ACCEPTANCE_PACKAGE_R39.md",
-             "ACCEPTANCE_PACKAGE_R40.md", "ACCEPTANCE_PACKAGE_R41.md",
-             "ACCEPTANCE_PACKAGE_R42.md", "ACCEPTANCE_PACKAGE_R43.md",
-             "ACCEPTANCE_PACKAGE_R44.md",
-             "ACCEPTANCE_PACKAGE_R45.md",
-             "ACCEPTANCE_PACKAGE_R46.md")
+    # 不硬编码轮次列表：按磁盘上的 ACCEPTANCE_PACKAGE_R*.md 全量检查，
+    # 避免「新增一份就忘挂」（曾止于 R46，R47–R52 六份未入闸门）。
+    names = sorted(p.name for p in HERE.glob("ACCEPTANCE_PACKAGE_R*.md"))
     details, ok = [], True
+    if len(names) < 19:
+        ok = False
+        details.append(f"验收包数量不足：{len(names)} < 19")
     for fn in names:
         p = HERE / fn
         if not p.is_file():
@@ -287,6 +302,7 @@ def c10_acceptance_package() -> None:
         if miss or not has_path or not no_fake:
             ok = False
         details.append(f"{fn}: 缺 {miss or '无'} 路径={has_path} 未伪造={no_fake}")
+    details.insert(0, f"共 {len(names)} 份")
     check("⑩ 本轮验收包齐全", ok, " | ".join(details))
 
 
@@ -721,46 +737,60 @@ def c24_r46_bound() -> None:
 
 
 def c25_r47_paper_loop() -> None:
-    """㉕ R47 闭环模拟交易：时间锁双向证明（正向零拒绝 + 反向越界必拒）/
-    闭环完整性（买卖笔数相等、卖出后空仓、FIFO 回合）/ 成交价 ≈ raw_open /
-    台账归属 TSP 引擎 / 差异必须由暴露解释（残差<1pp）/ 覆盖局限已披露。"""
-    p = HERE / "out" / "r47_paper_loop.json"
+    """㉕ R47 闭环模拟交易：时间锁双向证明（买入侧 + **卖出侧**各自正反向）/
+    闭环完整性（买卖笔数相等、卖出后空仓、FIFO 回合）/ 台账归属 TSP 引擎 /
+    差异必须由暴露解释（残差<1pp，回测参照值读产物而非硬编码）/ 覆盖局限已披露。
+
+    ⚠ 优先读 v2 产物（卖出侧时间锁修复后重跑）；v1 保留为历史证据不覆盖。
+    ⚠ 档位固定 PASS_WITH_GAPS：T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证。
+    """
+    v2 = HERE / "out" / "r47_paper_loop_v2.json"
+    p = v2 if v2.is_file() else HERE / "out" / "r47_paper_loop.json"
     if not p.is_file():
-        check("㉕ R47 闭环模拟交易", False, "缺 out/r47_paper_loop.json")
+        check("㉕ R47 闭环模拟交易", False, "缺 out/r47_paper_loop.json 与 v2")
         return
     d = json.loads(p.read_text(encoding="utf-8"))
-    tl1 = d.get("timelock_decision1") or {}
     nc = d.get("negative_control") or {}
+    nc2 = d.get("timelock_decision2_negative_control") or {}
+    tl2 = d.get("timelock_decision2") or {}
     buys = d.get("buy_fills") or []
     sells = d.get("sell_fills") or []
     eng = str(d.get("engine") or "")
     cave = " ".join(d.get("caveats") or [])
     nav = d.get("nav_series") or []
 
-    # 时间不可逆：反向控制必须被拒
+    # 时间不可逆：买入侧与卖出侧反向控制都必须被拒
     neg_ok = nc.get("rejected") is True and nc.get("accepted") is False
+    neg2_ok = nc2.get("rejected") is True and nc2.get("accepted") is False
+    # 卖出侧时间锁必须真的喂过数据（decision2 = 0/0 是「没检查」，不是「通过」）
+    tl2_ok = (tl2.get("n_accepted") or 0) >= 1 and (tl2.get("n_rejected") or 0) >= 1
     # 闭环完整性
     closed_ok = (len(buys) > 0 and len(buys) == len(sells)
                  and d.get("positions_after") == {} and bool(d.get("rounds")))
     # 台账归属
     owner_ok = "app.strategy.paper" in eng and "非自建账本" in eng
-    # 覆盖局限
-    cave_ok = ("T+1" in cave and "created_at" in cave and "raw_open" in cave)
-    # 差异由暴露解释（残差 <1pp）
+    # 覆盖局限（必须显式声明未验证项 + 结果使用边界）
+    cave_ok = ("T+1" in cave and "created_at" in cave and "raw_open" in cave
+               and "不得用于任何收益目标" in cave)
+    # 差异由暴露解释（残差 <1pp）；回测参照从产物读，不硬编码
     gap_ok = False
     gap_txt = "n/a"
-    if nav and d.get("mode") == "submit":
+    bt_ref = (d.get("backtest_reference") or {}).get("pct")
+    if nav and d.get("mode") == "submit" and bt_ref is not None:
         exposure = float(nav[0].get("mv") or 0) / 1_000_000.0
-        bt_full = 0.1498
         paper_ret = float(nav[-1].get("nav") or 0) / 1_000_000.0 - 1.0
-        resid = abs(paper_ret - bt_full * exposure)
+        resid = abs(paper_ret - float(bt_ref) * exposure)
         gap_ok = resid < 0.01
-        gap_txt = f"暴露{exposure:.2%} 残差{resid * 100:+.2f}pp"
+        gap_txt = (f"暴露{exposure:.2%} 残差{resid * 100:+.2f}pp"
+                   f"（回测参照 {float(bt_ref):.2%} 读自产物）")
 
-    ok = neg_ok and closed_ok and owner_ok and cave_ok and gap_ok
-    check("㉕ R47 闭环模拟交易", ok,
-          f"反向控制被拒={neg_ok} / 买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
-          f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / 局限披露={cave_ok}")
+    ok = (neg_ok and neg2_ok and tl2_ok and closed_ok and owner_ok and cave_ok and gap_ok)
+    checkg("㉕ R47 闭环模拟交易", "PASS_WITH_GAPS" if ok else "FAIL",
+           f"{p.name} / 买入侧反控被拒={neg_ok} / 卖出侧反控被拒={neg2_ok} / "
+           f"卖出时间锁 {tl2.get('n_accepted')}接{tl2.get('n_rejected')}拒={tl2_ok} / "
+           f"买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
+           f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / "
+           f"局限披露={cave_ok}（T+1/涨跌停/停牌/送转未验证）")
 
 
 def c26_r48_sync() -> None:
@@ -785,9 +815,15 @@ def c26_r48_sync() -> None:
         for ln in lines:
             json.loads(ln)
     ok = never_merge and has_reason and ct_ok and fields_ok and log_ok
-    check("㉖ R48 每日同步", ok,
-          f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
-          f"字段齐={fields_ok} / 日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')}")
+    # 「上游无变更」只证明检测脚本可跑，不证明「变更→影响评估→适配」链路可用
+    only_no_change = (d.get("n_behind") == 0 and not (d.get("changed_files") or [])
+                      and not (d.get("impact") or {}))
+    path_mark = "no_change_only" if only_no_change else "change_path_exercised"
+    checkg("㉖ R48 每日同步", "PASS_WITH_GAPS" if ok else "FAIL",
+           f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
+           f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
+           f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
+           f"路径={path_mark}（变更→影响评估→契约→适配 未演练；cron 未接）")
 
 
 def c27_r49_frontend() -> None:
@@ -844,10 +880,17 @@ def c27_r49_frontend() -> None:
 
     ok = (id_ok and path_ok and api_ok and no_host and unit_ok and tabs_ok
           and served_ok and enabled_ok)
-    check("㉗ R49 TSP 前端", ok,
-          f"ext_id={ext_id} store_id={store_id} id一致={id_ok} path={pth} / "
-          f"契约={api_ok} / 无宿主import={no_host} / 单位双轨={unit_ok} / "
-          f"五页签={tabs_ok}{detail}")
+    # 数据可查性是硬标准：「5 个页签渲染」≠「全部数据可查」
+    data_gaps = []
+    if "分组收益" not in src:
+        data_gaps.append("分组收益未展示（源码 0 处出现）")
+    data_gaps.append("回测指标取不到数据（宿主 api 未暴露 backtest runs 端点）")
+    data_gaps.append("策略候选页签当前为空缓存")
+    grade = "FAIL" if not ok else ("PARTIAL" if data_gaps else "PASS")
+    checkg("㉗ R49 TSP 前端", grade,
+           f"ext_id={ext_id} store_id={store_id} id一致={id_ok} path={pth} / "
+           f"契约={api_ok} / 无宿主import={no_host} / 单位双轨={unit_ok} / "
+           f"五页签字符串={tabs_ok}{detail} / 数据缺口={data_gaps}")
 
 
 def c28_r50_monitor() -> None:
@@ -871,16 +914,21 @@ def c28_r50_monitor() -> None:
                                    "single_position_warn", "stale_days_warn",
                                    "cash_idle_days_warn"))
     future_ok = "future_dated_data" in src and "crit" in src
+    # 账户 API 失败不得静默（B8 同类盲区）：源码必须显式处理 None
+    blind_spot_ok = ("accounts_api_unavailable" in src
+                     and "acc_resp is None" in src)
     # 自检实跑
     import subprocess as _sp
     import sys as _sys
     r = _sp.run([_sys.executable, str(p), "--self-test"],
                 capture_output=True, text=True, timeout=180)
     self_ok = r.returncode == 0
-    ok = no_llm and read_only and th_ok and future_ok and self_ok
-    check("㉘ R50 监控门控", ok,
-          f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
-          f"时间不可逆={future_ok} / 自检rc={r.returncode}")
+    ok = no_llm and read_only and th_ok and future_ok and blind_spot_ok and self_ok
+    # 档位：cron 未接 → 无真实调度验证，固定 PASS_WITH_GAPS
+    checkg("㉘ R50 监控门控", "PASS_WITH_GAPS" if ok else "FAIL",
+           f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
+           f"时间不可逆={future_ok} / 账户失败不静默={blind_spot_ok} / 自检rc={r.returncode} / "
+           f"cron未接（无真实调度验证）")
 
 
 def c29_r51_datasource() -> None:
@@ -904,13 +952,17 @@ def c29_r51_datasource() -> None:
                 auth_ok = False
         elif not a.get("blocked"):
             auth_ok = False
-    pit_ok = all(c.get("pass") is not False for c in (d.get("pit_checks") or []))
+    # pit_checks 为空时 all() 恒真 → 必须先要求列表非空（空集不得算通过）
+    pit_ok = bool(d.get("pit_checks")) and all(
+        c.get("pass") is not False for c in (d.get("pit_checks") or []))
     boundary_ok = ("TSP paper execution" in str(d.get("boundary") or "")
                    and "只读" in str(d.get("boundary") or ""))
     ok = no_key and lic_ok and auth_ok and pit_ok and boundary_ok
-    check("㉙ R51 数据源台账", ok,
-          f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
-          f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok}")
+    # 档位：真实 failover 故障与多源同字段数值对拍未验证 → PASS_WITH_GAPS
+    checkg("㉙ R51 数据源台账", "PASS_WITH_GAPS" if ok else "FAIL",
+           f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
+           f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok} / "
+           f"failover 真实故障与多源数值对拍未验证（仅反例测试）")
 
 
 def c30_r52_search_log() -> None:
@@ -929,7 +981,9 @@ def c30_r52_search_log() -> None:
     tgt_ok = (abs(float(tgt.get("oos_calmar_target", 0)) - 13.30) < 1e-6
               and abs(float(tgt.get("base_oos_calmar", 0)) - 1.3297) < 1e-6)
     gc = d.get("global_correction") or {}
-    gc_ok = gc.get("method", "").startswith("Benjamini") and "n_reject" in gc
+    # 空集 ≠ 执行后 0 拒绝：必须 status=executed 且 n_with_p_value>0 才算真的做了全局 BH
+    executed = (gc.get("status") == "executed" and (gc.get("n_with_p_value") or 0) > 0)
+    gc_ok = gc.get("method", "").startswith("Benjamini") and "n_reject" in gc and executed
     fp = d.get("false_positive_risk") or {}
     exp = fp.get("expected_fp_at_0.05_if_all_null")
     fp_ok = exp is not None and abs(float(exp) - round(0.05 * n_att, 2)) < 0.02
@@ -938,14 +992,19 @@ def c30_r52_search_log() -> None:
     grade_ok = ("path 级" in str((d.get("summary") or {}).get("falsification_grading_note") or ""))
     npp = ("不是业绩" in str(d.get("attempts_are_not_performance") or ""))
     s = d.get("summary") or {}
-    ok = (n_rounds == 12 and n_att == 120 and not missing and tgt_ok and gc_ok
-          and fp_ok and warn_ok and grade_ok and npp)
-    check("㉚ R52 搜索日志", ok,
-          f"{n_rounds} 轮/{n_att} 条/缺{missing or '无'} / 目标未降级={tgt_ok} / "
-          f"全局BH拒绝={gc.get('n_reject')} / 假阳性期望={exp} / holdout警告={warn_ok} / "
-          f"证伪分级={grade_ok} / 尝试≠业绩={npp} / "
-          f"最高Calmar={s.get('best_oos_calmar', float('nan')):.4f} "
-          f"命中10x={s.get('n_hit_target_calmar')} MDD通过={s.get('n_mdd_pass')}")
+    struct_ok = (n_rounds == 12 and n_att == 120 and not missing and tgt_ok
+                 and fp_ok and warn_ok and grade_ok and npp)
+    ok = struct_ok and gc_ok
+    sens = gc.get("sensitivity_all_vs_base") or {}
+    grade = "FAIL" if not struct_ok else ("PASS" if gc_ok else "PARTIAL")
+    checkg("㉚ R52 搜索日志", grade,
+           f"{n_rounds} 轮/{n_att} 条/缺{missing or '无'} / 目标未降级={tgt_ok} / "
+           f"全局BH status={gc.get('status')} 有p值={gc.get('n_with_p_value')} "
+           f"拒绝={gc.get('n_reject')} / 口径敏感性(全vs_base)拒绝={sens.get('n_reject')} / "
+           f"假阳性期望={exp}（理论上限） / holdout警告={warn_ok} / "
+           f"证伪分级={grade_ok} / 尝试≠业绩={npp} / "
+           f"最高Calmar={s.get('best_oos_calmar', float('nan')):.4f} "
+           f"命中10x={s.get('n_hit_target_calmar')} MDD通过={s.get('n_mdd_pass')}")
 
 
 def main() -> int:
@@ -986,11 +1045,17 @@ def main() -> int:
 
     w = max(len(n) for n, _, _ in results)
     print()
-    for name, ok, detail in results:
-        print(f"{'PASS' if ok else 'FAIL'}  {name:<{w}}  {detail}")
-    nfail = sum(1 for _, ok, _ in results if not ok)
-    print(f"\n{len(results) - nfail}/{len(results)} 项通过")
-    return 0 if nfail == 0 else 1
+    for name, grade, detail in results:
+        print(f"{grade:<15}  {name:<{w}}  {detail}")
+    cnt = {g: sum(1 for _, x, _ in results if x == g) for g in GRADES}
+    print(f"\n共 {len(results)} 项：PASS {cnt['PASS']} / PASS_WITH_GAPS {cnt['PASS_WITH_GAPS']} "
+          f"/ PARTIAL {cnt['PARTIAL']} / FAIL {cnt['FAIL']}")
+    if cnt["FAIL"]:
+        return 1
+    if cnt["PASS_WITH_GAPS"] or cnt["PARTIAL"]:
+        print("（存在已披露缺口 / 部分交付：不得对外宣称「全绿」）")
+        return 2
+    return 0
 
 
 if __name__ == "__main__":

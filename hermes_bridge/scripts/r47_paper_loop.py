@@ -138,6 +138,10 @@ def main() -> int:
     ap.add_argument("--cash", type=float, default=1_000_000.0)
     ap.add_argument("--submit", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--out-file", default="r47_paper_loop.json",
+                    help="输出 JSON 文件名（不加路径；避免覆盖既有证据用）")
+    ap.add_argument("--reject-log", default="r47_timelock_rejects.jsonl",
+                    help="时间锁拒绝日志文件名（不加路径）")
     args = ap.parse_args()
     if not (args.submit or args.dry_run):
         ap.error("必须显式指定 --dry-run 或 --submit")
@@ -160,7 +164,7 @@ def main() -> int:
 
     # ── 决策 1：买入信号 ──
     decision_time = datetime.fromisoformat(f"{args.decision_date}T15:30:00").replace(tzinfo=CST)
-    lock = TimeLock(decision_time=decision_time)
+    lock = TimeLock(decision_time=decision_time, log=OUT / args.reject_log)
     data_asof, picks = score_asof(dates, syms, score, args.decision_date, args.top_n)
     lock.check(datetime.fromisoformat(f"{data_asof}T15:00:00").replace(tzinfo=CST),
                source="score_matrix", detail=f"data_asof={data_asof}")
@@ -230,11 +234,30 @@ def main() -> int:
 
     # ── 决策 2：卖出 ──
     sell_lock = TimeLock(decision_time=datetime.fromisoformat(
-        f"{args.sell_date}T15:30:00").replace(tzinfo=CST), log=OUT / "r47_timelock_rejects.jsonl")
+        f"{args.sell_date}T15:30:00").replace(tzinfo=CST), log=OUT / args.reject_log)
     held = {s: p for s, p in paper.load_positions(DATA, args.account).items()
             if p.get("qty", 0) > 0} if args.submit else {}
     sell_spec, fills_sell = [], []
+    sell_neg = {"out_of_bounds_ts": None, "accepted": None, "rejected": None}
     if args.submit and held:
+        # 卖出决策也必须过时间锁：卖出依赖卖出决策日收盘（昨日）行情
+        sell_data_ts = datetime.fromisoformat(
+            f"{args.sell_date}T15:00:00").replace(tzinfo=CST)
+        first_sym = next(iter(held))
+        sell_lock.check(sell_data_ts, source="sell_data",
+                        detail=f"卖出决策读取 {args.sell_date} 收盘行情 {first_sym}")
+        # 反向控制：卖出决策日+1 的数据必须被拒
+        sell_nxt_ts = (datetime.fromisoformat(f"{args.sell_date}T15:00:00")
+                       + timedelta(days=1)).replace(tzinfo=CST)
+        sell_neg_accepted = sell_lock.check(
+            sell_nxt_ts, source="NEGATIVE_CONTROL_SELL",
+            detail="卖出决策日+1天，必须被拒")
+        sell_neg = {"out_of_bounds_ts": sell_nxt_ts.isoformat(),
+                    "accepted": sell_neg_accepted,
+                    "rejected": not sell_neg_accepted}
+        if sell_neg_accepted:
+            print("FATAL: 卖出时间锁未拦住越界数据")
+            return 3
         for s_, pos in held.items():
             qty = int(pos["qty"])
             order, err = paper.create_order(DATA, s_, "sell", account_id=args.account,
@@ -271,6 +294,7 @@ def main() -> int:
         "sell_fills": fills_sell,
         "timelock_decision1": lock.report(),
         "timelock_decision2": sell_lock.report(),
+        "timelock_decision2_negative_control": sell_neg,
         "negative_control": {"out_of_bounds_ts": nxt.isoformat(),
                              "accepted": neg_accepted,
                              "rejected": not neg_accepted},
@@ -278,7 +302,16 @@ def main() -> int:
             "created_at 是回放执行时刻，非模拟决策时刻（TSP 只前向推进）",
             "T+1 可用量按真实今天计算 → 本轮未验证 T+1 约束",
             "成交价为引擎 next_open 语义 = 成交日 raw_open",
+            "涨跌停排队 / 停牌顺延 / 分红送转在本区间未触发 → 未验证",
+            "单次模拟结果只用于执行链路与时间不可逆验证，不得用于任何收益目标达成声明",
+            "整手容量：per = cash×0.98/len(picks) 事后计算，买不起 1 手的标的被跳过且不重分配预算",
         ],
+        # 同口径回测参照值（供判据读产物而非硬编码；来源见 R47 报告 §2.1）
+        "backtest_reference": {
+            "pct": 0.1498,
+            "source": "R47 同口径回测（2025-12-25→2026-01-23，u150/w20 ICW top25 口径）",
+            "note": "仅用于解释 paper 与回测的暴露差；不是收益目标证据",
+        },
     }
     if args.submit:
         payload["positions_after"] = {s: {"qty": p.get("qty")}
@@ -289,10 +322,11 @@ def main() -> int:
         payload["rounds"] = paper.round_trips(DATA, args.account)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "r47_paper_loop.json").write_text(
+    (OUT / args.out_file).write_text(
         json.dumps(payload, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     print(f"时间锁：接受 {lock.n_ok} / 拒绝 {lock.n_reject}（含 1 条反向控制）")
-    print("WROTE out/r47_paper_loop.json")
+    print(f"卖出时间锁：接受 {sell_lock.n_ok} / 拒绝 {sell_lock.n_reject}")
+    print(f"WROTE out/{args.out_file}")
     return 0
 
 

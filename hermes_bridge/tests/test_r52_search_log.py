@@ -103,11 +103,42 @@ def test_S5_bh_all_significant():
 def test_S6_global_correction_coverage():
     rec = _rec()
     n_total = (rec.get("search_space") or {}).get("n_attempts_total")
-    n_with_p = (rec.get("global_correction") or {}).get("n_with_p_value")
+    gc = rec.get("global_correction") or {}
+    n_with_p = gc.get("n_with_p_value")
     assert n_total is not None and n_with_p is not None
     assert n_with_p <= n_total, "有 p 值的条数不得多于总尝试数"
-    # 差额必须能被解释（无 p 值的候选）
     assert n_total - n_with_p >= 0
+    # ★ B10 回归：源产物里确实有 p 值时，全局 BH 不得在空集上跑
+    src_has_p = 0
+    for fn in ("r34_external_results.json", "r35_valuation_results.json",
+               "r36_express_results.json", "r37_forecast_results.json",
+               "r38_behavioral_results.json", "r39_analyst_results.json",
+               "r40_neutral_results.json", "r41_fullu_results.json",
+               "r42_sw_results.json", "r43_event_results.json",
+               "r44_notice_results.json", "r45_indcap_results.json"):
+        p = OUT / fn
+        if not p.is_file():
+            continue
+        for r in (json.loads(p.read_text(encoding="utf-8")).get("results") or []):
+            if r.get("vs_base_oos_p") is not None or r.get("vs_C20_oos_p") is not None:
+                src_has_p += 1
+    if src_has_p > 0:
+        assert n_with_p > 0, (
+            f"源产物有 {src_has_p} 条可用 p 值，产物却报 n_with_p_value=0 "
+            "—— 典型的 p 值字段名错配（B10）")
+        assert gc.get("status") == "executed", "有 p 值时全局 BH 必须真执行，status 应为 executed"
+        assert isinstance(gc.get("n_reject"), int), "执行后 n_reject 必须是整数"
+
+
+def test_S6_not_executed_must_not_claim_zero():
+    """空集不得宣称「0 条显著」：status=not_executed 时 n_reject 必须为 None。"""
+    rec = _rec()
+    gc = rec.get("global_correction") or {}
+    if gc.get("status") == "not_executed" or (gc.get("n_with_p_value") or 0) == 0:
+        assert gc.get("n_reject") is None, "未执行时 n_reject 必须为 None，不得写成 0"
+        assert "未执行" in str(gc.get("interpretation") or ""), "未执行时文案必须说明"
+    else:
+        assert gc.get("n_reject") is not None
 
 
 # ── S7 假阳性期望 ───────────────────────────────────────────────

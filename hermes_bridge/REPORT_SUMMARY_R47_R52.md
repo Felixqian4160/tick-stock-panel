@@ -2,15 +2,57 @@
 
 > 项目：`/media/felix/f/quant/tsp/tick-stock-panel`（TSP）
 > 分支：`feature/r28-build-optimize`
-> 机器判据：`hermes_bridge/scripts/r32_acceptance_check.py`（**30 项，非零退出即失败**）
-> 测试：`hermes_bridge` 全量 **1527 passed / 5 skipped**
+> 机器判据：`hermes_bridge/scripts/r32_acceptance_check.py`（**30 项；FAIL→1，存在缺口/部分交付→2，全 PASS→0**）
+> 测试：`hermes_bridge` 全量 **1528 passed / 5 skipped**
 > wiki：**107 源 md**（13 主题页）
 > 核心生产 LOC：**135,535**（`backend/app/`，本轮**未改 TSP 核心一行**）
 > 本报告不含时钟字段；数字全部来自本轮工具实测输出。
 
 ---
 
-## 0. 读取指引
+## 0. 审计更正（本轮新增，覆盖原「30/30 PASS」口径）
+
+独立审计（含 4 个只读子代理）指出原判据口径宽于验收标准。**已修，不再是「全绿」**：
+
+| 项 | 原口径 | 更正后 | 依据 |
+|---|---|---|---|
+| 验收总计 | 30/30 PASS | **PASS 23 / PASS_WITH_GAPS 6 / PARTIAL 1 / FAIL 0**（退出码 2） | 判据改为四档分级 |
+| ⑦ 核心功能未破坏 | PASS | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1528），未跑 `backend/tests` |
+| ⑨ 未来函数/PIT | PASS | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
+| ㉕ R47 闭环 | PASS | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证 |
+| ㉖ R48 每日同步 | PASS | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未接 |
+| ㉗ R49 前端 | PASS | **PARTIAL** | 「回测指标」取不到数据、「分组收益」未实现、「策略候选」空缓存 |
+| ㉘ R50 监控 | PASS | PASS_WITH_GAPS | cron 未接（无真实调度验证） |
+| ㉙ R51 数据源 | PASS | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
+| ㉚ R52 搜索日志 | PASS（「全局 BH 0 条显著」） | **PASS，但结论被推翻** | 全局 BH 此前根本没执行（p 值字段名错配）；修复后 **n_with_p_value=120、拒绝 10 条** |
+
+### 0.1 本轮修掉的 3 个实质缺陷
+
+1. **R52 全局 BH 从未执行**（最严重）：脚本读 `p_value`，而源产物字段是 `vs_base_oos_p` / `vs_C20_oos_p`
+   → 120 条可用 p 值被静默丢弃 → `n_with_p_value=0` 的空集合却输出「校正后 0 显著」。
+   修复后按主判据口径（R44/R45 用 vs_C20，其余用 vs_base）**拒绝 10 条**（crit_p=0.00548），
+   全部集中在 R45 行业权重上限与 R41 规模中性；**最高 Calmar 仅 1.9801，仍远低于 13.30**。
+   口径敏感性：若 120 条统一用 vs_base，则拒绝 0 条 —— **两种口径并存，本报告两种都报**。
+2. **R47 卖出侧时间锁从未被调用**：`sell_lock` 构造后没有一次 `check()`，故 decision2 的
+   「接受 0 / 拒绝 0」不是「零泄漏通过」，而是**根本没检查**。已补：卖出决策数据 + 反向控制，
+   重跑 v2 产物为 **接受 1 / 拒绝 1**，账本数字与 v1 逐位一致（995,789.37 → 1,108,853.28）。
+3. **R50 账户 API 失败被静默吞掉**（与 B8 同形状）：`api()` 返回 `None` 被 `or []` 折叠成
+   「0 个账户」，于是无事件、静默退出。已改为发 `accounts_api_unavailable` 事件并记
+   `accounts_api_ok=False`；测试 M10 正反两向锁死。
+
+### 0.2 由此确立的三条硬规则
+
+- **R47 +10.89% 不得用于任何收益目标达成声明**，不得进入 10× 证据链；它只证明执行链路与
+  时间不可逆。收益证据只来自样本外回测 + 多重比较校正 + holdout。
+- **整手容量约束是策略设计规则**：`per = cash×0.98/len(picks)` 事后计算会让买不起 1 手的标的被
+  直接跳过且不重分配预算 —— 本轮 10 选 9 成交、现金残留 281,372.37、实际暴露仅 71.44%。
+  选股数 ≠ 成交数必须报告。
+- **「回放口径恒通过」不等于验证通过**：T+1、涨跌停排队、停牌顺延、分红送转全部列未验证清单。
+
+---
+
+
+## 0.3 读取指引
 
 | 想看什么 | 去哪 |
 |---|---|
@@ -616,11 +658,12 @@ export TICK_HEAVY_MIN_AVAILABLE_BYTES=0
 # 1) 机器判据（30 项，非零退出即失败）
 ../backend/.venv/bin/python scripts/r32_acceptance_check.py
 
-# 2) 全量测试（1527 passed / 5 skipped）
+# 2) 全量测试（1528 passed / 5 skipped）
 ../backend/.venv/bin/python -m pytest tests -q
 
 # 3) 各轮产物重生成
-../backend/.venv/bin/python scripts/r47_paper_loop.py --submit --account acc_r47loop   # 写 TSP 模拟盘
+../backend/.venv/bin/python scripts/r47_paper_loop.py --submit --account acc_r47loop3 \
+  --out-file r47_paper_loop_v2.json --reject-log r47_timelock_rejects_v2.jsonl   # 写 TSP 模拟盘（不覆盖 v1）
 ../backend/.venv/bin/python scripts/r48_daily_sync.py                                   # 只 fetch 不合并
 ../backend/.venv/bin/python scripts/r50_monitor_gate.py --self-test
 ../backend/.venv/bin/python scripts/r51_datasource_ledger.py
@@ -641,7 +684,7 @@ curl -s -X PUT http://127.0.0.1:3018/api/ext-pages/hb_research/enabled \
 
 ## 一句话结论
 
-**18 项验收包全部有本轮产物、30 条机器判据全通过、1527 测试通过、107 篇 wiki；
-收益 10× 未达成（差 6.0×）且已给出结构性证据与不降目标的扩展路径；
-过程中修掉 9 个 bug，其中 B8（未验证当通过）属最严重一类，已用两条测试永久锁死；
-另发现 1 个同类盲区（R50 门控 `n_accounts=0` 静默）已记录、未修。**
+**18 项验收包全部有本轮产物；30 条机器判据在审计更正后为 PASS 23 / PASS_WITH_GAPS 6 / PARTIAL 1 / FAIL 0（退出码 2，不得宣称全绿），1528 测试通过，107 篇 wiki；
+收益 10× 未达成（最高 Calmar 2.2175，差 6.0×）且已给出结构性证据与不降目标的扩展路径；
+审计查出的 3 个实质缺陷（R52 全局 BH 从未执行、R47 卖出侧时间锁从未被调用、R50 账户 API 失败被静默吞掉）已全部修复并加测试锁死，
+其中 R52 修复后按主判据口径实际拒绝 10 条（crit_p=0.00548）——原「0 条显著」的结论作废。**

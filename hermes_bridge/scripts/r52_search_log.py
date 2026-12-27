@@ -77,8 +77,12 @@ def load_rounds() -> tuple[list[dict], list[dict]]:
             continue
         d = json.loads(p.read_text(encoding="utf-8"))
         results = d.get("results") or []
+        # 主判据 p 字段：R44/R45 声明 primary_criterion=vs C20；其余轮无声明 → 用 vs_base_oos_p
+        use_c20 = "C20" in str(d.get("primary_criterion") or "")
         round_meta.append({
             "round": rnd, "file": fname, "desc": desc, "present": True,
+            "primary_criterion": d.get("primary_criterion"),
+            "p_field_used": "vs_C20_oos_p" if use_c20 else "vs_base_oos_p",
             "n_trials": d.get("n_trials"),
             "protocol": d.get("protocol"),
             "correction": d.get("correction"),
@@ -101,8 +105,14 @@ def load_rounds() -> tuple[list[dict], list[dict]]:
                 "oos_calmar": oos.get("calmar"),
                 "oos_calmar_min": r.get("oos_calmar_min"),
                 "delta_calmar_vs_c20": r.get("delta_calmar_vs_c20")
-                if "delta_calmar_vs_c20" in r else r.get("delta_vs_base"),
-                "p_value": r.get("p_value"),
+                if r.get("delta_calmar_vs_c20") is not None
+                else (r.get("delta_vs_C20") if r.get("delta_vs_C20") is not None
+                      else r.get("delta_vs_base")),
+                # 主判据 p：按轮次声明取；两个字段都保留供口径敏感性复核
+                "p_value": (r.get("vs_C20_oos_p") if use_c20 else r.get("vs_base_oos_p")),
+                "p_field": "vs_C20_oos_p" if use_c20 else "vs_base_oos_p",
+                "p_value_vs_base": r.get("vs_base_oos_p"),
+                "p_value_vs_c20": r.get("vs_C20_oos_p"),
                 "dsr": r.get("dsr"),
                 "mdd_pass": (oos.get("mdd") is not None
                              and oos.get("mdd") * 100 >= BASE_MDD),
@@ -144,13 +154,18 @@ def main() -> int:
     rows, round_meta = load_rounds()
     missing = [m["round"] for m in round_meta if not m["present"]]
 
-    # 跨轮全局 BH（把所有尝试当一个搜索族）
-    pvals = [r["p_value"] if r.get("p_value") is not None else 1.0 for r in rows]
+    # 跨轮全局 BH（主判据口径：R44/R45 用 vs_C20_oos_p，其余用 vs_base_oos_p）
     has_p = [i for i, r in enumerate(rows) if r.get("p_value") is not None]
-    global_bh = bh_fdr([rows[i]["p_value"] for i in has_p], q=args.q) if has_p else {
-        "q": args.q, "n": 0, "n_reject": 0, "crit_p": None, "rejected_idx": []}
-    # 把局部索引映射回全局
+    if has_p:
+        global_bh = bh_fdr([rows[i]["p_value"] for i in has_p], q=args.q)
+    else:
+        global_bh = {"q": args.q, "n": 0, "n_reject": 0, "crit_p": None, "rejected_idx": []}
     rejected_names = [rows[has_p[i]]["name"] for i in global_bh["rejected_idx"]] if has_p else []
+    # ★ 空集不得宣称「0 条显著」——显式区分「未执行」与「执行后 0 拒绝」
+    bh_executed = len(has_p) > 0
+    # 口径敏感性（不作主口径）：全部 120 条统一用 vs_base_oos_p 再跑一次
+    base_p = [r["p_value_vs_base"] for r in rows if r.get("p_value_vs_base") is not None]
+    sens_bh = bh_fdr(base_p, q=args.q) if base_p else {"n_reject": 0, "crit_p": None}
 
     # 每轮内部 BH（用各轮自报的 correction 字段，不重算）
     per_round = []
@@ -158,10 +173,15 @@ def main() -> int:
         if not m.get("present"):
             continue
         corr = m.get("correction") or {}
+        n_sig_bh = corr.get("n_sig_bh")
+        bh_field = "n_sig_bh"
+        if n_sig_bh is None:  # R44/R45 主判据 vs-C20，字段名不同
+            n_sig_bh = corr.get("n_sig_bh_vs_c20")
+            bh_field = "n_sig_bh_vs_c20"
         per_round.append({
             "round": m["round"], "desc": m["desc"], "n_trials": m.get("n_trials"),
             "bh_q": corr.get("bh_q"), "n_sig_raw_0.05": corr.get("n_sig_raw_0.05"),
-            "n_sig_bh": corr.get("n_sig_bh"),
+            "n_sig_bh": n_sig_bh, "n_sig_bh_field": bh_field,
             "note": corr.get("note"),
         })
 
@@ -186,27 +206,36 @@ def main() -> int:
         "global_correction": {
             "method": "Benjamini-Hochberg FDR",
             "q": args.q,
+            "status": "executed" if bh_executed else "not_executed",
             "n_with_p_value": len(has_p),
-            "n_reject": global_bh["n_reject"],
+            "n_reject": global_bh["n_reject"] if bh_executed else None,
             "crit_p": global_bh["crit_p"],
             "rejected_candidates": rejected_names,
+            "p_field": "per-round primary: R44/R45 vs_C20_oos_p, 其余 vs_base_oos_p",
+            "sensitivity_all_vs_base": {
+                "n_with_p_value": len(base_p),
+                "n_reject": sens_bh["n_reject"],
+                "crit_p": sens_bh["crit_p"],
+            },
             "interpretation": (
-                f"把 {len(ROUNDS)} 轮 {stats['n_attempts']} 条尝试视为一个搜索族做全局 BH(q={args.q})，"
-                f"只有 {global_bh['n_reject']} 条在校正后仍显著。"
-                "若显著条数为 0，则所有『显著』都属多重比较假阳性。"),
+                (f"主判据口径全局 BH(q={args.q})：有 p 值 {len(has_p)} 条，"
+                 f"校正后拒绝 {global_bh['n_reject']} 条。"
+                 "BH 拒绝数为 0 表示在 q 下没有候选通过 FDR 控制，不等于逐条证明为假阳性。")
+                if bh_executed else
+                "无可检验 p 值：未执行 BH，不得据此判断显著性。"),
         },
         "false_positive_risk": {
             "expected_fp_at_0.05_if_all_null": round(0.05 * stats["n_attempts"], 2),
-            "note": ("若 130 条全部为真零假设，仅因随机性就会有约 "
+            "note": (f"若 {stats['n_attempts']} 条全部为真零假设，仅因随机性就会有约 "
                      f"{round(0.05 * stats['n_attempts'], 1)} 条 p<0.05。"
-                     "这是必须先做多重比较校正的原因。"),
+                     "这是必须先做多重比较校正的原因；该期望值是理论上限，不是已执行校正的结果。"),
         },
         "no_holdout_warning": (
             "本轮为搜索台账，不含新的 holdout 验证。按纪律："
             "任何『可用』结论必须在未参与搜索的 holdout 上验证后才能合入；"
             "未通过 holdout 的候选不得进入交付。"),
         "attempts_are_not_performance": (
-            "尝试次数是预算，不是业绩。本台账不把 130 次尝试当作成果。"),
+            f"尝试次数是预算，不是业绩。本台账不把 {stats['n_attempts']} 次尝试当作成果。"),
         "rounds": round_meta,
         "candidates": rows,
     }
@@ -233,10 +262,11 @@ def main() -> int:
         md.append(f"| {m['round']} | {m['desc']} | {m['n_trials']} | "
                   f"{m['n_sig_raw_0.05']} | {m['n_sig_bh']} |")
     md += [
-        "", "## 全局校正（13 轮视为一个搜索族）", "",
-        f"- 方法：{rec['global_correction']['method']}，q={args.q}",
+        "", f"## 全局校正（{len(ROUNDS)} 轮视为一个搜索族）", "",
+        f"- 方法：{rec['global_correction']['method']}，q={args.q}，status={rec['global_correction']['status']}",
         f"- 有 p 值的候选：{rec['global_correction']['n_with_p_value']} 条",
         f"- **校正后显著：{rec['global_correction']['n_reject']} 条**",
+        f"- 口径敏感性（全部 vs_base_oos_p）：{rec['global_correction']['sensitivity_all_vs_base']}",
         f"- 解读：{rec['global_correction']['interpretation']}",
         "", "## 假阳性风险", "",
         f"- {rec['false_positive_risk']['note']}",

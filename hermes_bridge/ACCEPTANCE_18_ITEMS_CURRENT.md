@@ -3,8 +3,8 @@
 > 分支 `feature/r28-build-optimize`。这是**本轮**的 18 项汇总，每项都有本轮产物与机器判据。
 > 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（30 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
 
-**本轮验收结果（审计更正后口径）：PASS 23 / PASS_WITH_GAPS 6 / PARTIAL 1 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
-**测试：1528 passed / 5 skipped**
+**本轮验收结果（审计更正后口径）：PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
+**测试：1535 passed / 5 skipped**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
 
 > ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。
@@ -19,7 +19,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 本轮新增 ㉕–㉚（对应 R47–R52）。实测输出：
 
 ```
-共 30 项：PASS 23 / PASS_WITH_GAPS 6 / PARTIAL 1 / FAIL 0
+共 30 项：PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0
 （存在已披露缺口 / 部分交付：不得对外宣称「全绿」）
 ```
 
@@ -27,18 +27,20 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | 依据 |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1528），未跑 `backend/tests` |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1535），未跑 `backend/tests` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
-| ㉕ R47 闭环 | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证 |
+| ㉕ R47 闭环 | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证；整手容量下实际暴露 71.44% |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未接 |
 | ㉗ R49 前端 | **PARTIAL** | 「回测指标」取不到数据、「分组收益」未实现、「策略候选」空缓存 |
-| ㉘ R50 监控 | PASS_WITH_GAPS | cron 未接（无真实调度验证） |
+| ㉘ R50 监控 | PASS_WITH_GAPS | cron 未接：手动可跑，未构成实时自动监控 |
 | ㉙ R51 数据源 | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
+| ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 vs_C20、R34–R43 用 vs_base）→ 按纪律降档；两口径结果：主口径拒绝 10 条、全 vs_base 拒绝 0 条 |
 
-其中三条是**纪律性闸门**（不是功能检查）：
+其中四条是**纪律性闸门**（不是功能检查）：
 - ㉗ 禁止把「服务不可达/无法验证」当通过（本轮踩过，见第 8 项 bug B8）
 - ㉚ 目标不得降级（`oos_calmar_target` 恒 13.30、基线 1.3297）；且必须 `status=executed` 且 `n_with_p_value>0` 才算真的做了全局 BH
 - ㉔ 结论措辞闸（H0 不支持时不得写「结构性不可达」）
+- ㉕ 硬规则闸：整手容量约束 + 「回放口径恒通过 ≠ 验证通过」必须同时有判据条目（见第 12B 项台账）
 
 ## 第 2 项 —— 基线候选指标表
 
@@ -193,19 +195,47 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 ## 第 12 项 —— 覆盖局限声明（未验证项清单）
 
+> **规则**：判据标 PASS_WITH_GAPS 或 PARTIAL 的，其 gap 必须在本清单**同条出现**（下表逐条对应）。
+> 判据全量实跑：**PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0**（退出码 2）——**不得宣称全绿**。
+
+### 12.1 判据 gap → 覆盖局限逐条对应
+
+| 判据 | 档位 | gap（同条进入本清单） |
+|---|---|---|
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1535），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限 1300 低于当前值，允许静默丢失约 235 条测试 |
+| ⑨ 未来函数/PIT | PASS_WITH_GAPS | 端到端扰动层**只覆盖 109/762 因子列**，其余 653 条未验证；财务 PIT 由既有回归测试兜底，未在本轮重做 |
+| ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | **T+1 / 涨跌停排队 / 停牌顺延 / 分红送转 均未验证**（回放口径恒通过 ≠ 验证通过）；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
+| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径（behind 0、changed_files=[]、impact={}）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路从未演练**；cron 未接 |
+| ㉗ R49 TSP 前端 | **PARTIAL** | 「回测指标」页签**取不到数据**（宿主 api 未暴露 backtest runs 端点）；「分组收益」**未实现**（源码 0 处出现）；「策略候选」页签当前为空缓存 —— 实际仅 4/7 类数据可查 |
+| ㉘ R50 监控门控 | PASS_WITH_GAPS | **cron 未接：手动可跑，未构成实时自动监控**；无真实调度验证；阈值在真实极端行情下的误报率未测 |
+| ㉙ R51 数据源台账 | PASS_WITH_GAPS | 真实 failover 故障未验证（仅反例测试）；**多源同字段数值层对拍缺失** |
+| ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 `vs_C20_oos_p`，R34–R43 用 `vs_base_oos_p`）→ 该轮判据按纪律标 PASS_WITH_GAPS；两种口径结果：主口径拒绝 10 条（crit_p=0.00548）、全 vs_base 口径拒绝 0 条 |
+
+### 12.2 其他未验证项
+
 - **未验证**：浏览器控制台无 JS 报错（camofox 后端不支持 console 捕获）
 - **未验证**：亮/暗两套主题下的视觉表现（只测当前主题）
 - **未验证**：窄屏/移动端布局
 - **未验证**：宿主重启后页面插件再次加载
-- **未验证**：T+1 可卖约束（回放口径下恒通过，无法测出）
-- **未验证**：涨跌停排队、停牌顺延、分红送转（本轮区间无触发）
-- **未验证**：真实上游故障下的 failover（三源当前全 ok，只有反例测试）
-- **未验证**：多源同字段数值对拍（source_authority 裁决的数值层证据缺失）
-- **未验证**：事件触发后的 Agent 分析链路
-- **未验证**：cron 定时触发
+- **未验证**：事件触发后的 Agent 分析链路（Hermes Cron → Agent 唤醒 → 模型路由 → 回写 TSP）
 - **未验证**：监控阈值在真实极端行情下的误报率
-- **未覆盖**：分钟级、另类数据路径
-- **未覆盖**：R43–R45 部分候选无 p 值，不参与全局 BH
+- **未覆盖**：分钟级、另类数据路径（akshare 6 次 ConnectionError + TSP `sync_minute` 403）
+- **未覆盖**：TSP 核心测试 `backend/tests`（约 5662 条）未纳入判据闸门
+- **未覆盖**：R43–R45 部分候选的逐轮 BH 口径与主判据不一致（源 `n_sig_raw_0.05` 是 vs_base 口径，主判据是 vs_C20）
+
+## 第 12B 项 —— 硬规则判据化台账
+
+> 按【硬规则的判据化】：任何被声明为「硬规则 / 设计规则」的条目，必须同时有**判据条目 + 测试锁死 + 适用范围说明**三件套。仅有声明无判据的不得写入「已确立」。
+
+| 硬规则 | 判据条目 | 测试锁死 | 适用范围说明 |
+|---|---|---|---|
+| **单次模拟结果不得进入收益目标证据链** | ㉕ `cave_ok` 要求 caveats 含「不得用于任何收益目标」；`backtest_reference.note` 须含「不是收益目标证据」 | `test_L9_single_run_not_performance_evidence` | 适用于 R47 这类单次、单路径、无 OOS 的回放结果；收益证据只来自样本外回测 + 多重比较校正 + holdout |
+| **整手容量约束是策略设计规则** | ㉕ `cap_ok = (n_pick >= n_fill and "整手容量" in cave and exposure_cap < 1.0)`，detail 打印「选N成M差K / 整手后暴露X% / 约束已声明」 | `test_L10_whole_lot_capacity_is_declared_and_measured`、`test_L10_unfillable_high_price_stock_is_skipped` | **历史候选（R34–R45 共 120 条）均未含该约束，其 Calmar 数字不代表含整手容量约束后可达成**；R47 实测选 10 成 9、暴露 71.44% |
+| **「回放口径恒通过」≠ 验证通过** | ㉕ `unv_ok = all(u in cave for u in ["T+1","涨跌停","停牌","分红送转"])` | `test_L11_execution_constraints_listed_as_unverified` | 仅适用于回放驱动的模拟交易；实盘/实时撮合下这些约束会真实触发，本清单不代表已验证 |
+| **判据不得宽于验收标准（四档）** | 判据脚本 `GRADES`/`checkg()`；退出码 FAIL→1、有缺口/部分→2、全 PASS→0 | `test_F9_acceptance_check_fails_on_unverifiable`（禁 `is not False`） | 全部 30 条判据 |
+| **空集不得宣称「0 条显著」** | ㉚ `executed = status=="executed" and n_with_p_value>0`；未执行时 `n_reject=None` | `test_S6_global_correction_coverage`、`test_S6_not_executed_must_not_claim_zero` | 全局 BH 及其口径敏感性（全 vs_base） |
+| **时间锁须实际被调用** | ㉕ `tl2_ok = n_accepted>=1 and n_rejected>=1` + 卖出侧反向控制 | `test_L8_sell_side_timelock_is_exercised`、`test_L8_source_has_sell_lock_check` | 买入侧与卖出侧各自的决策日；0/0 视为盲区 |
+| **账户读取失败不得静默** | ㉘ `blind_spot_ok = ("accounts_api_unavailable" in src and "acc_resp is None" in src)` | `test_M10_accounts_api_failure_is_not_silent`（正反双向） | 门控脚本的全部只读 GET |
 
 ## 第 13 项 —— TSP 前端可用性检查
 

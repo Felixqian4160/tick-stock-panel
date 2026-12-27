@@ -785,12 +785,32 @@ def c25_r47_paper_loop() -> None:
                    f"（回测参照 {float(bt_ref):.2%} 读自产物）")
 
     ok = (neg_ok and neg2_ok and tl2_ok and closed_ok and owner_ok and cave_ok and gap_ok)
+    # 【硬规则判据化】整手容量约束（设计规则，非仅文字）：
+    #   picks 数 vs 成交数差异必须可解释；整手取整后的实际暴露必须落在产物里。
+    picks = d.get("picks") or []
+    unsub = (d.get("buy_plan") or [])
+    cap_ok = False
+    cap_txt = "n/a"
+    if nav and d.get("mode") == "submit":
+        exposure_cap = float(nav[0].get("mv") or 0) / 1_000_000.0
+        n_pick, n_fill = len(picks), len(buys)
+        # 差异必须为正（整手/高价股买不起）且已被 caveats 显式声明
+        diff_declared = ("整手容量" in cave)
+        cap_ok = (n_pick >= n_fill and diff_declared and exposure_cap < 1.0)
+        cap_txt = f"选{n_pick}成{n_fill}差{n_pick - n_fill} / 整手后暴露{exposure_cap:.2%} / 约束已声明={diff_declared}"
+    # 【硬规则判据化】「回放口径恒通过」≠ 验证通过：执行层约束必须逐项进未验证清单
+    unverified = ["T+1", "涨跌停", "停牌", "分红送转"]
+    unv_ok = all(u in cave for u in unverified)
+    unv_txt = f"未验证清单齐={unv_ok}（{'/'.join(unverified)}）"
+
+    ok = ok and cap_ok and unv_ok
     checkg("㉕ R47 闭环模拟交易", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{p.name} / 买入侧反控被拒={neg_ok} / 卖出侧反控被拒={neg2_ok} / "
            f"卖出时间锁 {tl2.get('n_accepted')}接{tl2.get('n_rejected')}拒={tl2_ok} / "
            f"买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
            f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / "
-           f"局限披露={cave_ok}（T+1/涨跌停/停牌/送转未验证）")
+           f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / "
+           f"局限披露={cave_ok}（不得用于收益目标声明）")
 
 
 def c26_r48_sync() -> None:
@@ -928,7 +948,7 @@ def c28_r50_monitor() -> None:
     checkg("㉘ R50 监控门控", "PASS_WITH_GAPS" if ok else "FAIL",
            f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
            f"时间不可逆={future_ok} / 账户失败不静默={blind_spot_ok} / 自检rc={r.returncode} / "
-           f"cron未接（无真实调度验证）")
+           f"cron未接：手动可跑，未构成实时自动监控（无真实调度验证）")
 
 
 def c29_r51_datasource() -> None:
@@ -996,11 +1016,22 @@ def c30_r52_search_log() -> None:
                  and fp_ok and warn_ok and grade_ok and npp)
     ok = struct_ok and gc_ok
     sens = gc.get("sensitivity_all_vs_base") or {}
-    grade = "FAIL" if not struct_ok else ("PASS" if gc_ok else "PARTIAL")
+    # 【多重比较基线一致性】混用 vs_base 与 vs_C20 时该判据必须降 PASS_WITH_GAPS，
+    # 且两种口径结果同时报告、gap 进覆盖局限声明。不得因「跑通了」就当口径一致。
+    mixed = bool(gc.get("mixed_baseline"))
+    if not struct_ok:
+        grade = "FAIL"
+    elif not gc_ok:
+        grade = "PARTIAL"
+    elif mixed:
+        grade = "PASS_WITH_GAPS"
+    else:
+        grade = "PASS"
     checkg("㉚ R52 搜索日志", grade,
            f"{n_rounds} 轮/{n_att} 条/缺{missing or '无'} / 目标未降级={tgt_ok} / "
            f"全局BH status={gc.get('status')} 有p值={gc.get('n_with_p_value')} "
-           f"拒绝={gc.get('n_reject')} / 口径敏感性(全vs_base)拒绝={sens.get('n_reject')} / "
+           f"拒绝={gc.get('n_reject')} / 混用基线={mixed}{sorted(gc.get('p_field_set') or [])} / "
+           f"口径敏感性(全vs_base)拒绝={sens.get('n_reject')}（两口径同时报告） / "
            f"假阳性期望={exp}（理论上限） / holdout警告={warn_ok} / "
            f"证伪分级={grade_ok} / 尝试≠业绩={npp} / "
            f"最高Calmar={s.get('best_oos_calmar', float('nan')):.4f} "

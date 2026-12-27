@@ -162,3 +162,55 @@ def test_L9_single_run_not_performance_evidence():
     if bt:
         assert "不是收益目标证据" in str(bt.get("note") or ""), (
             "backtest_reference 必须标注不是收益目标证据")
+
+
+# ── L10：整手容量约束是策略设计规则（硬规则，须判据+测试锁死）──────
+def test_L10_whole_lot_capacity_is_declared_and_measured():
+    """整手容量约束：选股数 vs 成交数差异必须可解释，整手后实际暴露必须可读。
+
+    这是【策略研发】里的设计规则：per = cash×0.98/len(picks) 事后算，
+    买不起 1 手的标的会被跳过且预算不重分配。历史候选（R34–R45 共 120 条）
+    未含该约束，其 Calmar 不代表含约束后可达成。
+    """
+    d = _res()
+    if d["mode"] != "submit":
+        pytest.skip("dry-run 产物")
+    picks = d.get("picks") or []
+    buys = d.get("buy_fills") or []
+    assert picks, "产物必须记录选股列表（否则无法核对选股数 vs 成交数）"
+    assert len(picks) >= len(buys), (
+        f"成交数({len(buys)})不得多于选股数({len(picks)})")
+    nav0 = (d.get("nav_series") or [{}])[0]
+    exposure = float(nav0.get("mv") or 0) / 1_000_000.0
+    assert 0 < exposure < 1.0, (
+        f"整手取整后必然有现金残留，暴露应 <100%，实得 {exposure:.2%}")
+    c = " ".join(d.get("caveats") or [])
+    assert "整手容量" in c, "整手容量约束必须在 caveats 显式声明（否则该规则无判据可依）"
+
+
+def test_L10_unfillable_high_price_stock_is_skipped():
+    """反例锁死：单价高于单只预算的高价股必须被跳过，不得静默超额下单。"""
+    d = _res()
+    if d["mode"] != "submit":
+        pytest.skip("dry-run 产物")
+    picks = d.get("picks") or []
+    plan = {b.get("symbol") for b in (d.get("buy_plan") or [])}
+    skipped = [p.get("symbol") for p in picks if p.get("symbol") not in plan]
+    # 允许为空（若无高价股），但若存在跳过必须能在产物里看到差异
+    assert len(picks) - len(plan) == len(skipped)
+    for b in (d.get("buy_plan") or []):
+        assert int(b.get("qty") or 0) % 100 == 0, f"{b.get('symbol')} 数量必须是整手"
+        assert int(b.get("qty") or 0) > 0, f"{b.get('symbol')} 不得下 0 股"
+
+
+# ── L11：「回放口径恒通过」≠ 验证通过（硬规则）────────────────────
+def test_L11_execution_constraints_listed_as_unverified():
+    """T+1 / 涨跌停 / 停牌顺延 / 分红送转 必须逐项进未验证清单。
+
+    回放口径下这些约束「恒通过」是因为根本没触发，不是因为验证过。
+    """
+    d = _res()
+    c = " ".join(d.get("caveats") or [])
+    for item in ("T+1", "涨跌停", "停牌", "分红送转"):
+        assert item in c, (
+            f"执行层约束「{item}」必须进未验证清单（回放恒通过 ≠ 验证通过）")

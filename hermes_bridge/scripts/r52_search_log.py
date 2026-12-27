@@ -166,6 +166,11 @@ def main() -> int:
     # 口径敏感性（不作主口径）：全部 120 条统一用 vs_base_oos_p 再跑一次
     base_p = [r["p_value_vs_base"] for r in rows if r.get("p_value_vs_base") is not None]
     sens_bh = bh_fdr(base_p, q=args.q) if base_p else {"n_reject": 0, "crit_p": None}
+    # ★ 基线一致性检查：全局 BH 的 p 值必须来自同一基线。
+    # 混用（部分轮用 vs_C20、其余用 vs_base）时必须在产物里标明 mixed_baseline=True，
+    # 判据据此降级 PASS_WITH_GAPS 并进覆盖局限声明（不许悄悄混用）。
+    p_fields = {r.get("p_field") for r in rows if r.get("p_value") is not None}
+    mixed_baseline = len(p_fields) > 1
 
     # 每轮内部 BH（用各轮自报的 correction 字段，不重算）
     per_round = []
@@ -212,6 +217,14 @@ def main() -> int:
             "crit_p": global_bh["crit_p"],
             "rejected_candidates": rejected_names,
             "p_field": "per-round primary: R44/R45 vs_C20_oos_p, 其余 vs_base_oos_p",
+            "p_field_set": sorted(x for x in p_fields if x),
+            "mixed_baseline": mixed_baseline,
+            "baseline_consistency_note": (
+                "混用口径：全局 BH 的 p 值来自两种基线（R44/R45 用 vs_C20，其余 vs_base）。"
+                "按预注册纪律，判据应标 PASS_WITH_GAPS 并在覆盖局限声明披露；"
+                "全 vs_base 口径结果见 sensitivity_all_vs_base，两口径必须同时报告。"
+                if mixed_baseline else
+                "单一基线口径：全局 BH 的所有 p 值来自同一基线，可视为口径一致。"),
             "sensitivity_all_vs_base": {
                 "n_with_p_value": len(base_p),
                 "n_reject": sens_bh["n_reject"],

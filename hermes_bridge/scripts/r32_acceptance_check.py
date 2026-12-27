@@ -197,11 +197,16 @@ def c6_diff_explained() -> None:
 
 def c7_tests() -> None:
     """⑦ 不许破坏核心功能：跑全量测试（子进程，非 import 后调用）。"""
+    import os as _os
     import subprocess
+    # 剥离 PYTHONPATH/PYTHONHOME：否则判据结果取决于调用者 shell 的状态（可复现性缺陷）。
+    # 与 r48_daily_sync.contract_env() 同一口径。
+    env = {k: v for k, v in _os.environ.items()
+           if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP")}
+    env["TICK_HEAVY_MIN_AVAILABLE_BYTES"] = "0"
     r = subprocess.run(
         [sys.executable, "-m", "pytest", "hermes_bridge/tests", "-q", "-p", "no:cacheprovider"],
-        cwd=PROJECT, capture_output=True, text=True, timeout=900,
-        env={**__import__("os").environ, "TICK_HEAVY_MIN_AVAILABLE_BYTES": "0"},
+        cwd=PROJECT, capture_output=True, text=True, timeout=900, env=env,
     )
     tail = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
     m = re.search(r"(\d+) passed", tail)
@@ -848,7 +853,8 @@ def c26_r48_sync() -> None:
            f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
            f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
-           f"路径={path_mark}（变更→影响评估→契约→适配 未演练；cron 未注册：审批卡片超时未保存，启动器已交付）")
+           f"路径={path_mark}（变更→影响评估→契约 已演练；"
+           f"**隔离适配→验收→合入或回退 未演练**；cron 已注册并实测触发，到点自动触发待首次）")
 
 
 def c27_r49_frontend() -> None:
@@ -949,11 +955,52 @@ def c28_r50_monitor() -> None:
                 capture_output=True, text=True, timeout=180)
     self_ok = r.returncode == 0
     ok = no_llm and read_only and th_ok and future_ok and blind_spot_ok and self_ok
-    # 档位：cron 未注册 → 无真实调度验证，固定 PASS_WITH_GAPS
-    checkg("㉘ R50 监控门控", "PASS_WITH_GAPS" if ok else "FAIL",
+
+    # 心跳：唯一能证明「调度器真的跑过」的证据（人工手动跑的不算）
+    hb_txt = "无心跳"
+    try:
+        hb = HERE / "out" / "cron_heartbeat.jsonl"
+        if hb.is_file():
+            rows = [ln for ln in hb.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            hb_txt = f"{len(rows)} 行（最近 {rows[-1][:120]}）" if rows else "空文件"
+    except Exception as exc:  # noqa: BLE001
+        hb_txt = f"心跳不可读：{type(exc).__name__}"
+
+    # ── 调度实况：读 Hermes cron 注册表，不靠硬编码字符串 ──
+    # 只读 jobs.json（不调 Hermes API，判据保持零副作用）。查不到就如实说「未注册」。
+    cron_txt = "cron未注册"
+    cron_ok = False
+    try:
+        import json as _json
+        import os as _os
+        jobs_path = Path(_os.path.expanduser("~")) / ".hermes/profiles/buffett/cron/jobs.json"
+        data = _json.loads(jobs_path.read_text(encoding="utf-8"))
+        jobs = data if isinstance(data, list) else data.get("jobs", [])
+        mine = [j for j in jobs
+                if str(j.get("script") or "").startswith("hb_")
+                and "hb_r50_monitor_gate" in str(j.get("script"))]
+        if not mine:
+            cron_txt = "cron未注册（jobs.json 无 hb_r50_monitor_gate）"
+        else:
+            j = mine[0]
+            sched = (j.get("schedule_display") or j.get("schedule") or {})
+            if isinstance(sched, dict):
+                sched = sched.get("display") or sched.get("expr") or ""
+            enabled = bool(j.get("enabled"))
+            last = j.get("last_status")
+            fired = bool(j.get("last_run_at"))
+            # 注册 + 启用 = 硬前提（不满足判 FAIL）；「是否已到点触发」是已披露缺口（仍 PWG）。
+            cron_ok = enabled
+            cron_txt = (f"已注册 id={j.get('id')} 调度={sched} enabled={enabled} "
+                        f"last_status={last} last_run_at={'有' if fired else '无'} / "
+                        f"心跳 {hb_txt} / 首次定时到点 2026-12-28 16:00（尚未发生）")
+    except Exception as exc:  # noqa: BLE001 - 读不到注册表必须可见
+        cron_txt = f"cron 状态不可读：{type(exc).__name__}: {exc}"
+
+    checkg("㉘ R50 监控门控", "PASS_WITH_GAPS" if (ok and cron_ok) else "FAIL",
            f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
            f"时间不可逆={future_ok} / 账户失败不静默={blind_spot_ok} / 自检rc={r.returncode} / "
-           f"cron未注册（审批卡片超时未保存）：启动器已交付并手动验证，未构成实时自动监控（无真实调度验证）")
+           f"{cron_txt}")
 
 
 def c29_r51_datasource() -> None:

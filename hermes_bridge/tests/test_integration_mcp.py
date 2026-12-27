@@ -7,7 +7,7 @@
 """
 from __future__ import annotations
 
-import asyncio
+import ast
 import json
 import os
 import subprocess
@@ -34,35 +34,43 @@ def _require_tsp() -> None:
 
 
 # ── (a) MCP 真实调用 ────────────────────────────────────
+# 为什么要走 scripts/mcp_probe.py 而不是在测试进程里 import mcp：
+#   requirements.txt 规定「backend/.venv 是 TSP 生产环境，本工程只读调用它，不往里装东西」，
+#   所以测试进程（跑在 backend/.venv 下）没有 mcp。原写法能通过只是因为开发 shell 的
+#   PYTHONPATH 偶然指向了别处的 venv；cron 的最小环境下实测报
+#   `ModuleNotFoundError: No module named 'mcp'`（R48 契约测试 rc=1 的真因）。
+#   现在 SDK 只在 bridge 自己的 .venv 里用，与依赖归属一致。
+PROBE = BRIDGE_DIR / "scripts" / "mcp_probe.py"
+
+
+def _probe(*argv: str) -> dict:
+    """在干净子环境里跑 MCP 探测，返回解析后的 JSON。"""
+    proc = subprocess.run(
+        [PYTHON, str(PROBE), *argv],
+        cwd=BRIDGE_DIR,
+        capture_output=True,
+        text=True,
+        timeout=180,
+        env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": os.environ.get("HOME", "")},
+    )
+    tail = (proc.stdout or "").strip().splitlines()
+    assert tail, f"探测无输出 rc={proc.returncode} stderr={proc.stderr[-400:]}"
+    out = json.loads(tail[-1])
+    assert out.get("ok") is True, out
+    return out
+
+
 @pytest.mark.need_tsp
 def test_mcp_list_signals_returns_non_empty():
     """经 MCP stdio 协议真实调用 TSP 信号库，必须拿到非空信号。"""
     _require_tsp()
 
-    async def _call():
-        from mcp import ClientSession, StdioServerParameters
-        from mcp.client.stdio import stdio_client
-
-        params = StdioServerParameters(
-            command=PYTHON,
-            args=["-m", "bridge.mcp_server"],
-            env={"PYTHONPATH": str(BRIDGE_DIR), "PATH": os.environ.get("PATH", "")},
-        )
-        async with (
-            stdio_client(params) as (read, write),
-            ClientSession(read, write) as session,
-        ):
-            await session.initialize()
-            tools = await session.list_tools()
-            res = await session.call_tool("list_signals", {"enabled_only": True})
-            return [t.name for t in tools.tools], res
-
-    tool_names, res = asyncio.run(_call())
+    out = _probe("list_signals")
+    tool_names = out["tool_names"]
     assert "list_signals" in tool_names
     assert "generate_instructions" in tool_names
 
-    text = res.content[0].text if res.content else "{}"
-    payload = json.loads(text)
+    payload = out["payload"]
     assert payload.get("ok") is True, payload
     assert payload["count"] > 0
     ids = [s["id"] for s in payload["signals"]]
@@ -74,25 +82,41 @@ def test_mcp_get_kline_returns_market_data():
     """MCP 读行情（任务要求「信号库与行情」两条都要通）。"""
     _require_tsp()
 
-    async def _call():
-        from mcp import ClientSession, StdioServerParameters
-        from mcp.client.stdio import stdio_client
-
-        params = StdioServerParameters(
-            command=PYTHON, args=["-m", "bridge.mcp_server"],
-            env={"PYTHONPATH": str(BRIDGE_DIR), "PATH": os.environ.get("PATH", "")},
-        )
-        async with (
-            stdio_client(params) as (read, write),
-            ClientSession(read, write) as session,
-        ):
-            await session.initialize()
-            return await session.call_tool("get_kline", {"symbol": "000001.SZ", "days": 20})
-
-    payload = json.loads(asyncio.run(_call()).content[0].text)
+    payload = _probe("get_kline", "000001.SZ", "20")["payload"]
     assert payload["ok"] is True
     assert payload["count"] > 0
     assert payload["rows"][-1]["close"] > 0
+
+
+def test_mcp_tests_do_not_import_sdk_in_test_process():
+    """回归锁：测试进程内不得 `import mcp`（用 AST，不靠字符串匹配）。
+
+    这条不变量踩过真实事故 —— 测试进程里 import mcp 只有开发 shell 能过
+    （`PYTHONPATH` 偶然指向别处的 venv），cron 的最小环境立刻
+    `ModuleNotFoundError: No module named 'mcp'`，导致 R48 契约测试假失败（rc=1）。
+    `mcp` 只属于 bridge 自己的 `.venv`，因此任何 tests/ 下的模块都不得直接 import 它，
+    需要时走 scripts/mcp_probe.py（由 `.venv/bin/python` 执行）。
+    """
+    offenders = []
+    for py in sorted(Path(__file__).resolve().parent.glob("*.py")):
+        try:
+            tree = ast.parse(py.read_text(encoding="utf-8"))
+        except SyntaxError:  # 语法错由别的测试负责
+            continue
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            for nm in names:
+                if nm == "mcp" or nm.startswith("mcp."):
+                    offenders.append(f"{py.name}:{getattr(node, 'lineno', '?')} import {nm}")
+    assert not offenders, (
+        "tests/ 下不得直接 import mcp（cron 环境没有该包）：\n  " + "\n  ".join(offenders)
+        + "\n修复：改走 scripts/mcp_probe.py，由 bridge 的 .venv 执行。"
+    )
+
 
 
 # ── (b) 信号 + 持仓文件 → 指令通过 schema 校验 ───────────

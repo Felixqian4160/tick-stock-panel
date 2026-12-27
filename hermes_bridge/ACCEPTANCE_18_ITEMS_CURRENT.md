@@ -4,7 +4,7 @@
 > 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（30 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
 
 **本轮验收结果（审计更正后口径）：PASS 22 / PASS_WITH_GAPS 7 / PARTIAL 1 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
-**测试：1550 passed / 5 skipped**
+**测试：1553 passed / 5 skipped（常规环境与 `env -i` 最小环境逐项一致）**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
 
 > ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。
@@ -27,12 +27,12 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | 依据 |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1550），未跑 `backend/tests` |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1553），未跑 `backend/tests` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
 | ㉕ R47 闭环 | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证；整手容量下实际暴露 71.44% |
-| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径，变更→适配链路未演练；cron 未注册（审批卡片超时未保存；启动器已交付并手动验证） |
+| ㉖ R48 每日同步 | PASS_WITH_GAPS | 已注册 cron（weekdays 09:05）且调度器实测触发成功（`contract_rc=0`）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与图片） |
 | ㉗ R49 前端 | **PARTIAL** | 「回测指标」取不到数据、「分组收益」未实现、「策略候选」空缓存 |
-| ㉘ R50 监控 | PASS_WITH_GAPS | cron 未注册（审批卡片超时未保存；启动器已交付并手动验证）：未构成实时自动监控 |
+| ㉘ R50 监控门控 | PASS_WITH_GAPS | 已注册 cron（weekdays 16:00）且调度器实测触发成功；**首次「到点自动触发」尚未发生**（2026-12-28 16:00） |
 | ㉙ R51 数据源 | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 vs_C20、R34–R43 用 vs_base）→ 按纪律降档；两口径结果：主口径拒绝 10 条、全 vs_base 拒绝 0 条 |
 
@@ -150,6 +150,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | **B10 R52 全局 BH 空集假象**（最严重，审计查出） | 产物写「校正后 0 条显著」，实际全局 BH 从未执行 | 脚本读 `p_value`，源产物字段是 `vs_base_oos_p` / `vs_C20_oos_p` → 120 条 p 值全被丢 → `n_with_p_value=0`，BH 在空集上跑 | `test_S6_global_correction_coverage`（已加强） | `python scripts/r52_search_log.py` → `status=executed, n_with_p_value=120, n_reject=10` |
 | **B11 R47 卖出侧时间锁从未调用** | decision2 显示「接受 0 / 拒绝 0」却判通过 | `sell_lock` 构造后无任何 `check()`；0/0 是「没检查」不是「零泄漏」 | `test_L8_sell_side_timelock_is_exercised` / `test_L8_source_has_sell_lock_check` | 见 `out/r47_paper_loop_v2.json`：卖出锁 1 接 1 拒 |
 | **B12 R50 账户 API 失败被静默吞掉** | `n_accounts=0` 时无事件、rc=0 静默退出 | `api()` 返 None 被 `(api(...) or {}).get("accounts") or []` 折叠成空列表 | `test_M10_accounts_api_failure_is_not_silent`（正反双向） | `python scripts/r50_monitor_gate.py --self-test` |
+| **B13 契约测试依赖调用者环境**（首次调度触发实测发现） | 调度器触发 R48 → 契约测试 `rc=1`（2 个 MCP 集成测试 `ModuleNotFoundError: No module named 'mcp'`）；手动复跑全绿 | 两个原因叠加：①测试进程内 `from mcp import ClientSession`，而 `mcp` 只属于 bridge 的 `.venv`（`requirements.txt` 明令不往 backend/.venv 装东西），本机能过纯因开发 shell 的 `PYTHONPATH` 偶然指向别的 venv；②`test_F7` 直接 `subprocess.run(["node", ...])`，node 只在 `~/.hermes/node/bin`，cron 最小 PATH 找不到 | `test_mcp_tests_do_not_import_sdk_in_test_process`（AST 扫描整个 tests/）/ `test_S7_contract_env_strips_ambient_pythonpath` / `test_S8_mcp_sdk_owned_by_bridge_venv_only`；`test_F7` 改 `_find_node()` 回落 | `env -i PATH=/usr/bin:/bin HOME=$HOME ../backend/.venv/bin/python -m pytest tests -q` → 修复前 3 failed，修复后 1553 passed / 5 skipped（与常规环境**逐项一致**） |
 
 ## 第 9 项 —— 数据正确性指标
 
@@ -202,12 +203,12 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | gap（同条进入本清单） |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1550），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限已由 1300 上调至 **1500**（余量 50 条，防止静默丢测试） |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1553），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限已由 1300 上调至 **1500**（余量 53 条）；判据 ⑦ 与 R48 契约测试均已剥离 `PYTHONPATH`（B13） |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 端到端扰动层**只覆盖 109/762 因子列**，其余 653 条未验证；财务 PIT 由既有回归测试兜底，未在本轮重做 |
 | ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | **T+1 / 涨跌停排队 / 停牌顺延 / 分红送转 均未验证**（回放口径恒通过 ≠ 验证通过）；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
-| ㉖ R48 每日同步 | PASS_WITH_GAPS | 只走过「上游无变更」路径（behind 0、changed_files=[]、impact={}）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路从未演练**；cron 未注册（审批卡片超时未保存；启动器已交付并手动验证） |
+| ㉖ R48 每日同步 | PASS_WITH_GAPS | **已注册 cron（weekdays 09:05，id=235a1c935bd0）且调度器实测触发成功（`contract_rc=0`、1553 passed）**；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与一张图片） |
 | ㉗ R49 TSP 前端 | **PARTIAL** | 「回测指标」页签**取不到数据**（宿主 api 未暴露 backtest runs 端点）；「分组收益」**未实现**（源码 0 处出现）；「策略候选」页签当前为空缓存 —— 实际仅 4/7 类数据可查 |
-| ㉘ R50 监控门控 | PASS_WITH_GAPS | **cron 未注册（审批卡片超时未保存；启动器已交付并手动验证）：未构成实时自动监控**；无真实调度验证；阈值在真实极端行情下的误报率未测 |
+| ㉘ R50 监控门控 | PASS_WITH_GAPS | **已注册 cron（weekdays 16:00，id=4b156a58f18f）且调度器实测触发成功**；**首次「到点自动触发」尚未发生**（2026-12-28 16:00）；阈值在真实极端行情下的误报率未测 |
 | ㉙ R51 数据源台账 | PASS_WITH_GAPS | 真实 failover 故障未验证（仅反例测试）；**多源同字段数值层对拍缺失** |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 `vs_C20_oos_p`，R34–R43 用 `vs_base_oos_p`）→ 该轮判据按纪律标 PASS_WITH_GAPS；两种口径结果：主口径拒绝 10 条（crit_p=0.00548）、全 vs_base 口径拒绝 0 条 |
 

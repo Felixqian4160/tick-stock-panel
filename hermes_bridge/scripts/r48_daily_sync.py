@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -52,14 +53,30 @@ IMPACT_RULES: list[tuple[str, str]] = [
 BREAKING_HINTS = ("BREAKING", "deprecat", "rename", "remove", "schema", "migrat")
 
 
-def run(cmd: list[str], cwd: Path = REPO, timeout: int = 120) -> tuple[int, str]:
+def run(cmd: list[str], cwd: Path = REPO, timeout: int = 120,
+        env: dict | None = None) -> tuple[int, str]:
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                           env=env)
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except subprocess.TimeoutExpired:
         return 124, "timeout"
     except Exception as e:  # noqa: BLE001
         return 1, str(e)
+
+
+def contract_env() -> dict:
+    """契约测试的确定性环境：剥掉会污染依赖解析的外部变量。
+
+    踩过的坑（R48 首日调度实测）：契约测试继承调用者的 `PYTHONPATH`，而开发 shell 的
+    `PYTHONPATH` 指向另一个 venv（含 `mcp`）。于是「本机能过、cron 报 rc=1」——
+    失败原因与契约无关，是测试进程的依赖来自哪里的问题。
+    这里显式清掉 PYTHONPATH/PYTHONHOME，让契约测试只反映本项目 venv 的真实状态。
+    """
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP")}
+    env["TICK_HEAVY_MIN_AVAILABLE_BYTES"] = "0"
+    return env
 
 
 def classify(path: str) -> str:
@@ -165,10 +182,11 @@ def main() -> int:
     # ── 2) 契约测试（只跑本项目自己的，不跑 TSP 全量）──
     if args.run_contract:
         rc, out = run([sys.executable, "-m", "pytest", "tests", "-q"],
-                      cwd=HERE, timeout=540)
+                      cwd=HERE, timeout=540, env=contract_env())
         tail = [ln for ln in out.strip().splitlines() if ln.strip()][-3:]
         rec["contract_test"] = {"rc": rc, "tail": tail,
-                                "note": "hermes_bridge 自身契约测试（非 TSP 全量）"}
+                                "note": "hermes_bridge 自身契约测试（非 TSP 全量）；"
+                                        "已剥离 PYTHONPATH/PYTHONHOME 以保证确定性"}
 
     # ── 3) 落盘 ──
     OUT.mkdir(parents=True, exist_ok=True)

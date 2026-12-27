@@ -54,13 +54,36 @@ tail -2 hermes_bridge/out/cron_heartbeat.jsonl
 # {"job": "r48_daily_sync",  "at": "...", "rc": 0, "note": "changed=0 contract_rc=0 decision=not_merged"}
 ```
 
-## 状态：定时触发尚未生效
+## 状态：已注册，调度器实测触发成功；首次「到点自动触发」尚未发生
 
-cron 注册在审批卡片环节**超时未保存**（两个任务各等 2 分钟无响应，按 `do not retry` 未重试）。
-因此判据 ㉘ 仍为 `PASS_WITH_GAPS`，措辞保持「手动可跑，未构成实时自动监控」。
+两个任务均已注册并启用（用户批准后保存）：
 
-判定「已定时触发」的唯一证据是 **cron 自动运行产生的心跳行**（人工跑的不算）：
-批准后需连续观察 ≥2 个交易日，且心跳的 `at` 落在预定时刻区间内。
+| 任务 | job_id | 调度 | 首次到点 |
+|---|---|---|---|
+| TSP-R48-每日同步检测 | `235a1c935bd0` | `5 9 * * 1-5`（weekdays 09:05） | 2026-12-28 09:05 |
+| TSP-R50-监控门控 | `4b156a58f18f` | `0 16 * * 1-5`（weekdays 16:00） | 2026-12-28 16:00 |
+
+已通过调度器路径手动触发（`cronjob(action='run')`）验证过两次，证据是**调度器写下的心跳**而非人工运行：
+```
+{"job": "r48_daily_sync", "at": "...T12:47:06", "rc": 0, "note": "changed=2 contract_rc=1 ..."}  ← 修复前，暴露 B13
+{"job": "r48_daily_sync", "at": "...T13:34:18", "rc": 0, "note": "changed=2 contract_rc=0 ..."}  ← 修复后
+```
+因此判据 ㉖/㉘ 仍为 `PASS_WITH_GAPS`：**注册与调度链路已验证，但「按时刻自动触发」还没有真实发生过**。
+只有到点后的心跳才算定时触发证据；人工跑的不算。
+
+## B13：调度触发暴露的环境耦合（已修）
+
+首次调度触发时契约测试 `rc=1`（2 个 MCP 集成测试 `ModuleNotFoundError: No module named 'mcp'`），
+手动复跑却全绿。根因是**测试依赖调用者环境**，不是契约坏了：
+
+- 测试进程内 `from mcp import ClientSession` —— 而 `mcp` 只属于 bridge 的 `.venv`
+  （`requirements.txt` 明令不往 `backend/.venv` 装东西），本机能过纯因开发 shell 的 `PYTHONPATH`
+  偶然指向别的 venv；
+- `test_F7` 直接 `subprocess.run(["node", ...])`，node 只在 `~/.hermes/node/bin`，最小 PATH 找不到。
+
+修法：MCP 调用移到 `scripts/mcp_probe.py`（由 bridge `.venv` 执行）；契约测试与判据 ⑦ 都剥离
+`PYTHONPATH`/`PYTHONHOME`；`test_F7` 改 `_find_node()` 回落。验证口径：
+`env -i PATH=/usr/bin:/bin HOME=$HOME pytest tests -q` 与常规环境**逐项一致**（1553 passed / 5 skipped）。
 
 ## 边界
 

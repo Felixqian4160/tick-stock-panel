@@ -144,13 +144,34 @@ def test_F6_navigation_route_consistent():
 
 
 # ── F7 JS 语法必须可解析（ESM）─────────────────────────────────
+def _find_node() -> str | None:
+    """定位 node：PATH 优先，其次已知安装位置。
+
+    踩过的坑：原先直接 `subprocess.run(["node", ...])`，在开发 shell 能跑（node 在
+    ~/.hermes/node/bin），换到 cron 的最小 PATH 立刻 FileNotFoundError，把「环境缺工具」
+    误报成「契约失败」。这里显式回落，并让缺失可见（skip 带原因，不静默通过）。
+    """
+    import shutil
+
+    hit = shutil.which("node")
+    if hit:
+        return hit
+    for cand in (Path.home() / ".hermes/node/bin/node", Path("/usr/local/bin/node"), Path("/usr/bin/node")):
+        if cand.is_file():
+            return str(cand)
+    return None
+
+
 def test_F7_bundle_parses_as_esm():
     if not BUNDLE.is_file():
         pytest.skip("页面包源不存在")
+    node = _find_node()
+    if node is None:
+        pytest.skip("环境无 node，ESM 语法检查未执行（不得当作通过）")
     tmp = HERE / "out" / "_hb_check.mjs"
     tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_bytes(BUNDLE.read_bytes())
-    p = subprocess.run(["node", "--check", str(tmp)], capture_output=True, text=True, timeout=60)
+    p = subprocess.run([node, "--check", str(tmp)], capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, f"ESM 语法错误: {p.stderr[:400]}"
 
 

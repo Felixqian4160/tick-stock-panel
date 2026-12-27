@@ -74,3 +74,34 @@ def test_S6_log_is_append_only_jsonl():
     for ln in lines:
         rec = json.loads(ln)  # 每行必须是合法 JSON
         assert "checked_at" in rec and "local_head" in rec
+
+
+def test_S7_contract_env_strips_ambient_pythonpath(monkeypatch):
+    """契约测试的环境必须剥掉 PYTHONPATH / PYTHONHOME（确定性）。
+
+    事故：R48 首次调度触发时契约测试 rc=1（2 个 MCP 集成测试失败），手动复跑却全绿。
+    真因是契约测试继承调用者的 `PYTHONPATH` —— 开发 shell 指向另一个含 `mcp` 的 venv，
+    cron 的最小环境没有。修法有两层：测试不再在进程内 import mcp（见
+    test_integration_mcp.test_mcp_tests_do_not_import_sdk_in_test_process），
+    以及本函数锁住的「启动契约测试时显式清环境」。
+    """
+    monkeypatch.setenv("PYTHONPATH", "/tmp/should-be-stripped")
+    monkeypatch.setenv("PYTHONHOME", "/tmp/should-be-stripped")
+    env = sync.contract_env()
+    assert "PYTHONPATH" not in env, "契约测试不得继承 PYTHONPATH（会导致假失败/假通过）"
+    assert "PYTHONHOME" not in env
+    assert env.get("TICK_HEAVY_MIN_AVAILABLE_BYTES") == "0", "重负载闸门必须固定"
+
+
+def test_S8_mcp_sdk_owned_by_bridge_venv_only():
+    """`mcp` 属于 bridge 自己的 .venv（requirements.txt），不得要求 backend/.venv 有。
+
+    这条把「依赖归属」写成断言：如果哪天有人为了跑测试往 backend/.venv 装 mcp，
+    就违反 requirements.txt 里「backend 是生产环境、不往里装东西」的约定。
+    """
+    probe = HERE / "scripts" / "mcp_probe.py"
+    assert probe.is_file(), "缺少 scripts/mcp_probe.py（MCP SDK 的唯一合法入口）"
+    src = probe.read_text(encoding="utf-8")
+    assert "BRIDGE_DIR / \".venv\" / \"bin\" / \"python\"" in src, "探测脚本必须用 bridge .venv 解释器"
+    req = (HERE / "requirements.txt").read_text(encoding="utf-8")
+    assert "mcp" in req, "mcp 必须在 bridge requirements.txt 里声明"

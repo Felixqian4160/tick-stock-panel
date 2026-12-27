@@ -268,3 +268,40 @@ def test_b12_dup_notes_derived_from_measurement():
     assert notes
     measured = [x for x in notes if "max_abs_diff" in (x.get("note") or "")]
     assert measured, "没有任何条目带实测差值"
+
+
+def test_a8_ext_tables_also_declare_inputs_and_real_path(field_dict):
+    """A8 回归：ext_data 表与主表同口径 —— 派生列必须有 inputs，且路径按真实 mode 写。
+
+    事故：字段字典生成器把 ext_data/* 表单独分支处理，漏了 A7 的 inputs 步骤，
+    于是 ext 表里任何带全局公式的列（如 turnover_rate）都没有 inputs。
+    同时该分支把快照表（mode=snapshot，落 part.parquet）的路径一律写成
+    timeseries/date=*/part.parquet —— 「表在哪」这条元数据直接说错。
+    """
+    import json as _json
+    from pathlib import Path as _P
+
+    ext = {k: v for k, v in field_dict["tables"].items() if k.startswith("ext_data/")}
+    assert ext, "字典里没有 ext_data 表"
+    data = _P(__file__).resolve().parents[2] / "data"
+    checked_inputs = 0
+    for name, meta in ext.items():
+        for col, m in meta["columns"].items():
+            fml = m.get("formula_if_derived") or ""
+            if not fml:
+                continue
+            checked_inputs += 1
+            assert "inputs" in m, (name, col, "ext 表派生列缺 inputs")
+            if not fml.startswith("factor_values["):
+                assert col not in (m.get("inputs") or []), (name, col, "自引用")
+        # 路径必须与磁盘真实布局一致
+        tid = name[len("ext_data/"):]
+        cfg = data / "ext_data" / tid / "config.json"
+        if cfg.is_file():
+            mode = _json.loads(cfg.read_text(encoding="utf-8")).get("mode")
+            if mode == "snapshot":
+                assert meta["path"].endswith("/part.parquet"), (name, meta["path"])
+                assert "timeseries/date=" not in meta["path"], (name, meta["path"])
+            elif mode == "timeseries":
+                assert "timeseries/date=" in meta["path"], (name, meta["path"])
+    assert checked_inputs > 0, "没有检查到任何 ext 派生列，用例可能失效"

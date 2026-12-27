@@ -857,6 +857,34 @@ def c26_r48_sync() -> None:
            f"**隔离适配→验收→合入或回退 未演练**；cron 已注册并实测触发，到点自动触发待首次）")
 
 
+def _ext_rows_total(tid: str, cols: str | None = None) -> tuple[int, list[dict]]:
+    """读扩展表：返回 (total, 前 3 行)。
+
+    提为模块级而非 c27 内嵌，是为了让回归测试能 monkeypatch 它来构造反例
+    （证明「判据真的在测量」，而不是恒 PASS 的假判据）。
+    """
+    q = f"http://127.0.0.1:3018/api/ext-data/{tid}/rows?limit=3"
+    if cols:
+        q += f"&columns={cols}"
+    with urllib.request.urlopen(q, timeout=20) as r:
+        d = json.loads(r.read().decode() or "{}")
+    return int(d.get("total") or 0), list(d.get("rows") or [])
+
+
+def _paper_count(aid: str, path: str, key: str) -> tuple[int, bool]:
+    """读模拟账户子资源：返回 (行数, 响应里是否真的存在该键)。
+
+    区分「键不存在」（契约不符 → 缺口）与「键存在但为空」（可能是合法状态，
+    例如持仓已全部卖出）。
+    """
+    with urllib.request.urlopen(f"http://127.0.0.1:3018{path}?account={aid}",
+                                timeout=20) as r:
+        body = json.loads(r.read().decode() or "{}") or {}
+    present = key in body or "items" in body or "rows" in body
+    n = len(body.get(key) or body.get("items") or body.get("rows") or [])
+    return n, present
+
+
 def c27_r49_frontend() -> None:
     """㉗ R49 TSP 前端：Page Pack 契约合法 / 已启用且清单回填 / 分发 sha 一致 /
     禁止 import 宿主内部模块 / 单位语义双轨已分离 / 六类数据可查。
@@ -911,17 +939,129 @@ def c27_r49_frontend() -> None:
 
     ok = (id_ok and path_ok and api_ok and no_host and unit_ok and tabs_ok
           and served_ok and enabled_ok)
-    # 数据可查性是硬标准：「5 个页签渲染」≠「全部数据可查」
-    data_gaps = []
-    if "分组收益" not in src:
-        data_gaps.append("分组收益未展示（源码 0 处出现）")
-    data_gaps.append("回测指标取不到数据（宿主 api 未暴露 backtest runs 端点）")
-    data_gaps.append("策略候选页签当前为空缓存")
+    # 数据可查性是硬标准：「5 个页签渲染」≠「全部数据可查」。
+    # ⚠ 本段必须是**实测**。旧版本把三条缺口硬编码 append（「分组收益未展示」「回测指标
+    # 取不到数据」「策略候选空缓存」），结果无论实际是否修好都恒判 PARTIAL —— 那不是判据，
+    # 是写死的结论。现在逐项请求真实端点并检查行数/非空。
+    data_gaps: list[str] = []
+
+    def _ext_total(tid: str, cols: str | None = None) -> tuple[int, list[dict]]:
+        """薄包装模块级 _ext_rows_total（测试 monkeypatch 后者即可造反例）。"""
+        return _ext_rows_total(tid, cols)
+
+    def _nonnull(rows: list[dict], key: str) -> bool:
+        return any(r.get(key) is not None for r in rows)
+
+    # ① 因子值：宿主无「股票×日期读因子值」端点，由适配层发布 hb_factor_values
+    try:
+        n_fv, _fv_rows = _ext_total("hb_factor_values", "symbol,close,data_date")
+        if n_fv <= 0:
+            data_gaps.append("因子值快照为空（hb_factor_values total=0）")
+        elif "hb_factor_values" not in src:
+            data_gaps.append("因子值表已发布但前端未引用（hb_factor_values 不在 bundle 源码）")
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"因子值不可查：{type(exc).__name__}: {exc}")
+
+    # ② IC / Rank IC / 分组收益：同一张 hb_factor_eval（含 rank_ic_mean 与 g1/g3/g5_ann）
+    try:
+        n_fe, fe_rows = _ext_total(
+            "hb_factor_eval", "symbol,window,rank_ic_mean,g1_ann,g3_ann,g5_ann,group_monotonic")
+        if n_fe <= 0:
+            data_gaps.append("因子评估表为空（hb_factor_eval total=0）")
+        else:
+            if not _nonnull(fe_rows, "rank_ic_mean"):
+                data_gaps.append("Rank IC 全空（hb_factor_eval.rank_ic_mean 无值）")
+            if not (_nonnull(fe_rows, "g1_ann") and _nonnull(fe_rows, "g5_ann")):
+                data_gaps.append("分组收益全空（hb_factor_eval.g1_ann/g5_ann 无值）")
+            if "分组收益" not in src:
+                data_gaps.append("分组收益未展示（bundle 源码无「分组收益」）")
+            if "hb_factor_eval" not in src:
+                data_gaps.append("分组收益表已发布但前端未引用（hb_factor_eval 不在 bundle 源码）")
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"因子评估/分组收益不可查：{type(exc).__name__}: {exc}")
+
+    # ③ 策略候选：hb_candidates（含两种基线 p 值）
+    try:
+        n_cd, cd_rows = _ext_total("hb_candidates", "symbol,round,oos_calmar,p_vs_base,p_vs_c20")
+        if n_cd <= 0:
+            data_gaps.append("策略候选为空（hb_candidates total=0）")
+        else:
+            if not _nonnull(cd_rows, "oos_calmar"):
+                data_gaps.append("候选 Calmar 全空（hb_candidates.oos_calmar 无值）")
+            if "hb_candidates" not in src:
+                data_gaps.append("候选表已发布但前端未引用（hb_candidates 不在 bundle 源码）")
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"策略候选不可查：{type(exc).__name__}: {exc}")
+
+    # ④ 回测指标：宿主**没有**列出 backtest_runs 的端点（只有写），由适配层发布
+    try:
+        n_bt, bt_rows = _ext_total(
+            "hb_backtest_runs", "symbol,strategy,annual_return,max_drawdown,sharpe")
+        if n_bt <= 0:
+            data_gaps.append("回测记录为空（hb_backtest_runs total=0）")
+        else:
+            if not (_nonnull(bt_rows, "annual_return") and _nonnull(bt_rows, "max_drawdown")):
+                data_gaps.append("回测指标全空（annual_return/max_drawdown 无值）")
+            if "hb_backtest_runs" not in src:
+                data_gaps.append("回测表已发布但前端未引用（hb_backtest_runs 不在 bundle 源码）")
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"回测指标不可查：{type(exc).__name__}: {exc}")
+
+    # ⑤ 模拟账户净值/持仓/委托/成交：走宿主 paper 端点，逐项确认非空
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:3018/api/paper/accounts",
+                                    timeout=20) as r:
+            accs = (json.loads(r.read().decode() or "{}") or {}).get("accounts") or []
+        if not accs:
+            data_gaps.append("模拟账户为空（/api/paper/accounts 无账户）")
+        else:
+            # 账户里可能混有空账户（刚建未交易）。逐项判定时取「任一账户有数据」即算可查，
+            # 并把有数据的账户写进明细，避免空账户造成假缺口。
+            def _count(aid: str, path: str, key: str) -> tuple[int, bool]:
+                """薄包装模块级 _paper_count（同上，便于反例测试 monkeypatch）。"""
+                return _paper_count(aid, path, key)
+
+            ids = [a.get("account_id") or a.get("id") for a in accs]
+            # ⚠ 返回键必须按真实契约写，凭名字猜会造出假缺口（本轮踩过）：
+            #   /api/paper/nav       → {"nav": [...]}
+            #   /api/paper/positions → {"holdings": [...], "initialized": true}
+            #   /api/paper/orders    → {"orders": [...]}
+            #   /api/paper/trades    → {"fills": [...]}
+            # 另：持仓为空是**合法状态**（一轮闭环已全部卖出平仓，如 R47），
+            # 因此持仓只要求「端点可读且键存在」，不要求非空；委托与成交才要求非空。
+            for label, path, key, need_rows in (
+                    ("净值", "/api/paper/nav", "nav", True),
+                    ("持仓", "/api/paper/positions", "holdings", False),
+                    ("委托", "/api/paper/orders", "orders", True),
+                    ("成交", "/api/paper/trades", "fills", True)):
+                best, err, readable = 0, "", False
+                for aid in ids:
+                    try:
+                        n, ok_key = _count(aid, path, key)
+                    except Exception as exc:  # noqa: BLE001
+                        err = f"{type(exc).__name__}: {exc}"
+                        continue
+                    readable = readable or ok_key
+                    if n > best:
+                        best = n
+                if not readable:
+                    data_gaps.append(
+                        f"模拟账户{label}端点未返回预期键 '{key}'（{path}；{err or '无异常'}）")
+                elif need_rows and best <= 0:
+                    data_gaps.append(f"模拟账户{label}在所有账户均为空（{path} 返回 0 条）")
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"模拟账户列表不可查：{type(exc).__name__}: {exc}")
+
+    # ⑥ 前端不得再调用宿主不存在的方法（这类调用会静默永远取不到数据）
+    dead_calls = [m for m in ("backtestRuns", "backtestHistory") if f"api.{m}" in src]
+    if dead_calls:
+        data_gaps.append(f"前端仍在调用宿主不存在的方法：{dead_calls}")
+
     grade = "FAIL" if not ok else ("PARTIAL" if data_gaps else "PASS")
     checkg("㉗ R49 TSP 前端", grade,
            f"ext_id={ext_id} store_id={store_id} id一致={id_ok} path={pth} / "
            f"契约={api_ok} / 无宿主import={no_host} / 单位双轨={unit_ok} / "
-           f"五页签字符串={tabs_ok}{detail} / 数据缺口={data_gaps}")
+           f"五页签字符串={tabs_ok}{detail} / 数据缺口(实测)={data_gaps or '无'}")
 
 
 def c28_r50_monitor() -> None:

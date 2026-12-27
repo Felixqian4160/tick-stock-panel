@@ -451,16 +451,36 @@ def build_source() -> dict:
     for name in ext_dirs:
         key = f"ext::{name}"
         cols = act.get(key, {})
+        # A7：ext 表同样要给派生列补 inputs。此前该分支只从 ext_meta/_meta 取元数据，
+        # 漏了 A7 的 inputs 步骤，导致 ext 表里任何带全局公式的列（如 turnover_rate）
+        # 都没有 inputs —— 判据 test_a7 会挂。这里与主分支保持同一口径。
+        known_all_ext = {cc for vv in act.values() for cc in vv}
+        cols_meta = {c: dict(ext_meta.get(c, _meta(c, fidx))) for c in cols}
+        for c, m in cols_meta.items():
+            fml = m.get("formula_if_derived") or ""
+            m["inputs"] = _extract_cols(fml, known_all_ext) if fml else []
+        # 路径必须按真实 mode 写：snapshot 表落 data/ext_data/{id}/part.parquet，
+        # 写成 timeseries/date=* 会让「表在哪」这条元数据直接说错。
+        _mode = "timeseries"
+        _cfg = DATA / "ext_data" / name / "config.json"
+        if _cfg.is_file():
+            try:
+                _mode = json.loads(_cfg.read_text(encoding="utf-8")).get("mode") or "timeseries"
+            except Exception:  # noqa: BLE001 - 配置坏了不能静默当成 timeseries
+                _mode = "unknown"
+        _path = (f"data/ext_data/{name}/part.parquet" if _mode == "snapshot"
+                 else f"data/ext_data/{name}/timeseries/date=*/part.parquet")
         tables[f"ext_data/{name}"] = {
-            "path": f"data/ext_data/{name}/timeseries/date=*/part.parquet",
+            "path": _path,
             "layer": "L4 侧表", "adjust_basis": D,
-            "missing_semantics": "按日期分区；缺失日期=无数据",
+            "missing_semantics": ("单文件快照；无行=该表未发布" if _mode == "snapshot"
+                                  else "按日期分区；缺失日期=无数据"),
             "frequency": _frequency_of(f"ext_data/{name}"),
             "dedup_key": _dedup_key_of(f"ext_data/{name}"),
             "pit_precision": "n/a",
             "source": _source_of(f"ext_data/{name}"),
             "n_columns": len(cols),
-            "columns": {c: dict(ext_meta.get(c, _meta(c, fidx))) for c in cols},
+            "columns": cols_meta,
         }
     tables_sorted = dict(sorted(tables.items()))
     return {

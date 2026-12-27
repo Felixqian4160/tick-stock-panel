@@ -118349,7 +118349,7 @@
   }
  ],
  "eval_v1_meta": {
-  "generated_at": "2026-12-26T07:13:25+08:00",
+  "generated_at": "2026-12-27T18:10:00+08:00",
   "source": "hermes_bridge/out/factor_eval_v1.parquet",
   "schema": "tsp.factor_eval.v1",
   "schema_revision": "1.1",

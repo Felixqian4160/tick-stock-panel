@@ -233,3 +233,61 @@ def test_F9_acceptance_check_fails_on_unverifiable():
     # 必须用存储 id 拼 URL
     assert "/api/ext-pages/{store_id}/bundle.js" in body, "URL 必须用存储 id"
 
+
+
+# ── F10 判据必须「真测量」：反例必须让它降档 ────────────────────
+def test_F10_c27_gaps_are_measured_not_hardcoded():
+    """锁定：㉗ 的数据缺口必须由实测产生，不得硬编码。
+
+    事故背景：旧版把三条缺口（分组收益未展示 / 回测指标取不到数据 / 策略候选空缓存）
+    硬编码 append 进 data_gaps，导致**无论是否修好都恒判 PARTIAL** ——
+    那不是判据，是写死的结论。判据恒 PASS 与恒 PARTIAL 同样是失效。
+    """
+    chk = HERE / "scripts" / "r32_acceptance_check.py"
+    src = chk.read_text(encoding="utf-8")
+    i = src.find("def c27_r49_frontend")
+    body = src[i:src.find("\ndef c28", i)]
+    # 旧硬编码串必须消失
+    for stale in ("回测指标取不到数据（宿主 api 未暴露 backtest runs 端点）",
+                  "策略候选页签当前为空缓存"):
+        assert stale not in body, f"仍存在硬编码缺口断言：{stale}"
+    # 必须存在实测调用
+    assert "_ext_rows_total(" in body, "㉗ 必须实测扩展表行数"
+    assert "_paper_count(" in body, "㉗ 必须实测模拟账户子资源"
+    assert "_nonnull(" in body, "㉗ 必须检查字段是否非空（不能只看行数）"
+
+
+def test_F11_c27_downgrades_when_table_is_empty(monkeypatch):
+    """反例：把扩展表读成空 → ㉗ 必须降为 PARTIAL。
+
+    没有这条，「实测」可能只是换了个写法的恒 PASS。
+    """
+    scripts = HERE / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    try:
+        import r32_acceptance_check as g
+    except Exception as exc:  # noqa: BLE001
+        pytest.skip(f"判据模块不可导入：{type(exc).__name__}: {exc}")
+    if not (HERE / "ext_pages" / "hb_research.js").is_file():
+        pytest.skip("缺 bundle")
+
+    real = g._ext_rows_total
+
+    def fake(tid, cols=None):
+        # 只让 hb_candidates 变空，其余保持真实 —— 精确验证单点探测有效
+        if tid == "hb_candidates":
+            return 0, []
+        return real(tid, cols)
+
+    monkeypatch.setattr(g, "_ext_rows_total", fake)
+    g.results.clear()
+    try:
+        g.c27_r49_frontend()
+    except Exception as exc:  # noqa: BLE001
+        pytest.skip(f"服务不可达，无法验证反例：{type(exc).__name__}: {exc}")
+    rows = [r for r in g.results if "㉗" in r[0]]
+    assert rows, "㉗ 未产生结果"
+    grade, detail = rows[0][1], rows[0][2]
+    assert grade != "PASS", "表为空却仍判 PASS —— 判据没有真的在测量"
+    assert "hb_candidates" in detail, f"缺口明细应点名 hb_candidates，实得：{detail}"

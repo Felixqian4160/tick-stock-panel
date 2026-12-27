@@ -94,6 +94,10 @@ const fmtNum = (x, d = 2) => (x == null || !isFinite(x)) ? '—' : Number(x).toF
  */
 const fmtPctAlready = (x, d = 2) => (x == null || !isFinite(x)) ? '—' : Number(x).toFixed(d) + '%'
 const fmtDrawdown = (x, d = 2) => (x == null || !isFinite(x)) ? '—' : '-' + Number(x).toFixed(d) + '%'
+// fmtDrawdown 是为 /api/paper/stats 的「正数幅值百分数」写的（那里 max_drawdown=2.6 表示 2.6%）。
+// 扩展表里 oos_mdd / max_drawdown 是**负的小数**（-0.0567 表示 -5.67%）。用 fmtDrawdown 会
+// 变成 '--5.67%'。这里单独给一个小数口径的格式器，避免二次拼符号。
+const fmtSignedPctFrac = (x, d = 2) => (x == null || !isFinite(x)) ? '—' : (Number(x) * 100).toFixed(d) + '%'
 
 function card(title) {
   const c = el('div', 'padding:14px 16px;border-radius:12px;border:1px solid rgba(125,125,125,0.22);background:rgba(125,125,125,0.05);margin-bottom:12px')
@@ -150,6 +154,78 @@ async function renderFactorLibrary(host, ctx) {
   }
   inp.addEventListener('input', draw)
   draw()
+
+  // ── 因子值快照（最新交易日）──────────────────────────────────
+  // 宿主没有「按股票×日期读原始因子值」的端点（/api/factors/trial 只算 IC 不回值，
+  // /api/backtest/factor/columns 只给列定义）。数据由适配层发布为扩展表
+  // hb_factor_values（一行 = 一只股票，列 = 全部因子），此处按单因子排序展示两端。
+  const vc = card('因子值快照（最新交易日，按单因子排序）')
+  const vhead = el('div', 'display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap')
+  const vsel = el('select')
+  vsel.style.cssText = 'height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(125,125,125,0.35);background:transparent;color:inherit;font-size:12.5px;min-width:220px'
+  const vstat = el('span', 'font-size:12px;opacity:0.65')
+  vhead.appendChild(el('span', 'font-size:12px;opacity:0.6', '因子'))
+  vhead.appendChild(vsel)
+  vhead.appendChild(vstat)
+  vc.appendChild(vhead)
+  const vbody = el('div')
+  vc.appendChild(vbody)
+  vc.appendChild(el('div', 'font-size:11.5px;opacity:0.55;margin-top:10px;line-height:1.7',
+    '数据来自扩展表 hb_factor_values（factor_values 面板最新交易日的只读快照，' +
+    '一行 = 一只股票 × 全部因子列，未重算）。表内 data_date 是数据截止日，' +
+    '与快照写入时间不同。'))
+  host.appendChild(vc)
+
+  const loadV = async () => {
+    const f = vsel.value
+    vbody.innerHTML = ''
+    if (!f) return
+    vbody.appendChild(el('div', 'font-size:12.5px;opacity:0.65', '加载中…'))
+    try {
+      // 只请求需要的列：全表 545 列 × 799 行会拖慢页面，且大部分列此处用不到
+      const rows = await ctx.api.extDataRows('hb_factor_values',
+        { limit: 2000, columns: ['symbol', 'name', 'close', f, 'data_date'] })
+      const list = (rows && rows.rows) || []
+      vbody.innerHTML = ''
+      if (!list.length) {
+        vbody.appendChild(el('div', 'font-size:13px;opacity:0.65', '扩展表 hb_factor_values 为空（未发布？）。'))
+        return
+      }
+      const dd = list[0].data_date || '—'
+      const valid = list.filter(x => x[f] != null && isFinite(x[f]))
+        .sort((a, b) => b[f] - a[f])
+      vstat.textContent = `数据截止 ${dd} · 共 ${list.length} 只 · 该因子非空 ${valid.length} 只`
+      if (!valid.length) {
+        vbody.appendChild(el('div', 'font-size:13px;opacity:0.65', `因子 ${f} 在本快照中全为空`))
+        return
+      }
+      const fmt = (v) => Math.abs(v) >= 1000 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : fmtNum(v, 4)
+      const pick = (arr) => arr.slice(0, 20).map(x => [x.symbol, x.name || '—', fmtNum(x.close, 2), fmt(x[f])])
+      vbody.appendChild(el('div', 'font-size:12.5px;font-weight:600;margin:6px 0 6px', `最高 20（${f} 降序）`))
+      vbody.appendChild(table(['代码', '名称', '收盘', f], pick(valid)))
+      vbody.appendChild(el('div', 'font-size:12.5px;font-weight:600;margin:14px 0 6px', `最低 20（${f} 升序）`))
+      vbody.appendChild(table(['代码', '名称', '收盘', f], pick(valid.slice().reverse())))
+    } catch (e) {
+      vbody.innerHTML = ''
+      vbody.appendChild(errBox('因子值读取失败：' + (e && e.message ? e.message : e)))
+    }
+  }
+  try {
+    const meta = await ctx.api.extDataRows('hb_factor_values', { limit: 1, columns: ['symbol'] })
+    const names = ((meta && meta.fields) || []).map(x => x.name)
+      .filter(n => n !== 'symbol' && n !== 'name' && n !== 'data_date')
+    names.forEach(n => {
+      const o = el('option', null, n)
+      o.value = n
+      vsel.appendChild(o)
+    })
+    const prefer = 'uf_acad_l_ami'
+    if (names.includes(prefer)) vsel.value = prefer
+  } catch (e) {
+    vbody.appendChild(errBox('因子值列清单读取失败：' + (e && e.message ? e.message : e)))
+  }
+  vsel.addEventListener('change', loadV)
+  loadV()
 }
 
 // ── Tab 2：因子 IC ────────────────────────────────────────────
@@ -200,70 +276,136 @@ async function renderFactorIC(host, ctx) {
     }
   }
   btn.addEventListener('click', run)
+
+  // ── 分组收益（来自因子评估快照 hb_factor_eval）──────────────────
+  // 为什么要单独一块：/api/factors/trial 只返回 IC 序列，不给分组收益；
+  // 分组收益原本在 out/factor_eval_v1.parquet 里，前端取不到。
+  const gc = card('分组收益（因子评估快照：g1/g3/g5 年化 + 组间单调性）')
+  const gbody = el('div')
+  gc.appendChild(gbody)
+  const wsel = el('select')
+  wsel.style.cssText = 'height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(125,125,125,0.35);background:transparent;color:inherit;font-size:12.5px'
+  ;['train_2020_2024', 'oos_2025_2026', 'holdout_2026'].forEach(w => {
+    const o = el('option', null, w)
+    o.value = w
+    wsel.appendChild(o)
+  })
+  gc.insertBefore(wsel, gbody)
+  gc.appendChild(el('div', 'font-size:11.5px;opacity:0.55;margin-top:10px;line-height:1.7',
+    '数据来自扩展表 hb_factor_eval（762 因子 × 3 窗口 = 2286 行，只读）。' +
+    'g1/g3/g5 = 第 1/3/5 分位组年化收益（小数 → 百分比）；group_monotonic = 5 组收益与组序的秩相关；' +
+    'eval_version / 口径见 factor_eval v1。'))
+  host.appendChild(gc)
+
+  const loadG = async () => {
+    gbody.innerHTML = ''
+    gbody.appendChild(el('div', 'font-size:12.5px;opacity:0.65', '加载中…'))
+    try {
+      const rows = await extRows(ctx, 'hb_factor_eval')
+      const w = wsel.value
+      const list = rows.filter(x => x.window === w)
+        .sort((a, b) => Math.abs(b.rank_ic_mean ?? 0) - Math.abs(a.rank_ic_mean ?? 0))
+      gbody.innerHTML = ''
+      if (!list.length) {
+        gbody.appendChild(el('div', 'font-size:13px;opacity:0.65', `窗口 ${w} 无数据`))
+        return
+      }
+      gbody.appendChild(el('div', 'font-size:12px;opacity:0.7;margin-bottom:10px',
+        `窗口 ${w}：${list.length} 个因子，按 |Rank IC| 降序（展示前 60）。`))
+      gbody.appendChild(table(
+        ['因子', 'Rank IC', 'IC_IR', 'g1 年化', 'g3 年化', 'g5 年化', '单调性', '多空均值', '多空 t', '覆盖度'],
+        list.slice(0, 60).map(x => [
+          x.factor || x.symbol, fmtNum(x.rank_ic_mean, 4), fmtNum(x.rank_ic_ir, 3),
+          fmtPct(x.g1_ann, 2), fmtPct(x.g3_ann, 2), fmtPct(x.g5_ann, 2),
+          fmtNum(x.group_monotonic, 2), fmtPct(x.ls_mean, 2), fmtNum(x.ls_t, 2),
+          fmtPct(x.cover_rate, 1),
+        ])))
+    } catch (e) {
+      gbody.innerHTML = ''
+      gbody.appendChild(errBox('分组收益读取失败：' + (e && e.message ? e.message : e)))
+    }
+  }
+  wsel.addEventListener('change', loadG)
+  loadG()
 }
 
 // ── Tab 3：策略候选 ───────────────────────────────────────────
+// 数据来源说明（踩过的坑，写在这里避免以后又「调不存在的方法」）：
+//   宿主 ctx.api 并没有 backtestRuns / backtestHistory 这两个方法；
+//   screenerCachedSummary() 存在但通常是空缓存。
+//   本页改为读适配层发布的只读快照表 hb_candidates（见 hermes_bridge/scripts/r53_publish_eval_tables.py）。
+async function extRows(ctx, id, limit) {
+  if (!ctx.api.extDataRows) throw new Error('宿主 ctx.api 未暴露 extDataRows，无法读取扩展表')
+  const r = await ctx.api.extDataRows(id, { limit: limit || 20000 })
+  return (r && r.rows) || []
+}
+
 async function renderCandidates(host, ctx) {
-  const c = card('策略候选（宿主 screener 缓存结果）')
+  const c = card('策略候选（含多重比较校正，只读快照）')
   const body = el('div')
   c.appendChild(body)
   c.appendChild(el('div', 'font-size:11.5px;opacity:0.55;margin-top:10px;line-height:1.7',
-    '数据来自宿主 /api/screener/cached-summary（只读缓存）。若为空，说明尚未在宿主「选股」页跑过任何 preset——本页不触发计算，避免重复占用引擎。'))
+    '数据来自扩展表 hb_candidates（R52 搜索日志快照，120 条候选）。本页只读，不发起任何计算。' +
+    '注意：这是研究产物，不代表已部署；p 值有 vs_base 与 vs_C20 两种基线口径，混用已在验收包披露。'))
   host.appendChild(c)
   try {
-    const r = await ctx.api.screenerCachedSummary()
-    const results = (r && r.results) || {}
-    const ids = Object.keys(results)
-    if (!ids.length) {
-      body.appendChild(el('div', 'font-size:13px;opacity:0.65', '当前无缓存结果（as_of = ' + ((r && r.as_of) || '空') + '）。请在宿主「选股」页运行一次 preset。'))
+    const rows = await extRows(ctx, 'hb_candidates')
+    if (!rows.length) {
+      body.appendChild(el('div', 'font-size:13px;opacity:0.65', '扩展表 hb_candidates 为空（未发布？）。'))
       return
     }
-    body.appendChild(el('div', 'font-size:12px;opacity:0.7;margin-bottom:10px', `缓存日期 as_of = ${r.as_of || '—'}，共 ${ids.length} 个策略有结果`))
-    ids.slice(0, 20).forEach(id => {
-      const arr = Array.isArray(results[id]) ? results[id] : []
-      const sub = card(`${id}　（${arr.length} 只）`)
-      sub.appendChild(table(['排名', '代码', '名称', '分数', '收盘价'],
-        arr.slice(0, 30).map((x, i) => [
-          i + 1, x.symbol || x.code, x.name,
-          fmtNum(x.score ?? x.entry_score, 3), fmtNum(x.close, 2),
-        ])))
-      body.appendChild(sub)
-    })
+    const sorted = rows.slice().sort((a, b) => (b.oos_calmar ?? -1e9) - (a.oos_calmar ?? -1e9))
+    body.appendChild(el('div', 'font-size:12px;opacity:0.7;margin-bottom:10px',
+      `共 ${rows.length} 条候选，按样本外 Calmar 降序；目标 Calmar = 13.30（基线 1.3297 × 10）`))
+    body.appendChild(table(
+      ['轮次', '候选', '样本外区间', 'Calmar', 'CAGR', 'Sharpe', 'MDD', '最差相位Calmar', 'p(vs_base)', 'p(vs_C20)'],
+      sorted.slice(0, 60).map(x => [
+        x.round, x.name,
+        `${x.oos_start || '—'}~${x.oos_end || '—'}`,
+        fmtNum(x.oos_calmar, 3), fmtPct(x.oos_cagr, 2), fmtNum(x.oos_sharpe, 3),
+        fmtSignedPctFrac(x.oos_mdd), fmtNum(x.oos_calmar_min, 3),
+        fmtNum(x.p_vs_base, 4), fmtNum(x.p_vs_c20, 4),
+      ])))
   } catch (e) {
     body.appendChild(errBox('策略候选读取失败：' + (e && e.message ? e.message : e)))
   }
 }
 
 // ── Tab 4：回测指标 ───────────────────────────────────────────
+// 数据来源：扩展表 hb_backtest_runs（data/backtest_runs/*.json 的只读快照，149 条）。
+// 为什么不调 ctx.api：宿主 ctx.api **没有** backtestRuns / backtestHistory 方法
+// （旧版本调用它们 → 永远取不到数据，是调用错误而非宿主缺端点）；
+// 宿主也未提供「列出回测记录」的端点（backend 只写 data/backtest_runs，不读）。
 async function renderBacktest(host, ctx) {
-  const c = card('回测记录（宿主 backtest_runs）')
+  const c = card('回测记录（只读快照，含年化/MDD/Sharpe/成交笔数）')
   const body = el('div')
   c.appendChild(body)
   c.appendChild(el('div', 'font-size:11.5px;opacity:0.55;margin-top:10px;line-height:1.7',
-    '只读宿主已落盘的回测记录。本页不发起新回测——回测属计算型操作，必须在宿主「回测」页显式发起，避免监控脚本或页面刷新误触重算。'))
+    '只读宿主已落盘的回测记录快照（扩展表 hb_backtest_runs）。本页不发起新回测——回测属计算型操作，' +
+    '必须在宿主「回测」页显式发起，避免监控脚本或页面刷新误触重算。'))
   host.appendChild(c)
-  const tries = [
-    () => ctx.api.backtestRuns && ctx.api.backtestRuns(20),
-    () => ctx.api.backtestHistory && ctx.api.backtestHistory(20),
-  ]
-  for (const t of tries) {
-    try {
-      const r = await t()
-      const items = (r && (r.items || r.runs || r)) || []
-      if (!Array.isArray(items) || !items.length) continue
-      body.appendChild(table(['策略', '区间', '年化', 'MDD', 'Sharpe', 'Calmar', '成交笔数'],
-        items.slice(0, 30).map(x => {
-          const s = x.stats || x.result_summary || x
-          return [x.strategy_id || x.id || '—',
-            `${(x.start || x.config?.start || '—')} ~ ${(x.end || x.config?.end || '—')}`,
-            fmtPct(s.ann_return ?? s.annual_return), fmtPct(s.max_drawdown), fmtNum(s.sharpe, 3),
-            fmtNum(s.calmar, 3), s.n_trades ?? s.trades ?? '—']
-        })))
+  try {
+    const rows = await extRows(ctx, 'hb_backtest_runs')
+    if (!rows.length) {
+      body.appendChild(el('div', 'font-size:13px;opacity:0.65',
+        '扩展表 hb_backtest_runs 为空（未发布？或宿主尚无回测记录）。'))
       return
-    } catch { /* 换下一个候选方法 */ }
+    }
+    const sorted = rows.slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+    body.appendChild(el('div', 'font-size:12px;opacity:0.7;margin-bottom:10px',
+      `共 ${rows.length} 条记录，按记录时间降序（展示最近 60 条）`))
+    body.appendChild(table(['run_id', '策略', '区间', '年化', 'MDD', 'Sharpe', '成交笔数', '累计', '胜率'],
+      sorted.slice(0, 60).map(x => [
+        String(x.symbol || '').slice(0, 12),
+        x.strategy || '—',
+        `${x.start || '—'}~${x.end || '—'}`,
+        fmtPct(x.annual_return, 2), fmtSignedPctFrac(x.max_drawdown),
+        fmtNum(x.sharpe, 3), x.n_trades ?? '—',
+        fmtPct(x.total_return, 1), fmtPct(x.win_rate, 1),
+      ])))
+  } catch (e) {
+    body.appendChild(errBox('回测记录读取失败：' + (e && e.message ? e.message : e)))
   }
-  body.appendChild(el('div', 'font-size:13px;opacity:0.65',
-    '未取到回测记录（宿主 api 封装未暴露该端点，或暂无记录）。这是覆盖局限，已记入验收包第 12 节。'))
 }
 
 // ── Tab 5：模拟账户 ───────────────────────────────────────────

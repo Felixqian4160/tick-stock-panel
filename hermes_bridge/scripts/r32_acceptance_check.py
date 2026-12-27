@@ -902,12 +902,24 @@ def c26_r48_sync() -> None:
     only_no_change = (d.get("n_behind") == 0 and not (d.get("changed_files") or [])
                       and not (d.get("impact") or {}))
     path_mark = "no_change_only" if only_no_change else "change_path_exercised"
+    # R56：隔离适配证据（trial 分支试合 upstream + 冲突解决核对）。只读 out/ 产物。
+    iso = None
+    iso_p = HERE / "out" / "r56_v054_merge.json"
+    if iso_p.is_file():
+        try:
+            iso = json.loads(iso_p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            iso = None
+    iso_ok = bool(iso and iso.get("ok"))
+    iso_txt = (f"隔离适配 已演练（trial 分支 {str(iso.get('merge_commit'))[:8]}，冲突已解）；"
+               "合入/回退 待人工" if iso_ok
+               else "**隔离适配→验收→合入或回退 未演练**")
     checkg("㉖ R48 每日同步", "PASS_WITH_GAPS" if ok else "FAIL",
            f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
            f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
-           f"路径={path_mark}（变更→影响评估→契约 已演练；"
-           f"**隔离适配→验收→合入或回退 未演练**；cron 已注册并实测触发，到点自动触发待首次）")
+           f"路径={path_mark}（变更→影响评估→契约 已演练；{iso_txt}；"
+           f"cron 已注册并实测触发，到点自动触发待首次）")
 
 
 def _ext_rows_total(tid: str, cols: str | None = None) -> tuple[int, list[dict]]:

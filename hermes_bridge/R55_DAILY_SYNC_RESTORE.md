@@ -107,10 +107,15 @@ API 不可达只记 diag（与 `check_data_freshness` 同约定）。
 
 ## 六、覆盖局限（未验证，不得写成通过）
 
-- tushare 的 10 个传递依赖未与 `uv.lock` 对齐，**未验证是否存在与现有包的隐性冲突**
-  （只跑了 bridge 全套测试 + 修复 job 成功，没跑 backend/tests 全量复核）。
+- tushare 的 10 个传递依赖未与 `uv.lock` 对齐 —— **已补验证**：装完 tushare 后跑
+  backend 全量测试 = 31 failed / 5853 passed / 14 skipped，与基线 `failed_ids` **逐条一致
+  （新增 0 / 消失 0）** → 无新增回归。仍未做的事：没把这 10 个包写回 `pyproject.toml`/`uv.lock`
+  （属 TSP 核心仓库），下次 `uv sync` 仍会裁掉它们。
 - 插件可用性假阳性（`available=True` 但 SDK 缺失）**未修**，只记录。
-- **未验证**：12-25 的定时管道失败是否仅此一个原因（sync_instruments 同日也失败，其根因未追）。
+- 12-25 同批另一个失败 `sync_instruments`（深市/北交所拉取失败，重试 2 次）：
+  2026-12-28 直接调同一个函数成功（`sync_instruments(data)` → 5934 只），
+  说明它是 tickflow 侧瞬时故障，**不是** tushare SDK 缺失造成的。
+  未验证的是：周一 09:10 的定时任务是否还会复现。
 - 日K同步仍依赖这个手工装进去的 SDK；下次 venv 重建（`uv sync` 会按 lock 裁剪）会再次缺包 → 复现。
   正解是把 `tushare` 写进 backend 依赖声明，但那属于 TSP 核心仓库改动，按边界未动。
 - `kline_index_daily_enriched` 仍为 0 分区（既有事实，与本轮无关）。

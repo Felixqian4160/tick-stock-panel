@@ -204,3 +204,35 @@ def test_M10_accounts_api_failure_is_not_silent(monkeypatch, tmp_path):
     kinds2 = [e["kind"] for e in d2["events"]]
     assert "accounts_api_unavailable" not in kinds2, f"合法空账户列表不得误报，实得 {kinds2}"
     assert d2["diagnostics"].get("accounts_api_ok") is True
+
+
+# ── M11 日K自检待修项必须被门控发现（2026-12-25 事故盲区）────────────
+def test_M11_daily_integrity_pending_emits_event(monkeypatch):
+    """pending_issues 非空 → crit 事件；空 → 不出事件；run() 必须调用该检查。
+
+    背景：2026-12-25 起日K缺 1 天，TSP 读接口全被 daily_integrity 挡住，
+    而当时的门控只看「行情落后天数」，抓不到。本测试锁死这条检查存在且生效。
+    """
+    src = (HERE / "scripts" / "r50_monitor_gate.py").read_text(encoding="utf-8")
+    assert "check_daily_integrity(events, diag)" in src, "run() 未调用日K自检检查"
+    assert "/api/data/integrity" in src, "未读取 TSP 自检状态"
+
+    # 正例：有 pending → crit
+    monkeypatch.setattr(gate, "api", lambda path, timeout=15.0: {
+        "pending_issues": [{"asset_type": "index", "day": "2026-12-25"},
+                           {"asset_type": "stock", "day": "2026-12-25"}],
+        "blocking_assets": ["index", "stock"],
+    } if path == "/api/data/integrity" else None)
+    ev: list[dict] = []
+    diag: dict = {}
+    gate.check_daily_integrity(ev, diag)
+    assert len(ev) == 1 and ev[0]["kind"] == "daily_integrity_blocked", ev
+    assert ev[0]["severity"] == "crit"
+    assert diag["daily_integrity"]["pending"] == 2
+
+    # 反例：空 pending → 不得误报
+    monkeypatch.setattr(gate, "api", lambda path, timeout=15.0: {
+        "pending_issues": [], "blocking_assets": []})
+    ev2: list[dict] = []
+    gate.check_daily_integrity(ev2, {})
+    assert ev2 == [], f"空 pending 不得报事件，实得 {ev2}"

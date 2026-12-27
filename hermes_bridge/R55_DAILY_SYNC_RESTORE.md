@@ -91,7 +91,21 @@ factor_values 546 列；`_schema_gate` 通过（17 年列集合一致）；
 要做成自动必须挂进 TSP 管道（改 TSP 核心，按边界不动）或加一条 Hermes cron
 （需审批卡）。本轮只补数据 + 留证，不擅自加定时。
 
-## 五、覆盖局限（未验证，不得写成通过）
+## 五、监控门控补上这条盲区（R50 门控）
+
+这次 outage 暴露一个监控盲区：`scripts/r50_monitor_gate.py` 只看
+「`/api/screener/trading-dates` 落后天数」，**不看 `/api/data/integrity` 的待修项**，
+所以 12-25 日K缺失期间它一声不响（5 个集成测试倒是先红了）。
+
+已补 `check_daily_integrity(events, diag)`：读 `GET /api/data/integrity`，
+`pending_issues` 非空 → `daily_integrity_blocked`（crit）事件 + diag 记数；
+API 不可达只记 diag（与 `check_data_freshness` 同约定）。
+回归测试 `tests/test_r50_monitor_gate.py::test_M11_daily_integrity_pending_emits_event`
+（正例 crit / 反例空不误报 / 源码调用点存在）。
+
+实测：`r50_monitor_gate.py --verbose` → `diag.daily_integrity = {'pending': 0, 'blocking_assets': []}`。
+
+## 六、覆盖局限（未验证，不得写成通过）
 
 - tushare 的 10 个传递依赖未与 `uv.lock` 对齐，**未验证是否存在与现有包的隐性冲突**
   （只跑了 bridge 全套测试 + 修复 job 成功，没跑 backend/tests 全量复核）。

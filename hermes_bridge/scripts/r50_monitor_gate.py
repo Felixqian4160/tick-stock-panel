@@ -169,6 +169,28 @@ def check_data_freshness(today, events: list[dict], diag: dict) -> None:
                        "detail": f"行情最新日落后 {gap} 个自然日（阈值 {TH['stale_days_warn']}）"})
 
 
+def check_daily_integrity(events: list[dict], diag: dict) -> None:
+    """日K自检待修项：pending_issues 非空 = TSP 读接口会被 daily_integrity 闸门挡住。
+
+    为什么需要它：2026-12-25 起日K缺 1 天，TSP 对所有 kline 查询返回
+    `daily_integrity`，5 个集成测试失败；而当时的门控只看「trading-dates 落后天数」，
+    抓不到。这里直接读 TSP 自己的自检状态（只读 GET），不重算。
+    API 不可达时按既有约定只记 diag（与 check_data_freshness 一致），不误报事件。
+    """
+    resp = api("/api/data/integrity")
+    if resp is None:
+        diag["daily_integrity"] = {"ok": None, "note": "integrity API 不可达"}
+        return
+    pending = resp.get("pending_issues") or []
+    blocking = resp.get("blocking_assets") or []
+    diag["daily_integrity"] = {"pending": len(pending), "blocking_assets": blocking}
+    if pending:
+        events.append({"kind": "daily_integrity_blocked", "severity": "crit",
+                       "pending": len(pending), "blocking_assets": blocking,
+                       "detail": f"日K自检有 {len(pending)} 项待修补（阻塞资产 {blocking}），"
+                                 "TSP 读接口会被 daily_integrity 挡住"})
+
+
 def check_service(events: list[dict], diag: dict) -> None:
     h = api("/health")
     ok = isinstance(h, dict) and h.get("status") == "ok"
@@ -201,6 +223,7 @@ def run(verbose: bool = False) -> int:
         if acc_id:
             check_account(acc_id, today, events, diag)
     check_data_freshness(today, events, diag)
+    check_daily_integrity(events, diag)
 
     # 落盘（append-only 事件队列 + 最新快照）
     OUT.mkdir(parents=True, exist_ok=True)

@@ -69,6 +69,28 @@ entry `app.plugins.tushare.provider:TushareProvider`），它是**通过 Python 
 **回归测试**：`tests/test_r16b_field_dictionary.py::test_schema_union_scans_every_partition`
 （5 个临时分区、仅中间带额外列 → 断言并集能看见它）。
 
+## 四·补 — 顺带发现：因子面板落后 2 个交易日（已补）
+
+修补完日K后查下游：`data/factor_values/2026.parquet` 与 `data/yearly/2026.parquet`
+的最大日期都是 **2026-12-23**，而 enriched 已到 12-25。
+
+**原因**：TSP 15:35 盘后管道（`run_pipeline`）**不含** yearly / factor_values 重建
+（阶段止于 `compute_regime`），`backend/app/services/factor_values_build.py`
+**在全仓没有调用方**（只有它自己 docstring 里的示例）。所以面板只能在人工跑
+`hermes_bridge/scripts/r22_rebuild_factor_values.py` 时前进。
+
+**已补**：`r22_rebuild_factor_values.py --years 2026` → yearly 190,190 行 / 848 只 / 238 天，
+factor_values 546 列；`_schema_gate` 通过（17 年列集合一致）；
+`r21_daily_refresh.py --check` → `in_sync: true`（enriched 12-25 = factor_values 12-25）。
+
+**前端快照也一起补**：重跑 `r53_publish_eval_tables.py` →
+`hb_factor_values` 800 行 × 545 列，`data_date = 2026-12-25`（此前 12-23 / 799 只）。
+回读 total=800 与源帧一致。
+
+**遗留（未修）**：这个「面板日更」仍是**手工**的（`r21_daily_refresh.py --run`）。
+要做成自动必须挂进 TSP 管道（改 TSP 核心，按边界不动）或加一条 Hermes cron
+（需审批卡）。本轮只补数据 + 留证，不擅自加定时。
+
 ## 五、覆盖局限（未验证，不得写成通过）
 
 - tushare 的 10 个传递依赖未与 `uv.lock` 对齐，**未验证是否存在与现有包的隐性冲突**

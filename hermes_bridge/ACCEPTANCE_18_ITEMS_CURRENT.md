@@ -312,11 +312,14 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | **不产出调参建议** | 是（测试 M8 禁 `suggested_param`/`tune`/`reoptimize` 等字段） |
 | 启动器（已交付并手动验证） | `~/.hermes/profiles/buffett/scripts/hb_r50_monitor_gate.py`：只做「路径 + 解释器 + 心跳 + 输出裁剪」，判定逻辑仍在项目内 `scripts/r50_monitor_gate.py`。实跑输出 `1 个事件 / [info] cash_idle: 连续 13 个净值日空仓且持有现金 1,000,000`，rc=0 |
 | 启动器（R48 同步） | `hb_r48_daily_sync.py`：上游无变更且契约测试 rc=0 时**静默**（实跑零输出，rc=0） |
-| 心跳（用于验收「是否已定时触发」） | `hermes_bridge/out/cron_heartbeat.jsonl`，每次运行追加一行（job/at/rc/note）；两次手动实跑均写入成功 |
-| **是否已定时触发** | **否** —— Hermes cron 注册在审批卡片环节**超时未保存**（两个任务各等 2 分钟无响应），按「do not retry」规则未重试；启动器已就绪，待用户批准卡片后再注册 |
+| 心跳（用于验收「是否已定时触发」） | `hermes_bridge/out/cron_heartbeat.jsonl`，每次运行追加一行（job/at/rc/note）；当前 **5 行**，其中 3 行由**调度器**写下（非人工） |
+| **cron 注册状态** | **已注册并启用**（用户批准卡片后保存）：R50 `4b156a58f18f` / `0 16 * * 1-5`；R48 `235a1c935bd0` / `5 9 * * 1-5` |
+| **调度器路径实测** | **已通过**（`cronjob(action='run')` 触发，回执 `Result: ok`）：R48 17.92 s / R50 4.89 s；心跳 `13:34:18`（R48，`contract_rc=0`）、`13:47:02`（R50，rc=0）；jobs.json 记 `last_status=ok`、`last_run_at=有` |
+| **是否已按时刻自动触发** | **否 —— 尚未到点**。首次定时槽位：R48 **2026-12-28 09:05**、R50 **2026-12-28 16:00**（Asia/Shanghai） |
+| 到点验证计划（预注册） | 到点后核对 `out/cron_heartbeat.jsonl` 新增行的 `at` 是否落在槽位内（R48 09:05–09:20 / R50 16:00–16:15），且该行由调度器写下；**人工 `action='run'` 产生的行不计入**。连续 2 个交易日通过才可把本项从 PASS_WITH_GAPS 上调 |
 
-> 结论：本项仍为 **PASS_WITH_GAPS**。缺口 = 「已注册定时触发」这一子项未完成（不是脚本不可用），
-> 措辞保持「手动可跑，未构成实时自动监控」。
+> 结论：本项仍为 **PASS_WITH_GAPS**。缺口 = **「按时刻自动触发」尚未真实发生**（不是脚本不可用、也不是未注册）。
+> 措辞按 goal 要求保持「已注册且调度路径实测通过，但未构成实时自动监控（无到点触发记录）」。
 
 ## 第 17 项 —— Hermes 数据源记录
 

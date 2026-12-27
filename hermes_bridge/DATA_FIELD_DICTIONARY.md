@@ -1,6 +1,6 @@
 # DATA_FIELD_DICTIONARY — R16B 字段字典
 
-> 单一真相源 `registry/field_definitions.json`（23 张表 / 1396 个字段）
+> 单一真相源 `registry/field_definitions.json`（23 张表 / 1397 个字段）
 > 由 `scripts/r16_field_dictionary.py --generate` 生成；`--check` 断言与 parquet 列集一致。
 
 timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
@@ -38,7 +38,7 @@ timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
 | kline_daily_enriched | L2 | 1d | symbol,date | n/a | 15 | `data/kline_daily_enriched/date=*/part.parquet` |
 | kline_daily_raw | L0 | 1d | symbol,date | n/a | 11 | `data/kline_daily_raw/date=*/part.parquet` |
 | kline_etf_daily | L1(ETF) | 1d | symbol,date | n/a | 8 | `data/kline_etf_daily/date=*/part.parquet` |
-| kline_index_daily | L1(指数) | 1d | symbol,date | n/a | 8 | `data/kline_index_daily/date=*/part.parquet` |
+| kline_index_daily | L1(指数) | 1d | symbol,date | n/a | 9 | `data/kline_index_daily/date=*/part.parquet` |
 | yearly | L3 | 1d | symbol,date | n/a | 16 | `data/yearly/{year}.parquet` |
 
 
@@ -3637,6 +3637,7 @@ layer=`L1(指数)` · frequency=1d · dedup_key=symbol,date · pit=n/a · adjust
 | close | Float64 | 元 | 复权价（raw × ex_factor；ex_factor 为除权日归一前复权） | L1(指数) | 收盘价（复权） |  | 0 | Y |  | std_close | 已审计 | r16b.1 |
 | volume | Float64 | 股 | - | L1(指数) | 成交量（股） |  | 0 | Y |  | std_volume | 已审计 | r16b.1 |
 | amount | Float64 | 元 | - | L1(指数) | 成交额（元） |  | 0 | Y |  | std_amount | 已审计 | r16b.1 |
+| quote_ts | Int64 | epoch | - | L1(指数) | 行情快照时间戳（源站报价时间；停牌/无快照为 null） |  | 0 | Y | 大量 null；部分分区缺该列（schema 漂移） | std_quote_ts | 有已知缺口 | r16b.1 |
 
 ## yearly
 

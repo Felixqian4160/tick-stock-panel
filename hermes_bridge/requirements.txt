@@ -7,6 +7,13 @@
 #
 # 为什么不复用 backend/.venv: backend 是 TSP 生产环境，本工程只读调用它，
 # 不往里装东西；独立 venv 也保证 TSP 侧的依赖版本不被本工程影响。
+#
+# ⚠ 已授权的破例（唯一一处）：backend/.venv 装了 pytest-asyncio==1.5.0。
+#   backend/pyproject.toml 的 dev extras 声明了 pytest-asyncio>=0.23 且
+#   [tool.pytest.ini_options] 设了 asyncio_mode = "auto"，但 venv 同步时没带 dev extras，
+#   导致 259 个失败块（约 83% 的 async 用例）根本没被执行 —— 「核心功能未破坏」缺证据。
+#   版本严格取 uv.lock 锁定的 1.5.0，未升级/未触碰其它包。
+#   见 hermes_bridge/R54_TSP_CORE_REGRESSION.md 与 tests/test_r54_core_regression.py。
 
 # 1) MCP 客户端 + 服务端 SDK（Hermes 通过 stdio 拉起本工程的 MCP 服务）
 #    理由: 任务要求 Hermes 经 MCP 读取 TSP；官方 SDK 提供 stdio 传输、

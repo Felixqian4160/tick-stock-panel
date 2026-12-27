@@ -246,6 +246,10 @@ def c7b_backend_tests() -> None:
 
     base = json.loads(baseline_p.read_text(encoding="utf-8"))
     base_failed = set(base.get("failed_ids") or [])
+    # 已知偶发集（engine jobs/调度器）：同日同代码两次运行结果不同的用例。
+    # 它们不计入新增失败，也不计入通过，单列为「偶发，不判」。
+    # 不这么做的话，判据会因负载抖动随机 FAIL —— 一个会乱跳的闸门等于没有闸门。
+    flaky = set(base.get("known_flaky_ids") or [])
     env = {k: v for k, v in _os.environ.items()
            if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP")}
     env["TICK_HEAVY_MIN_AVAILABLE_BYTES"] = "0"
@@ -255,14 +259,16 @@ def c7b_backend_tests() -> None:
         timeout=2400, env=env,
     )
     out = r.stdout or ""
-    failed = set(re.findall(r"^FAILED\s+(\S+)", out, flags=re.M))
+    failed = set(re.findall(r"^FAILED\s+(tests/\S+)", out, flags=re.M))
     tail = out.strip().splitlines()[-1] if out.strip() else ""
-    new_fail = sorted(failed - base_failed)
+    new_fail = sorted(failed - base_failed - flaky)
     fixed = sorted(base_failed - failed)
+    flaky_hit = sorted(failed & flaky)
     ok = not new_fail
     checkg("⑦b TSP 核心回归", "PASS" if ok else "FAIL",
            f"{tail} / 基线失败 {len(base_failed)} 本轮 {len(failed)} / "
-           f"新增回归={new_fail or '无'} / 本轮转好={fixed or '无'}")
+           f"新增回归={new_fail or '无'} / 本轮转好={len(fixed)} 条 / "
+           f"已知偶发命中={len(flaky_hit)}/{len(flaky)}（不判）")
 
 
 def c8_no_fabrication() -> None:

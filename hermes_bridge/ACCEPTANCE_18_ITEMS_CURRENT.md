@@ -1,10 +1,10 @@
 # 18 项验收包汇总（本轮闭环）
 
 > 分支 `feature/r28-build-optimize`。这是**本轮**的 18 项汇总，每项都有本轮产物与机器判据。
-> 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（30 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
+> 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（31 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
 
 **本轮验收结果（审计更正后口径）：PASS 23 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
-**测试：1556 passed / 5 skipped（常规环境与 `env -i` 最小环境逐项一致）**
+**测试：1567 passed / 5 skipped（常规环境与 `env -i` 最小环境逐项一致）**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
 
 > ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。
@@ -14,7 +14,7 @@
 
 ## 第 1 项 —— 验收判据脚本入库
 
-`hermes_bridge/scripts/r32_acceptance_check.py`，**30 项判据**（①–㉚），四档分级：
+`hermes_bridge/scripts/r32_acceptance_check.py`，**31 项判据**（①–㉚ + ⑦b），四档分级：
 FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出 0。
 本轮新增 ㉕–㉚（对应 R47–R52）。实测输出：
 
@@ -27,8 +27,8 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | 依据 |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1556）；`backend/tests` 由 ⑦b 覆盖 |
-| ⑦b TSP 核心回归 | PASS_WITH_GAPS | 默认未运行（需 `HB_BACKEND_TESTS=1`，约 14 分钟）；启用时实测 **新增回归=无**（基线 312 失败，其中 259 块根因是 `pytest-asyncio` 未安装）。见 `R54_TSP_CORE_REGRESSION.md` |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1567）；`backend/tests` 由 ⑦b 覆盖 |
+| ⑦b TSP 核心回归 | PASS_WITH_GAPS | 默认未运行（需 `HB_BACKEND_TESTS=1`，约 14 分钟）；启用时实测 **新增回归=无**。基线 31 failed / 5853 passed（`flaky_engine_jobs` 12 · `env_polars_version_drift` 7 · `repo_contract_gate` 3 · `assertion` 3），`known_flaky_ids` 13 条引擎偶发单列「不判」。`pytest-asyncio==1.5.0` 经用户授权装入 `backend/.venv` 后由 315 failed → 31 failed。见 `R54_TSP_CORE_REGRESSION.md` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层只覆盖 109/762 因子列 |
 | ㉕ R47 闭环 | PASS_WITH_GAPS | T+1 / 涨跌停 / 停牌顺延 / 分红送转 未验证；整手容量下实际暴露 71.44% |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | 已注册 cron（weekdays 09:05）且调度器实测触发成功（`contract_rc=0`）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与图片） |
@@ -135,7 +135,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | 前端单位 | **`/api/paper/stats` 用百分数；`/api/factors/trial` 用 0-1 小数** | 已用 `fmtPctAlready`/`fmtDrawdown` 与 `fmtPct` 分离，测试 F3 锁死 |
 | Page Pack id | **存储 id（`hb_research`，后端白名单）与扩展 id（`hb.research`，前端 ID_RE）是两个字段** | 测试 F8 锁死一一对应 |
 
-## 第 8 项 —— bug → 测试映射表（本轮新增 9 个）
+## 第 8 项 —— bug → 测试映射表（本轮新增 15 个，B1–B15）
 
 | bug | 现象 | 根因 | 测试 | 复现 |
 |---|---|---|---|---|
@@ -152,6 +152,8 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | **B11 R47 卖出侧时间锁从未调用** | decision2 显示「接受 0 / 拒绝 0」却判通过 | `sell_lock` 构造后无任何 `check()`；0/0 是「没检查」不是「零泄漏」 | `test_L8_sell_side_timelock_is_exercised` / `test_L8_source_has_sell_lock_check` | 见 `out/r47_paper_loop_v2.json`：卖出锁 1 接 1 拒 |
 | **B12 R50 账户 API 失败被静默吞掉** | `n_accounts=0` 时无事件、rc=0 静默退出 | `api()` 返 None 被 `(api(...) or {}).get("accounts") or []` 折叠成空列表 | `test_M10_accounts_api_failure_is_not_silent`（正反双向） | `python scripts/r50_monitor_gate.py --self-test` |
 | **B13 契约测试依赖调用者环境**（首次调度触发实测发现） | 调度器触发 R48 → 契约测试 `rc=1`（2 个 MCP 集成测试 `ModuleNotFoundError: No module named 'mcp'`）；手动复跑全绿 | 两个原因叠加：①测试进程内 `from mcp import ClientSession`，而 `mcp` 只属于 bridge 的 `.venv`（`requirements.txt` 明令不往 backend/.venv 装东西），本机能过纯因开发 shell 的 `PYTHONPATH` 偶然指向别的 venv；②`test_F7` 直接 `subprocess.run(["node", ...])`，node 只在 `~/.hermes/node/bin`，cron 最小 PATH 找不到 | `test_mcp_tests_do_not_import_sdk_in_test_process`（AST 扫描整个 tests/）/ `test_S7_contract_env_strips_ambient_pythonpath` / `test_S8_mcp_sdk_owned_by_bridge_venv_only`；`test_F7` 改 `_find_node()` 回落 | `env -i PATH=/usr/bin:/bin HOME=$HOME ../backend/.venv/bin/python -m pytest tests -q` → 修复前 3 failed，修复后 1556 passed / 5 skipped（与常规环境**逐项一致**） |
+| **B14 字段字典 `--check` 抽样并集**（R55） | 加进 12-25 分区后 `test_field_dictionary_check_passes` 转红：`('kline_daily', [], ['quote_ts'])` 说字典多了列 | `_schema_or_none()` 只取 `files[:2] + files[-2:]` 求列并集 → 末两分区都不带 `quote_ts` 时把真实存在的漂移列丢掉 | `test_schema_union_scans_every_partition`（5 临时分区仅中间带额外列） | `pytest tests/test_r16b_field_dictionary.py -q` |
+| **B15 日K同步中断（tushare SDK 缺失）**（R55） | 5 个 MCP 集成测试失败，TSP 报 `daily_integrity`；`kline_daily`/`kline_index_daily` 最新分区停在 12-24 | 日K源插件 `tushare`（`runtime: none`，走 Python SDK）的 SDK 不在 `backend/.venv`（也不在 pyproject/uv.lock）→ 12-25 07:35 起定时管道 `sync_daily` 报 `No module named 'tushare'` | 用 TSP 自身 `POST /api/data/integrity/repair` 补回 12-25（job `2d45e1d6de` 成功）；`tushare==1.4.29` 装回 venv | `pytest tests/test_integration_mcp.py -q` → 11 passed, 2 skipped；`GET /api/data/integrity` `pending_issues: []` |
 
 ## 第 9 项 —— 数据正确性指标
 

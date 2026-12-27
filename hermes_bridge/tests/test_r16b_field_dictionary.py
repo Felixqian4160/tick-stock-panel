@@ -57,3 +57,39 @@ def test_panel_coverage_feasible():
     d = json.loads((HERE / "out" / "r16_panel_coverage.json").read_text(encoding="utf-8"))
     assert d["verdict"]["feasible_to_compute_248_for_2010_2018"] is True
     assert d["verdict"]["n_defs_computable"] == 992
+
+
+def test_schema_union_scans_every_partition(tmp_path):
+    """_schema_or_none 必须扫全部分区，不能只抽样首/末分区。
+
+    反例（真实踩过）：原实现只取 files[:2] + files[-2:]。当「末两个分区」都不带
+    某个漂移列（如 quote_ts）时，并集就丢掉了这列，于是 --check 把「字典里多了一列」
+    报成 FAIL —— 事实上那列在中间的分区里一直存在。
+    这里构造 5 个分区、只有中间那个带 extra 列，断言并集能看见它。
+    """
+    import importlib.util
+
+    import polars as pl
+    import pytest
+
+    spec = importlib.util.spec_from_file_location(
+        "_r16_fd", HERE / "scripts" / "r16_field_dictionary.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    for i in range(5):
+        d = tmp_path / f"date=2026-12-0{i + 1}"
+        d.mkdir(parents=True)
+        df = pl.DataFrame({"symbol": ["000001.SZ"], "close": [1.0]})
+        if i == 2:  # 只有中间分区带漂移列
+            df = df.with_columns(pl.lit(1).alias("quote_ts"))
+        df.write_parquet(d / "part.parquet")
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(mod, "PROJECT", tmp_path)
+    try:
+        cols, nvar = mod._schema_or_none("date=*/part.parquet")
+    finally:
+        monkey.undo()
+    assert "quote_ts" in cols, f"抽样漏掉了中间分区的漂移列：{sorted(cols)}"
+    assert nvar > 0, "schema 漂移计数应大于 0"

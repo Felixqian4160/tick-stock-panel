@@ -320,16 +320,20 @@ LAYERS = {
 
 # ---------------------------------------------------------------- 实际 schema
 def _schema_or_none(glob: str):
-    """读一批 parquet 的并集 schema（可能跨分区有 schema 漂移）。"""
+    """读一批 parquet 的并集 schema（可能跨分区有 schema 漂移）。
+
+    必须扫**全部分区**：原实现只抽样 files[:2] + files[-2:]，
+    一旦「末两个分区」刚好都不带某个漂移列，并集就会漏掉真实存在的列，
+    把字典 --check 误判成「字典多了列」。
+    实测全量扫 4124 个分区只要 0.32s（只读 footer，不读数据），没有抽样理由。
+    """
     files = sorted(Path(PROJECT).glob(glob))
     if not files:
         return None
-    # only look at a sample + last to keep it fast
-    sample = files[:2] + files[-2:] if len(files) > 4 else files
     cols = {}
     nvar = 0
     s0 = None
-    for f in sample:
+    for f in files:
         s = pl.read_parquet_schema(f)
         key = tuple(s.keys())
         if s0 is None:

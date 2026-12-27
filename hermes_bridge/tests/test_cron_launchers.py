@@ -24,7 +24,7 @@ BRIDGE = HERE.parent
 REPO_LAUNCHERS = BRIDGE / "cron_launchers"
 DEPLOYED_DIR = Path.home() / ".hermes/profiles/buffett/scripts"
 
-LAUNCHERS = ("hb_r48_daily_sync.py", "hb_r50_monitor_gate.py")
+LAUNCHERS = ("hb_r48_daily_sync.py", "hb_r50_monitor_gate.py", "hb_r21_daily_refresh.py")
 
 
 def _read(name: str) -> str:
@@ -80,7 +80,8 @@ def test_C5_no_decision_logic_duplicated(name):
     src = _read(name)
     for token in ("nav_drawdown_warn", "nav_drawdown_crit", "cash_idle_days", "TH = {"):
         assert token not in src, f"{name} 复制了判定逻辑（{token}），应只在 scripts/ 内"
-    assert "scripts/r4" in src or "scripts/r5" in src, f"{name} 未引用项目内脚本"
+    assert ("scripts/r4" in src or "scripts/r5" in src
+            or "scripts/r21" in src), f"{name} 未引用项目内脚本"
 
 
 # ---------------------------------------------------------------- C6

@@ -911,9 +911,14 @@ def c26_r48_sync() -> None:
         except json.JSONDecodeError:
             iso = None
     iso_ok = bool(iso and iso.get("ok"))
-    iso_txt = (f"隔离适配 已演练（trial 分支 {str(iso.get('merge_commit'))[:8]}，冲突已解）；"
-               "合入/回退 待人工" if iso_ok
-               else "**隔离适配→验收→合入或回退 未演练**")
+    if iso_ok and iso.get("merged"):
+        iso_txt = (f"隔离适配+合入 已演练（HEAD {str(iso.get('head'))[:8]} / "
+                   f"{iso.get('version')}；回退点 {iso.get('rollback_point')}）")
+    elif iso_ok:
+        iso_txt = (f"隔离适配 已演练（trial 分支 {str(iso.get('merge_commit'))[:8]}，冲突已解）；"
+                   "合入/回退 待人工")
+    else:
+        iso_txt = "**隔离适配→验收→合入或回退 未演练**"
     checkg("㉖ R48 每日同步", "PASS_WITH_GAPS" if ok else "FAIL",
            f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "

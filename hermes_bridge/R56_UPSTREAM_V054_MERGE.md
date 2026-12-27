@@ -1,4 +1,4 @@
-# R56 — 上游 v0.5.4 变更评估与隔离适配（**未合入**）
+# R56 — 上游 v0.5.4 变更评估、隔离适配与合入
 
 ## 一、检测（r48_daily_sync.py，2026-12-28）
 
@@ -56,28 +56,39 @@ backend/app 19 个文件 +237/−198。主要：`quote_service.py` 153 · `indic
   - 本地契约未丢：`scoring_compat` 导入 2 处、`attach_extensions` 10 处、`ts_rank`、
     `ts_argmax`、`field_contract`、`factor_values_build`、`api/backtest` 的 `start_date` 守卫
 - 机器证据：`out/r56_v054_merge.json`，由 `scripts/r56_upstream_merge.py` 核对
-  （trial 分支 2 父且含 origin/main、无冲突标记、保留 `*100` 且不再有 `*10000`）→ `ok=true`。
-  判据 ㉖ 已读它：**隔离适配 已演练**，但**合入/回退 待人工** → 仍 `PASS_WITH_GAPS`。
+  （origin/main 是 HEAD 祖先、无冲突标记、保留 `*100` 且不再有 `*10000`、`VERSION=v0.5.4`）
+  → `ok=true`。判据 ㉖ 已读它：**隔离适配+合入 已演练** → 仍 `PASS_WITH_GAPS`（cron 到点自动触发待首次）。
 
-## 五、合入 / 回退
+## 五、合入 / 回退（已合入）
 
+用户 2026-12-28 批准后执行：
+
+```
+git merge trial/v054-merge --no-edit   →  merge commit f0593802
+VERSION = v0.5.4
+```
+
+合入后验证：
+- `hermes_bridge/tests`：**1568 passed / 5 skipped**
+- backend 全量（14:04）：**31 failed / 5920 passed / 14 skipped / 1 xfailed**
+  —— 与基线 `failed_ids` **逐条一致（新增 0 / 消失 0）**；passed 由 5853 → 5920 是上游新增 67 条
+- backend 定向 10 文件：120 passed / 6 skipped
+- `systemctl --user restart tsp.service` → `/health` 返回 **version 0.5.4 / status ok**；
+  `/api/data/integrity` pending=0；`/api/kline/daily` 正常返回（末根 2026-12-25）
+
+回退点与清理：
 ```bash
-# 合入（由人决定；本脚本从不执行）
-cd /media/felix/f/quant/tsp/tick-stock-panel
-git merge trial/v054-merge          # 或 cherry-pick 531f8678
-# 回退点
-git reset --hard 8f5326b9
-# 清理试验工作区
-git worktree remove .worktrees/merge_v054 && git branch -D trial/v054-merge
+git reset --hard eb4007a0    # 合入前最后一个提交（R56 文档）
+# 试验工作区与 trial/v054-merge 分支已删除
 ```
 
 ## 六、覆盖局限（未验证，不得写成通过）
 
-- **合入未做**：主分支仍是 `8f5326b9`（v0.5.3 + 本地补丁），㉖ 仍 PASS_WITH_GAPS。
-- 合并后 **backend 全量没跑**（只在 worktree 跑了定向 10 文件 120 条）；14 分钟那套
-  需要合入后再跑一次才能说「无新增失败」。
-- worktree 里的 `data/`、`hermes_bridge/out/`、`hermes_bridge/.venv` 是**符号链接**到主树，
-  不是干净副本 —— 测试读到了生产数据（只读），但这也意味着环境不是独立的。
-- v0.5.4 改了 quotes / monitor / auction 的运行期行为，**未在生产验证**。
-- 冲突解决只做了「公式二选一」，未写专门测试锁死 `_compute_limit_signals_today` 的
-  `*100` 语义（既有 turnover 单测在合并后仍通过，但未覆盖该 today 路径的数值断言）。
+- 合并后 backend 全量已跑（见上），**无新增失败**。
+- worktree 隔离阶段用符号链接 `data/`/`out/`/`.venv`，环境不是独立副本（只读测试）。
+- v0.5.4 的 quotes / monitor / auction 运行期行为改动**未在生产验证**（服务已起、接口通）。
+- 冲突解决只做「公式二选一」，未写专门数值测试锁死 `_compute_limit_signals_today`
+  的 `*100` 语义（既有 turnover 单测合并后仍通过）。
+- **另外发现**：`tsp-update.service`（每日 05:35 跑 `update_tsp.sh`）连续 3 天 failed：
+  `ERROR: 当前分支是 feature/r28-build-optimize，不是 main`。脚本有分支守卫，
+  因此它没有动我们分支（无害）。未修（属项目外脚本 `~/quant/tsp/update_tsp.sh`）。

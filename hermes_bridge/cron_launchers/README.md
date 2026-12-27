@@ -30,6 +30,7 @@ chmod +x ~/.hermes/profiles/buffett/scripts/hb_*.py
 |---|---|---|---|
 | TSP-R48-每日同步检测 | `hb_r48_daily_sync.py` | 工作日 09:05（Asia/Shanghai） | 上游无变更且契约测试 rc=0 |
 | TSP-R50-监控门控 | `hb_r50_monitor_gate.py` | 工作日 16:00（Asia/Shanghai） | 无事件 |
+| TSP-R21-因子面板日更 | `hb_r21_daily_refresh.py` | 工作日 16:30（Asia/Shanghai） | （不静默：每次都打印新鲜度摘要） |
 
 两者都用 `no_agent=true`（不调 LLM，脚本 stdout 原样投递），`deliver=origin`。
 

@@ -175,6 +175,7 @@ PAGES: dict[str, dict] = {
                     "R54_TSP_CORE_REGRESSION.md",
                     "R55_DAILY_SYNC_RESTORE.md",
                     "R56_UPSTREAM_V054_MERGE.md",
+                    "REPORT_R56_20261228.md",
                     "ALIGNMENT_LOG.md",
                     "REPORT_R34_R37_CONSOLIDATED.md",
                     "REPORT_ROUND3_20261217_CONSOLIDATED.md",

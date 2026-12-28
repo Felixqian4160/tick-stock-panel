@@ -384,8 +384,27 @@ def probe_e13_gap() -> dict:
                          "actual_price": 7.99, "settle_filled": sm.get("filled")}}
 
 
+def probe_e14() -> dict:
+    """限价卖单 close_if_unfilled=True：未穿越限价 → 按当日收盘价成交（不再过期）。"""
+    bought = _buy_for_limit_probe("acc_e14")
+    with _frozen_clock("2025-11-18T10:00:00"):
+        o, e = paper.create_order(PROBE, "000001.SZ", "sell", account_id="acc_e14", qty=100,
+                                  order_type="limit", limit_price=11.80,
+                                  close_if_unfilled=True, source="r57_probe")
+        if o is None:
+            return {"id": "E14", "name": "限价卖单 close_if_unfilled", "observed": {"err": e},
+                    "pass": False}
+        paper.settle_day(PROBE, "2025-11-18", "acc_e14")
+        st = status_of("acc_e14", o["id"])
+    ok = (bought.get("status") == "filled" and st["status"] == "filled"
+          and abs((st["fill_price"] or 0) - 11.59 * (1 - 0.0005)) < 1e-3)
+    return {"id": "E14", "name": "限价卖单 close_if_unfilled=True（未穿越 → 收盘价成交）",
+            "expected": "fill @ close 11.59×0.9995",
+            "observed": {"buy": bought, "status": st}, "pass": ok}
+
+
 PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9,
-          probe_e10, probe_e11, probe_e12, probe_e13_gap]
+          probe_e10, probe_e11, probe_e12, probe_e13_gap, probe_e14]
 
 _VOLATILE = ("ts", "filled_at", "created_at", "seq", "queued_at")
 

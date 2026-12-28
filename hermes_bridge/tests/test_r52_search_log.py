@@ -165,3 +165,42 @@ def test_S8_schema_present():
     for k in ("target", "search_space", "summary", "per_round_correction",
               "global_correction", "false_positive_risk", "rounds", "candidates"):
         assert k in rec, f"缺字段 {k}"
+
+
+# ── S9 单一基线全局 BH（R60 补）──────────────────────────────────
+def test_S9_unified_single_baseline_blocks_present():
+    """必须同时给出两个「单一基线」口径，且覆盖数与拒绝数自洽。"""
+    rec = _rec()
+    gc = rec.get("global_correction") or {}
+    c20 = gc.get("unified_single_baseline_vs_c20")
+    base = gc.get("unified_single_baseline_vs_base")
+    assert c20 is not None and base is not None, "缺单一基线全局 BH 块"
+    assert c20["n_with_p_value"] >= c20["n_reject"]
+    assert base["n_with_p_value"] >= base["n_reject"]
+
+
+def test_S9_vs_c20_unified_is_single_baseline_and_partial_coverage():
+    """vs_C20 统一口径：p 全部来自 vs_C20，但只覆盖 R43/R44/R45（30/120）。"""
+    rec = _rec()
+    gc = rec.get("global_correction") or {}
+    c20 = gc.get("unified_single_baseline_vs_c20") or {}
+    cands = rec.get("candidates") or []
+    have = [c for c in cands if c.get("p_value_vs_c20") is not None]
+    assert c20["n_with_p_value"] == len(have) == 30
+    assert len(c20.get("missing_p_candidates") or []) == len(cands) - 30
+    # 单一基线：被拒候选必须都真的带 vs_C20 p
+    for name in c20.get("rejected_candidates") or []:
+        row = [c for c in have if c["name"] == name]
+        assert row, f"{name} 被拒但没有 vs_C20 p"
+    # 覆盖不足必须写在 note 里，不得冒充全局结论
+    assert "覆盖" in c20.get("note", "") and "不能替代全局口径" in c20.get("note", "")
+
+
+def test_S9_vs_base_unified_covers_all_120():
+    rec = _rec()
+    gc = rec.get("global_correction") or {}
+    base = gc.get("unified_single_baseline_vs_base") or {}
+    cands = rec.get("candidates") or []
+    have = [c for c in cands if c.get("p_value_vs_base") is not None]
+    assert base["n_with_p_value"] == len(have) == len(cands)
+    assert "不是主判据" in base.get("note", "")

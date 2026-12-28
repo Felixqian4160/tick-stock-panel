@@ -1367,12 +1367,16 @@ def c30_r52_search_log() -> None:
                  and fp_ok and warn_ok and grade_ok and npp)
     ok = struct_ok and gc_ok
     sens = gc.get("sensitivity_all_vs_base") or {}
+    u_c20 = gc.get("unified_single_baseline_vs_c20") or {}
+    u_base = gc.get("unified_single_baseline_vs_base") or {}
+    unified_ok = (u_c20.get("n_with_p_value", 0) > 0
+                  and u_base.get("n_with_p_value", 0) > 0)
     # 【多重比较基线一致性】混用 vs_base 与 vs_C20 时该判据必须降 PASS_WITH_GAPS，
     # 且两种口径结果同时报告、gap 进覆盖局限声明。不得因「跑通了」就当口径一致。
     mixed = bool(gc.get("mixed_baseline"))
     if not struct_ok:
         grade = "FAIL"
-    elif not gc_ok:
+    elif not gc_ok or not unified_ok:
         grade = "PARTIAL"
     elif mixed:
         grade = "PASS_WITH_GAPS"
@@ -1382,6 +1386,8 @@ def c30_r52_search_log() -> None:
            f"{n_rounds} 轮/{n_att} 条/缺{missing or '无'} / 目标未降级={tgt_ok} / "
            f"全局BH status={gc.get('status')} 有p值={gc.get('n_with_p_value')} "
            f"拒绝={gc.get('n_reject')} / 混用基线={mixed}{sorted(gc.get('p_field_set') or [])} / "
+           f"单一基线 vs_C20 统一={u_c20.get('n_reject')}（覆盖{u_c20.get('coverage')}）/ "
+           f"单一基线 vs_base 统一={u_base.get('n_reject')}（覆盖{u_base.get('coverage')}）/ "
            f"口径敏感性(全vs_base)拒绝={sens.get('n_reject')}（两口径同时报告） / "
            f"假阳性期望={exp}（理论上限） / holdout警告={warn_ok} / "
            f"证伪分级={grade_ok} / 尝试≠业绩={npp} / "

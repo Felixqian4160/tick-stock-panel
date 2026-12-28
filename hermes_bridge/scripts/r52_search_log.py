@@ -166,6 +166,19 @@ def main() -> int:
     # 口径敏感性（不作主口径）：全部 120 条统一用 vs_base_oos_p 再跑一次
     base_p = [r["p_value_vs_base"] for r in rows if r.get("p_value_vs_base") is not None]
     sens_bh = bh_fdr(base_p, q=args.q) if base_p else {"n_reject": 0, "crit_p": None}
+
+    # ── 单一基线全局 BH（R60 补）─────────────────────────────────────
+    # 纪律要求「全局 BH 的 p 值须来自同一基线」。此前只算了混用口径（R44/R45 用 vs_C20，
+    # 其余 vs_base）与 vs_base 统一口径。这里补上**主判据口径 vs_C20 的统一 BH**：
+    # 只有 R43/R44/R45 三条有 vs_C20 p（30/120），其余 90 条从未做过 C20 配对检验 ——
+    # 不重跑回测无法补齐，所以这 30 条是「单一基线 + 主判据」的唯一可行子族，必须显式标注覆盖。
+    c20_idx = [i for i, r in enumerate(rows) if r.get("p_value_vs_c20") is not None]
+    c20_p = [rows[i]["p_value_vs_c20"] for i in c20_idx]
+    c20_bh = bh_fdr(c20_p, q=args.q) if c20_p else {"n": 0, "n_reject": 0, "crit_p": None,
+                                                     "rejected_idx": []}
+    c20_missing = [rows[i]["name"] for i in range(len(rows))
+                   if rows[i].get("p_value_vs_c20") is None]
+
     # ★ 基线一致性检查：全局 BH 的 p 值必须来自同一基线。
     # 混用（部分轮用 vs_C20、其余用 vs_base）时必须在产物里标明 mixed_baseline=True，
     # 判据据此降级 PASS_WITH_GAPS 并进覆盖局限声明（不许悄悄混用）。
@@ -229,6 +242,33 @@ def main() -> int:
                 "n_with_p_value": len(base_p),
                 "n_reject": sens_bh["n_reject"],
                 "crit_p": sens_bh["crit_p"],
+            },
+            # 单一基线（主判据口径 vs C20）统一 BH —— 覆盖仅 30/120，缺 90 条
+            "unified_single_baseline_vs_c20": {
+                "baseline": "C20",
+                "q": args.q,
+                "n_with_p_value": len(c20_idx),
+                "coverage": f"{len(c20_idx)}/{len(rows)}",
+                "n_reject": c20_bh["n_reject"],
+                "crit_p": c20_bh["crit_p"],
+                "rejected_candidates": [rows[c20_idx[i]]["name"]
+                                        for i in c20_bh["rejected_idx"]] if c20_idx else [],
+                "missing_p_candidates": c20_missing,
+                "note": ("单一基线口径，p 全部来自 vs_C20 配对检验；只有 R43/R44/R45 做了该检验，"
+                         "覆盖 30/120。若把 120 条视为一个搜索族，则族大小被低估、"
+                         "校正偏松（未计入那 90 条），因此该结果只能作子族结论，"
+                         "不能替代全局口径。"),
+            },
+            "unified_single_baseline_vs_base": {
+                "baseline": "base(C00)",
+                "q": args.q,
+                "n_with_p_value": len(base_p),
+                "coverage": f"{len(base_p)}/{len(rows)}",
+                "n_reject": sens_bh["n_reject"],
+                "crit_p": sens_bh["crit_p"],
+                "note": ("单一基线口径，p 全部来自 vs_base 配对检验，覆盖 120/120。"
+                         "但 vs_base 是参考基线（R44/R45 声明 primary_criterion=vs C20），"
+                         "故该口径不是主判据。"),
             },
             "interpretation": (
                 (f"主判据口径全局 BH(q={args.q})：有 p 值 {len(has_p)} 条，"

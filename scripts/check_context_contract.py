@@ -139,6 +139,8 @@ def _norm_lines(text: str) -> list[str]:
 def check_duplication(cfg: dict) -> list[Violation]:
     out: list[Violation] = []
     for spec in cfg["duplication"]:
+        if spec.get("enforce") is False:
+            continue
         path = spec["path"]
         if not exists(path):
             continue

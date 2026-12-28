@@ -70,7 +70,7 @@ def apply_panel_score(
     *,
     order_by=None,
     descending=True,
-    score_descending=None,
+    score_descending=True,
     universe_mask=None,
     factor_snapshot=None,
     materialize=materialize_scoring_columns,
@@ -79,11 +79,12 @@ def apply_panel_score(
     """patched: |weight| 归一化（0007）+ is_finite 清洗 + pct 中段带（0006）。
 
     score_descending 是上游 0.5.3 起的新参数名（backtest/strategy.py 两处调用点
-    已改用该名）；本补丁版保留 descending 作为主参数，这里做别名兼容 ——
-    签名不匹配会让所有策略回测在 worker 里抛 TypeError，API 只回 HTTP 500。
+    已改用该名）；与上游一致保留为独立参数（默认 True，None 视作 True）。
+    语义必须与上游一致：`direction = 1 if descending == score_descending else -1`
+    与文本排序的 `if not score_descending: score_expr = -score_expr`。
     """
-    if score_descending is not None:
-        descending = score_descending
+    if score_descending is None:
+        score_descending = True
     work = materialize(panel, scoring.keys())
     temporary_scoring_columns = [name for name in scoring if name not in panel.columns and name in work.columns]
     has_universe = universe_mask is not None and len(universe_mask) == len(panel)
@@ -143,10 +144,23 @@ def apply_panel_score(
                 return _finish(work.with_columns(score_expr.alias("score")))
 
     if order_by and order_by != "score" and order_by in work.columns:
-        direction = 1 if descending else -1
-        score_expr = pl.col(order_by).fill_null(0) * direction
-        if has_universe:
-            score_expr = pl.when(pl.col("_score_universe")).then(score_expr).otherwise(0.0)
+        if work.schema[order_by].base_type() in _ps._TEXT_TYPES:
+            # 上游 0.5.3 文本排序分支（本兼容层初版漏抄 → order_by=symbol/name 的
+            # 策略在 fill_null(0)*direction 处抛 InvalidOperationError: str * int）。
+            # 撮合优先取高分：反向排名让首选文本得最高分，同值同分，空值排最后。
+            # 先排除候选池外的行，避免其他日期或非候选标的改变当日名次。
+            value = _value_in_universe(_ps._order_column(order_by))
+            rank = value.rank("dense", descending=not descending)
+            if "date" in work.columns:
+                rank = rank.over("date")
+            score_expr = rank.cast(pl.Float64).fill_null(0.0)
+            if not score_descending:
+                score_expr = -score_expr
+        else:
+            direction = 1 if descending == score_descending else -1
+            score_expr = pl.col(order_by).fill_null(0) * direction
+            if has_universe:
+                score_expr = pl.when(pl.col("_score_universe")).then(score_expr).otherwise(0.0)
         return _finish(work.with_columns(score_expr.alias("score")))
     return _finish(work.with_columns(pl.lit(0.0).alias("score")))
 
@@ -221,6 +235,27 @@ def build_matrix_score(
         score *= np.float32(100.0)
         score[~universe | ~all_finite] = 0.0
         return score
+
+    if order_by in ("symbol", "name"):
+        # 上游 0.5.3 文本排序分支（本兼容层初版漏抄 → order_by=symbol/name 的
+        # 策略在 build_matrix_score 里撞上 "unsupported matrix feature: name"）。
+        # 标签在资产轴上，不是数值特征。矩阵用空串表示缺失名称。
+        labels = market.symbols if order_by == "symbol" else market.names
+        codes = (
+            pl.Series(labels, dtype=pl.String).replace("", None)
+            .rank("dense", descending=not descending).fill_null(0).to_numpy()
+        )
+        # 只对标签排序一次。逐日压紧当日候选名次，使其他日期的标的不会影响分值。
+        result = np.zeros(market.shape, dtype=np.float32)
+        ranks = np.zeros(len(labels) + 1, dtype=np.int32)
+        for row, active in zip(result, universe, strict=True):
+            selected = codes[active]
+            ranks.fill(0)
+            ranks[selected] = 1
+            ranks[0] = 0
+            np.cumsum(ranks, out=ranks)
+            row[active] = ranks[selected]
+        return result
 
     if order_by and order_by != "score":
         values = resolve_feature(market, order_by)

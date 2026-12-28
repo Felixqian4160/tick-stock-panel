@@ -276,7 +276,13 @@ def _timeseries_frame(
         lo, hi = date_range
         return frame.filter((pl.col("_ext_date") >= lo) & (pl.col("_ext_date") <= hi))
 
-    dirs = sorted(ts_dir.glob("date=*"))
+    all_dirs = sorted(ts_dir.glob("date=*"))
+    if not all_dirs:
+        # 整张表没有任何分区 → 与上游一致 fail-closed：返回「无列」空帧，
+        # 让 attach_ext_columns 判出「扩展字段数据不可用」而不是静默全 null。
+        # （请求区间内无分区但表里别处有数据时，才走下面的「带 schema 空帧」契约）
+        return pl.DataFrame()
+    dirs = all_dirs
     if date_range is not None:
         lo, hi = date_range
         dirs = [d for d in dirs if lo <= d.name[5:] <= hi]

@@ -1,0 +1,49 @@
+# GitHub 合规记录（R64，2026-12-28）
+
+> 对应 goal 提示词「版本GitHub」段。本轮首次把分支推到 GitHub。
+
+## 1. 远端拓扑
+
+| remote | URL | 权限 | 用途 |
+|---|---|---|---|
+| origin | `https://gh-proxy.com/https://github.com/shy3130/tick-stock-panel.git` | **READ**（上游） | 只 fetch（每日同步检测） |
+| fork | `https://github.com/Felixqian4160/tick-stock-panel.git` | admin（自己的 fork） | push 分支与 tag |
+
+- 本轮新建 fork：`Felixqian4160/tick-stock-panel`（`isFork=true`，default branch `main`）。
+- **未向上游 shy3130 开 PR**（用户 2026-12-28 明确选择：只推自己的 fork）。
+- fork 的 `main` = 上游 main `da4588d3`（fork 创建时的上游基线，未改写）。
+
+## 2. 推送内容
+
+| ref | commit | 说明 |
+|---|---|---|
+| `fork/feature/r28-build-optimize` | `86813748` | 本轮工作分支（领先 origin/main 106 commit） |
+| `fork/main` | `da4588d3` | 上游基线（fork 自动创建，未 force push） |
+| `fork/tags/baseline-r28-20261225` | `2192cdc4` | 基线 tag（本轮首次 push，未改写） |
+| `fork/tags/v0.5.4` … `v0.5.0` | 已存在 | 上游 tag，原样带入，未改写 |
+
+- `git push` 无 force；main 未被改写。
+- 本地 `main`（`56a0b785`）落后 origin/main 6 个 commit → **未推**（避免把落后基线推上去）。
+- 推送前 `git status --short` 为空（脏文件 0）。
+
+## 3. 敏感文件与泄露扫描
+
+- `git grep -E "sk-[A-Za-z0-9]{16,}"` → 0 命中。
+- `git grep -E "\b[0-9a-f]{32,}\b"` → 4 命中，全部是文档里的推广链接 ref / run id / 测试用 coupon 常量，非密钥。
+- 密钥文件（`data/user_data/` 下 0600）从未进入 git；CipherVault 守卫在本轮拦截了读取/复制，未绕过。
+- fork 的 Actions 权限：`enabled=true`，`allowed_actions=all`。
+
+## 4. CI / PR 状态（未达成项）
+
+- **未开 PR** → **CI 未运行**（fork 内也没开 PR）。本轮 GitHub 合规中
+  「PR 含变更证据验收结果且 CI 绿」一项 = **未验证**（用户选择不向上游开 PR；
+  fork 内 PR 待用户确认）。
+- 分支上已推送的 commit 含：R61/R63/R64 三份报告与测试。
+
+## 5. 复现
+
+```bash
+git ls-remote --heads fork | head
+git ls-remote --tags fork | tail
+git rev-parse --short fork/feature/r28-build-optimize   # 推送后应为最新 commit
+```

@@ -183,6 +183,7 @@ PAGES: dict[str, dict] = {
                     "REPORT_R62_20261228.md",
                     "R61_EXTREME_FALSE_ALARM.md",
                     "DELEGATION_LOG_R61.md",
+                    "REPORT_R63_20261228.md",
                     "ALIGNMENT_LOG.md",
                     "REPORT_R34_R37_CONSOLIDATED.md",
                     "REPORT_ROUND3_20261217_CONSOLIDATED.md",

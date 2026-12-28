@@ -891,14 +891,23 @@ def c25_r47_paper_loop() -> None:
                f" + {r57.get('n_gaps', 0)} 已知缺口 ={r57_ok}"
                if r57 else "缺 out/r57_exec_constraints.json")
 
-    ok = ok and cap_ok and unv_ok and r57_ok
+    # R63：ETF 除权实测（用引擎 _NOTICES 的真实公告参数写 etf_actions 探针）
+    r63p = HERE / "out" / "r63_etf_action_probe.json"
+    r63 = json.loads(r63p.read_text(encoding="utf-8")) if r63p.is_file() else {}
+    r63_ok = (bool(r63) and r63.get("n_pass") == r63.get("n_total")
+              and (r63.get("n_total") or 0) >= 2)
+    r63_txt = (f"R63 ETF 除权实测 {r63.get('n_pass')}/{r63.get('n_total')} pass"
+               f"（带明细→corp_action ceil 折算；无明细→fail-closed）"
+               if r63 else "缺 out/r63_etf_action_probe.json")
+
+    ok = ok and cap_ok and unv_ok and r57_ok and r63_ok
     checkg("㉕ R47 闭环模拟交易", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{p.name} / 买入侧反控被拒={neg_ok} / 卖出侧反控被拒={neg2_ok} / "
            f"卖出时间锁 {tl2.get('n_accepted')}接{tl2.get('n_rejected')}拒={tl2_ok} / "
            f"买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
            f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / "
-           f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / {r57_txt}"
-           f"（R47 时未验证 4 项已由 R57 实测；剩余未验证：ETF 红利/除权实测；"
+           f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / {r57_txt} / {r63_txt}"
+           f"（R47 时未验证 4 项已由 R57 实测；ETF 除权已由 R63 实测；"
            f"ST 5% 已实测为缺口 E13） / "
            f"局限披露={cave_ok}（不得用于收益目标声明）")
 

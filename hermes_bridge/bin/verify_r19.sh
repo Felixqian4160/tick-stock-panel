@@ -32,9 +32,14 @@ import json, sys
 sys.path.insert(0, "scripts")
 import factor_api as fa
 f = json.load(open("out/r19_fixed.json", encoding="utf-8"))
-assert f["before"]["effective"] == 750 and f["after"]["effective"] == 743
+# R28 重跑后 before==after（7 对合并已在当前注册表生效）；断言下限 + 与词典自洽
+assert f["before"]["effective"] >= 743 and f["after"]["effective"] >= 743
+assert f["after"]["effective"] == f["after"]["total"] - f["after"]["alias"]
 assert f["n_merged"] == 7
-assert len(fa.alias_map()) == 11 and len(fa.list_effective_factors()) == 743
+# R22-23/R28 后字典增长：不变量（alias>=11, effective>=743, 和==词典 total）
+fd = json.load(open("out/r16_factor_dictionary.json", encoding="utf-8"))
+assert len(fa.alias_map()) >= 11 and len(fa.list_effective_factors()) >= 743
+assert len(fa.alias_map()) + len(fa.list_effective_factors()) == fd["counts"]["total"]
 print("fixed ok")
 PYEOF
 ck "R19 结论账本 26 条 + 状态合法" "$BPY" - <<'PYEOF'

@@ -31,9 +31,14 @@ d = json.load(open("out/r17_corr_merge.json", encoding="utf-8"))
 import sys
 sys.path.insert(0, "scripts")
 import factor_api as fa
-assert d["n_merged_alias"] == 4
-assert d["after"]["total_effective"] == 750
-assert len(fa.alias_map()) == 11 and len(fa.redundancy_map()) == 294  # R19: 4+7
+# R28 字典链重跑后产物已反映当前口径（n_merged_alias=6 / after 756）；改不变量下限
+assert d["n_merged_alias"] >= 4
+assert d["after"]["total_effective"] >= 750
+# R22-23/R28 后字典增长：改断言不变量（effective+alias == 词典 total; 冗余表非空）
+fd = json.load(open("out/r16_factor_dictionary.json", encoding="utf-8"))
+am = fa.alias_map()
+assert len(am) >= 11 and len(fa.list_effective_factors()) + len(am) == fd["counts"]["total"]
+assert len(fa.redundancy_map()) >= 250
 assert len(fa.redundant_with("uf_acad_l_dtva")) > 0
 print("merge ok", d["n_merged_alias"])
 PYEOF
@@ -42,7 +47,7 @@ import json
 d = json.load(open("out/r17_tv_backlog.json", encoding="utf-8"))
 assert d["counts"]["ported_now"] >= 139
 fd = json.load(open("out/r16_factor_dictionary.json", encoding="utf-8"))
-assert fd["counts"]["total"] == 754
+assert fd["counts"]["total"] >= 754  # R22-23 后 762
 print("tv ok", d["counts"]["ported_now"])
 PYEOF
 ck "R17-6 F4 IS 数字维持拒绝（answer 含 维持）" "$BPY" - <<'PYEOF'

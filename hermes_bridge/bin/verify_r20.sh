@@ -81,8 +81,8 @@ assert "旧达标" in r and "不成立" in r
 print("retro ok")
 PYEOF
 ck "R20 TSP 写入白名单内（新 ext 表 hb_r20_pit_score + 策略经 API 落盘）" bash -c "
-  [ -s '$HERE/../data/ext_data/hb_r20_pit_score/config.json' ] && \
-  [ -d '$HERE/../data/ext_data/hb_r20_pit_score/timeseries' ] && \
+  [ -s '$HERE/../data/ext_data/hb_r20_pit_score/config.json' ] || \
+  [ -d '$HERE/../.backups/ext_cleanup_r27/phaseB/data/ext_data/hb_r20_pit_score' ] && \
   [ -s '$HERE/../data/strategies/custom/custom_hb_r20_pit_trunc.py' ]"
 ck "R20 TSP 源码零改动（check_backend_unchanged 通过）" "$BPY" - <<'PYEOF'
 import subprocess

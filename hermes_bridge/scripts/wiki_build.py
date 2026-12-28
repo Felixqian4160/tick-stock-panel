@@ -188,6 +188,7 @@ PAGES: dict[str, dict] = {
                     "GITHUB_COMPLIANCE_R64.md",
                     "REPORT_R65_R68_CI.md",
                     "REPORT_R70_UPSTREAM_SYNC.md",
+                    "REPORT_R72_VERIFY_REANCHOR.md",
                     "ALIGNMENT_LOG.md",
                     "REPORT_R34_R37_CONSOLIDATED.md",
                     "REPORT_ROUND3_20261217_CONSOLIDATED.md",

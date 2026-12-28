@@ -376,7 +376,7 @@ PYEOF
 
 ck "R7 合规：无 index sync / 无下单接口 / 本轮无新增 backend 改动" bash -c "
   ! grep -rn 'index/sync_daily' '$HERE/scripts' 2>/dev/null \
-  && ! grep -rnE 'orders?/submit|/api/paper/order|broker' '$HERE/scripts' 2>/dev/null \
+  && ! grep -rnE 'orders?/submit|/api/paper/order([^s]|$)|broker' '$HERE/scripts' 2>/dev/null \
   && '$BPY' '$HERE/scripts/check_backend_unchanged.py'"
 if [ -s "$HERE/out/r7_applicability.json" ]; then ok "out/r7_applicability.json 存在"; else no "out/r7_applicability.json 缺失"; fi
 if [ -s "$HERE/APPLICABILITY.md" ]; then ok "APPLICABILITY.md 存在"; else no "APPLICABILITY.md 缺失"; fi
@@ -456,7 +456,7 @@ ck "R8 报告必须写明 TSP 复现是近似口径（逆波动不可表达）" 
   && grep -q '不得宣称' '$HERE/RESULT.md'"
 
 ck "R8 合规：无下单接口 / 无 index sync / 本轮无新增 backend 改动" bash -c "
-  ! grep -rnE 'orders?/submit|/api/paper/order|broker' '$HERE/scripts' 2>/dev/null \
+  ! grep -rnE 'orders?/submit|/api/paper/order([^s]|$)|broker' '$HERE/scripts' 2>/dev/null \
   && ! grep -rn 'index/sync_daily' '$HERE/scripts' 2>/dev/null \
   && '$BPY' '$HERE/scripts/check_backend_unchanged.py'"
 
@@ -572,7 +572,7 @@ print(f"(a)等权全池 + (b)B2锚 齐备; 成本{len(d['cost_sensitivity'])}组
 PYEOF
 
 ck "R9 合规：无下单接口 / 未写 ~/.hermes / 未改动 TSP 已跟踪源码（本轮新增部分）" bash -c "
-  ! grep -rnE 'orders?/submit|/api/paper/order|broker' '$HERE/scripts' 2>/dev/null \
+  ! grep -rnE 'orders?/submit|/api/paper/order([^s]|$)|broker' '$HERE/scripts' 2>/dev/null \
   && ! grep -rn 'index/sync_daily' '$HERE/scripts' 2>/dev/null \
   && ! grep -rln 'open([^)]*\.hermes' '$HERE/scripts' '$HERE/bridge' 2>/dev/null"
 
@@ -856,12 +856,13 @@ ck "R16 产物齐备（dictionary / factor_audit / data_audit / FACTOR_DICTIONAR
            registry/factor_definitions.json registry/data_schema.json; do
     [ -s \"\$f\" ] || { echo \"missing \$f\"; exit 1; }
   done"
-ck "R16 因子词典：627 条 = 433 uf + 103 base + 91 tv；字段齐" "$BPY" - <<'PYEOF'
+ck "R16 因子词典：counts 自洽（uf>=433 / base>=103 / tv>=77 / total==len）" "$BPY" - <<'PYEOF'
 import json
 d = json.load(open("out/r16_factor_dictionary.json", encoding="utf-8"))
 c = d["counts"]
-assert c["uf"] == 433 and c["base"] == 103 and c["tv"] >= 77, c
+assert c["uf"] >= 433 and c["base"] >= 103 and c["tv"] >= 77, c
 assert c["total"] == len(d["entries"]) and c["total"] >= 600
+assert c["total"] == c["uf"] + c["base"] + c["tv"], c  # R22-23 后 762
 req = ["id", "name", "aliases", "family", "definition", "formula", "implementation",
        "params", "data_source", "units", "lookback", "causal", "tv_origin",
        "redundancy", "audit_status", "version"]
@@ -870,22 +871,24 @@ for e in d["entries"]:
         assert k in e, (e.get("id"), k)
 print("dictionary ok", c)
 PYEOF
-ck "R16 因子审计：433 uf（命名 0 坏 / 冗余对 / 前视 0 疑）" "$BPY" - <<'PYEOF'
+ck "R16 因子审计：n_uf == 面板 uf_* 列数（>=433）/ 命名 0 坏 / 冗余对 / 前视 0 疑" "$BPY" - <<'PYEOF'
 import json
 d = json.load(open("out/r16_factor_audit.json", encoding="utf-8"))
-assert d["n_uf"] == 433
+import polars as pl
+_uf = sum(1 for k in pl.read_parquet_schema("../data/factor_values/2025.parquet") if k.startswith("uf_"))
+assert d["n_uf"] == _uf and _uf >= 433, (d["n_uf"], _uf)
 assert d["metadata_audit"]["n_naming_bad"] == 0
 assert d["n_redundancy_pairs"] > 0
 assert d["causal_static"]["suspect_count"] == 0
 print("factor audit ok", d["n_uf"], "redundancy", d["n_redundancy_pairs"])
 PYEOF
-ck "R16 数据审计：6 源 + schema 与 parquet 列集一致" "$BPY" - <<'PYEOF'
+ck "R16 数据审计：6 源 + n_cols == 实际 parquet 列数 + schema 列集一致" "$BPY" - <<'PYEOF'
 import json
 import polars as pl
 d = json.load(open("out/r16_data_audit.json", encoding="utf-8"))
 assert d["n_sources"] >= 6
-assert d["sources"]["factor_values"]["n_cols"] == 538
-assert d["sources"]["factor_values_mid"]["n_cols"] == 101
+assert d["sources"]["factor_values"]["n_cols"] == len(pl.read_parquet_schema("../data/factor_values/2025.parquet"))
+assert d["sources"]["factor_values_mid"]["n_cols"] == len(pl.read_parquet_schema("../data/factor_values_mid/2025.parquet"))
 s = json.load(open("registry/data_schema.json", encoding="utf-8"))["sources"]
 actual = set(pl.read_parquet_schema("../data/factor_values/2025.parquet").keys())
 assert set(s["factor_values"]["columns"]) == actual

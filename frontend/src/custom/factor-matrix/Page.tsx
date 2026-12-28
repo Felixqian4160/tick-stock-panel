@@ -3,7 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Info, Table2, TrendingUp } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/cn'
-import { apiGetJson } from '@/lib/api'
+// Page Pack 本地 fetch helper：TSP 核心 @/lib/api 没有导出通用 GET helper，
+// 适配层不改核心文件，直接用相对路径 fetch（同源）。
+async function apiGetJson<T>(path: string): Promise<T> {
+  const res = await fetch(path)
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  return (await res.json()) as T
+}
 
 const API = '/api/custom/factor-matrix'
 const LBS = [

@@ -1355,13 +1355,25 @@ def c29_r51_datasource() -> None:
     drift = [k for k, a in auth.items()
              if a.get("preregistered_matches_effective") is False]
     drift_msg = f" / 生产源≠预注册顺序: {drift}" if drift else ""
-    ok = no_key and lic_ok and auth_ok and pit_ok and boundary_ok and parity_ok
-    # 档位：failover 规则注入测试 3 例 + 多源数值对拍已做；
-    # 真实故障 outage 未验证 / 生产源与预注册权威顺序漂移未裁定 → PASS_WITH_GAPS
+    ok0 = no_key and lic_ok and auth_ok and pit_ok and boundary_ok and parity_ok
+    # R64：真实故障演练（隔离实例，tushare 凭证置空 → 插件真的不可用 → 台账记 failover）
+    r64p = HERE / "out" / "r64_failover_drill.json"
+    r64 = json.loads(r64p.read_text(encoding="utf-8")) if r64p.is_file() else {}
+    r64_ok = (bool(r64) and r64.get("pass") is True
+              and (r64.get("tushare") or {}).get("available") is False
+              and any(e.get("preferred") == "tushare"
+                      for e in (r64.get("failover_events") or [])))
+    r64_txt = ("R64 真实故障演练 PASS（隔离实例 tushare 不可用 → 台账 failover "
+               "daily: tushare → tickflow）" if r64_ok
+               else "缺 out/r64_failover_drill.json 或演练未通过")
+    ok = ok0 and r64_ok
+    # 档位：failover 规则注入测试 3 例 + 多源数值对拍 + R64 真实故障演练；
+    # 仍未演练：tushare → fuyao 这一跳（需生产凭据）；TSP 运行时对 stock daily
+    # 不做自动换源（fail-loud）→ PASS_WITH_GAPS
     checkg("㉙ R51 数据源台账", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
            f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok} / "
-           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg}")
+           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg} / {r64_txt}")
 
 
 def c30_r52_search_log() -> None:

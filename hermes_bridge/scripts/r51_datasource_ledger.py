@@ -29,14 +29,17 @@ from __future__ import annotations
 import argparse
 import json
 import urllib.error
+import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 OUT = HERE / "out"
-BASE = "http://127.0.0.1:3018"
+BASE = os.environ.get("HB_LEDGER_BASE", "http://127.0.0.1:3018").rstrip("/")
 CST = timezone(timedelta(hours=8))
+# 隔离实例演练时写独立产物，不覆盖生产台账
+OUT_NAME = os.environ.get("HB_LEDGER_OUT", "r51_datasource_ledger.json")
 
 # 预注册：同一数据集的权威优先级（前者优先）。改动须走变更单。
 # 变更单 R60-1（2026-12-28）：daily 由 [fuyao, tushare, tickflow] 改为
@@ -196,7 +199,7 @@ def main() -> int:
 
     rec = build()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "r51_datasource_ledger.json").write_text(
+    (OUT / OUT_NAME).write_text(
         json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"TSP v{rec['tsp_version']} / {rec['tsp_health']} · 数据源 {rec['n_sources']} 个")
@@ -221,7 +224,7 @@ def main() -> int:
               f"{'PASS' if c['pass'] else ('FAIL' if c['pass'] is False else '未验证')}")
     if args.verbose:
         print(json.dumps(rec["availability_timestamp"], ensure_ascii=False))
-    print("WROTE out/r51_datasource_ledger.json")
+    print(f"WROTE out/{OUT_NAME}")
     return 0
 
 

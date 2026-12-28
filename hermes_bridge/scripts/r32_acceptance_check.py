@@ -1366,14 +1366,25 @@ def c29_r51_datasource() -> None:
     r64_txt = ("R64 真实故障演练 PASS（隔离实例 tushare 不可用 → 台账 failover "
                "daily: tushare → tickflow）" if r64_ok
                else "缺 out/r64_failover_drill.json 或演练未通过")
-    ok = ok0 and r64_ok
-    # 档位：failover 规则注入测试 3 例 + 多源数值对拍 + R64 真实故障演练；
-    # 仍未演练：tushare → fuyao 这一跳（需生产凭据）；TSP 运行时对 stock daily
-    # 不做自动换源（fail-loud）→ PASS_WITH_GAPS
+    # R71：第二场景（隔离实例注入 dummy FUYAO_API_KEY）→ 演练 tushare → fuyao 这一跳
+    r64f_p = HERE / "out" / "r64_failover_drill_fuyao.json"
+    r64f = json.loads(r64f_p.read_text(encoding="utf-8")) if r64f_p.is_file() else {}
+    r64f_ok = (bool(r64f) and r64f.get("pass") is True
+               and (r64f.get("fuyao") or {}).get("available") is True
+               and (r64f.get("tushare") or {}).get("available") is False
+               and any(e.get("preferred") == "tushare" and e.get("fell_back_to") == "fuyao"
+                       for e in (r64f.get("failover_events") or [])))
+    r64f_txt = (" / R71 第二场景 PASS（dummy key → daily failover tushare → fuyao；"
+                "真实取数未验证）" if r64f_ok
+                else " / tushare→fuyao 跳未演练（缺 out/r64_failover_drill_fuyao.json）")
+    ok = ok0 and r64_ok and r64f_ok
+    # 档位：failover 规则注入测试 3 例 + 多源数值对拍 + R64 真实故障演练 +
+    # R71 第二场景（tushare → fuyao 通路）；仍未验证：fuyao 真实取数（dummy key）、
+    # TSP 运行时对 stock daily 不做自动换源（fail-loud）→ PASS_WITH_GAPS
     checkg("㉙ R51 数据源台账", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
            f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok} / "
-           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg} / {r64_txt}")
+           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg} / {r64_txt}{r64f_txt}")
 
 
 def c30_r52_search_log() -> None:

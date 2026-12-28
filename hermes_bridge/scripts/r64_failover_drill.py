@@ -70,6 +70,11 @@ def plugin(name: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", action="store_true")
+    # R71：两个场景
+    #   default —— tushare 凭证置空，fuyao 也无凭据 → 台账 failover 落到 tickflow
+    #   fuyao   —— tushare 凭证置空 + 隔离实例注入 dummy FUYAO_API_KEY（非生产密钥）
+    #              → 演练「tushare → fuyao」这一跳（availability() 只看 key 非空）
+    ap.add_argument("--scenario", choices=("default", "fuyao"), default="default")
     args = ap.parse_args()
     if not args.run:
         ap.error("必须显式 --run")
@@ -78,6 +83,11 @@ def main() -> int:
     env = dict(os.environ)
     env["DATA_DIR"] = str(PROBE)
     env["TUSHARE_API_KEY"] = ""          # 空值：dotenv override=False 不会覆盖
+    if args.scenario == "fuyao":
+        # 只有在隔离实例里注入的 dummy key，不是生产凭据；用途：让 fuyao 插件可用
+        env["FUYAO_API_KEY"] = "isolated-drill-dummy-key"
+    else:
+        env.pop("FUYAO_API_KEY", None)
     env["PYTHONPATH"] = str(ROOT / "backend")
     log = HERE / "out" / "r64_isolated_backend.log"
     py = ROOT / "backend" / ".venv" / "bin" / "python"
@@ -100,13 +110,14 @@ def main() -> int:
         ts = plugin("tushare")
         fy = plugin("fuyao")
         ledger = {}
+        sfx = "_fuyao" if args.scenario == "fuyao" else ""
         if healthy:
             le = dict(env)
             le["HB_LEDGER_BASE"] = BASE
-            le["HB_LEDGER_OUT"] = "r64_ledger_isolated.json"
+            le["HB_LEDGER_OUT"] = f"r64_ledger_isolated{sfx}.json"
             r = subprocess.run([sys.executable, str(HERE / "scripts" / "r51_datasource_ledger.py")],
                                cwd=HERE, env=le, capture_output=True, text=True, timeout=180)
-            p = HERE / "out" / "r64_ledger_isolated.json"
+            p = HERE / "out" / f"r64_ledger_isolated{sfx}.json"
             if p.is_file():
                 ledger = json.loads(p.read_text(encoding="utf-8"))
         fo = ledger.get("failover_events") or []
@@ -114,12 +125,22 @@ def main() -> int:
         # 隔离实例没有生产凭据文件 → 第二候选源也不可用，failover 落到内置 tickflow。
         # 这条演练证明的是「首选源真的不可用 → 台账按权威顺序降到下一个可用源并记录」。
         fb = (daily_fo[0].get("fell_back_to") if daily_fo else None)
+        # scenario=fuyao：注入 dummy FUYAO_API_KEY → 应落到 fuyao（tushare→fuyao 这一跳）
+        expect_fb = (("fuyao",) if args.scenario == "fuyao" else ("fuyao", "tickflow"))
         ok = (healthy and ts.get("available") is False and bool(daily_fo)
               and daily_fo[0].get("preferred") == "tushare"
-              and fb in ("fuyao", "tickflow")
+              and fb in expect_fb
               and (ledger.get("source_authority") or {}).get("daily", {}).get("chosen") == fb)
+        if args.scenario == "fuyao":
+            ok = ok and fy.get("available") is True
+        out_p = HERE / "out" / ("r64_failover_drill_fuyao.json" if args.scenario == "fuyao"
+                                else "r64_failover_drill.json")
         payload = {
-            "drill": "isolated instance: TUSHARE_API_KEY empty → tushare plugin unavailable",
+            "drill": ("isolated instance: TUSHARE_API_KEY empty + FUYAO_API_KEY dummy → "
+                      "tushare unavailable, fuyao available"
+                      if args.scenario == "fuyao" else
+                      "isolated instance: TUSHARE_API_KEY empty → tushare plugin unavailable"),
+            "scenario": args.scenario,
             "port": PORT,
             "probe_data": str(PROBE),
             "healthy": healthy,
@@ -128,13 +149,20 @@ def main() -> int:
             "failover_events": fo,
             "source_authority": ledger.get("source_authority"),
             "pass": ok,
-            "note": ("隔离实例（独立 DATA_DIR，无生产凭据文件，tushare 凭证置空）；"
+            "note": ("隔离实例（独立 DATA_DIR，无生产凭据文件；tushare 凭证置空，"
+                     "fuyao 用 dummy key 仅让插件 availability 为 True）"
+                     if args.scenario == "fuyao" else
+                     "隔离实例（独立 DATA_DIR，无生产凭据文件，tushare 凭证置空）；"
                      "fuyao 凭证只在生产凭据文件里（守卫不允许复制）→ 本实例 fuyao 也不可用，"
                      "daily failover 落到内置 tickflow。"),
-            "limitation": ("只演练了 daily 的首选不可用 → 降到下一个可用源（tickflow）；"
-                           "『tushare → fuyao』这一跳需生产凭据，未演练。"),
+            "limitation": ("dummy key 只验证「首选不可用 → 按权威顺序降级到 fuyao 并记录」的通路；"
+                           "未验证 fuyao 真实取数（无生产凭据）。"
+                           if args.scenario == "fuyao" else
+                           "只演练了 daily 的首选不可用 → 降到下一个可用源（tickflow）；"
+                           "tushare → fuyao 跳见 r64_failover_drill_fuyao.json"
+                           "（dummy key 通路，真实取数未演练）。"),
         }
-        OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+        out_p.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({k: payload[k] for k in ("healthy", "tushare", "fuyao",
                                                   "failover_events", "pass")},
                          ensure_ascii=False, indent=1))

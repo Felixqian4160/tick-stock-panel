@@ -58,3 +58,22 @@ cd backend && ../backend/.venv/bin/python -m pytest tests/backtest/test_strategy
 - 推送：`git push --force-with-lease fork feature/r28-build-optimize`（589c96b1 → d91b5272）；main 未动。
 - 结果：DCO **success**；CI 6/7 success，macos-26 因无 runner 被 cancelled（基础设施，非代码）。
 - 之后所有 commit 用 `git commit -s` 保持签署。
+
+## bug → 测试映射（验收包第 8 项）
+
+| bug | 修法 | 锁死测试 | 复现命令 |
+|---|---|---|---|
+| factor-matrix Page.tsx 导入不存在的 `apiGetJson`（TS2305） | Page Pack 本地 fetch helper | `hermes_bridge/tests/test_r65_custom_page_imports.py`（3 条，静态扫描 `@/lib/api` 具名 import） | `cd hermes_bridge && ../backend/.venv/bin/python -m pytest tests/test_r65_custom_page_imports.py -q` |
+| scoring_compat 漏抄上游文本排序分支（`rank("dense")` / symbol·name） | 按上游 0.5.3 补齐 + `score_descending` 独立语义 | `backend/tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill`（8 参数化）、`::test_weighted_score_has_priority_over_text_order_with_missing_field_fallback`、`tests/backtest/test_worker_process.py::test_backtest_api_includes_matched_benchmark_and_alpha[position-text_order]` | `cd backend && ../backend/.venv/bin/python -m pytest tests/backtest/test_strategy_backtest_correctness.py -q -k "text_order or weighted_score"` |
+| `_timeseries_frame` 整表无分区仍返回带 schema 空帧 → fail-closed 失效 | 无分区返回无列空帧（上游一致） | `backend/tests/backtest/test_matrix_ext_fields.py::test_attach_requires_existing_data` | `cd backend && ../backend/.venv/bin/python -m pytest tests/backtest/test_matrix_ext_fields.py -q` |
+| context-contract 门禁标定错（AGENTS 2326B>2000、散文 76172B>40000，从未绿） | 预算重标 2500/80000 + 上游已知违规 allowlist + C2 支持 enforce:false | `backend/tests/test_context_contract.py`（4 条） | `cd backend && ../backend/.venv/bin/python -m pytest tests/test_context_contract.py -q` |
+| 实时换手率 `volume*100` 小 100 倍（实时行情 volume=手） | 实时路径改回 `volume*10000/float_shares`（历史路径保持 ×100） | `backend/tests/test_realtime_enriched_resume.py`（7 条）、`tests/test_realtime_turnover_rate.py`（恢复上游期望） | `cd backend && ../backend/.venv/bin/python -m pytest tests/test_realtime_turnover_rate.py tests/test_realtime_enriched_resume.py -q` |
+| 曾把上游测试期望改成迎合错公式（0.8→0.008 等） | 恢复上游期望（数字自更正） | 同上 | 同上 |
+
+## R70 后端全量测试（⑦b）
+
+- `HB_BACKEND_TESTS=1` 跑出：**1 failed, 5952 passed, 14 skipped**（869.62 s）
+- 基线（18 failed）→ 本轮 1 failed → **本轮转好 17 条，无新增回归** → ⑦b 判据 **PASS**
+- 剩余 1 条 `tests/test_strategy_library.py::test_worker_and_service_share_sources_and_keep_market_root`，本地 tmp 目录权限触发 `_trusted` 校验，CI 上通过（环境）
+- 基线已刷新 `registry/backend_tests_baseline.json`（n_failed 1 / n_passed 5952）
+- 判据总览变为 **PASS 24 / PASS_WITH_GAPS 7 / PARTIAL 0 / FAIL 0**

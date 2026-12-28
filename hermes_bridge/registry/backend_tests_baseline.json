@@ -1,36 +1,17 @@
 {
  "schema": "hermes_bridge.backend_tests_baseline.v1",
- "summary": "18 failed, 5933 passed, 14 skipped, 892 warnings in 866.58s (0:14:26)",
- "n_passed": 5933,
- "n_failed": 18,
+ "summary": "1 failed, 5952 passed, 14 skipped, 878 warnings in 869.62s (0:14:29)",
+ "n_passed": 5952,
+ "n_failed": 1,
  "n_errors": 0,
  "failed_ids": [
-  "tests/backtest/test_matrix_ext_fields.py::test_attach_requires_existing_data",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights0-name-False-B]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights0-name-True-A]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights0-symbol-False-A]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights0-symbol-True-C]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights1-name-False-B]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights1-name-True-A]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights1-symbol-False-A]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_text_order_matches_scanner_and_first_fill[weights1-symbol-True-C]",
-  "tests/backtest/test_strategy_backtest_correctness.py::test_weighted_score_has_priority_over_text_order_with_missing_field_fallback",
-  "tests/backtest/test_worker_process.py::test_backtest_api_includes_matched_benchmark_and_alpha[position-text_order]",
-  "tests/test_context_contract.py::test_cli_exit_code_is_a_usable_gate",
-  "tests/test_context_contract.py::test_prose_budget_has_not_regrown",
-  "tests/test_context_contract.py::test_ratchets_have_not_grown",
-  "tests/test_context_contract.py::test_root_instructions_stay_small",
-  "tests/test_ext_factors.py::test_write_invalidates_frame_cache",
-  "tests/test_realtime_enriched_resume.py::test_realtime_enriched_missing_quote_extra_fields_fall_back_to_recompute",
   "tests/test_strategy_library.py::test_worker_and_service_share_sources_and_keep_market_root"
  ],
  "error_ids": [],
  "root_cause_blocks": {
-  "env_polars_version_drift": 7,
-  "repo_contract_gate": 3,
-  "assertion": 3
+  "assertion": 1
  },
- "n_blocks": 13,
+ "n_blocks": 1,
  "env": {
   "backend_venv_python": "/media/felix/f/quant/tsp/tick-stock-panel/backend/.venv/bin/python",
   "backend_venv_exists": true,
@@ -38,7 +19,8 @@
    "pytest": "9.2.0",
    "pytest-asyncio": "1.5.0",
    "polars": "1.44.2"
-  }
+  },
+  "reason": "test_strategy_library 本地 tmp 目录权限"
  },
- "note": "TSP 核心测试的既存失败基线。判据 ⑦b 只判「不得出现基线之外的新失败」，不要求全绿。**env 字段记录了基线对应的环境**（尤其 pytest-asyncio 是否可用）；换环境后必须重刷基线，否则判据会把环境差异读成代码回归。刷新方式见本脚本 docstring。"
+ "note": "2026-12-29 R70 刷新：R66–R68 修掉 17 条（scoring_compat 文本排序分支漏抄 10 条、ext fail-closed 2 条、context_contract 标定 4 条、realtime turnover 单位 1 条）。剩 1 条 test_strategy_library 为本地环境（tmp 目录 0777 触发 _trusted 校验），CI 上通过。"
 }

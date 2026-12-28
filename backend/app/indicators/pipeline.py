@@ -2422,10 +2422,13 @@ def _compute_limit_signals_today(df: pl.DataFrame, instruments: pl.DataFrame) ->
     df = df.join(inst_subset, on="symbol", how="left", suffix="_inst")
 
     # 换手率: API 有则直接用, 缺失值或无列时从 float_shares 补算; 都不可用时补空列防缺列 (#622)
+    # 注意单位：本函数是实时路径，df 来自实时行情（fuyao provider 在边界把 volume 股→手
+    # floor(/100)），所以这里的 volume 是「手」：volume(手)×100(股/手)×100(%) / float_shares(股)
+    # = volume×10000/float_shares。历史路径 compute_limit_signals 的 volume 是「股」用 ×100。
     if "float_shares" in df.columns and "volume" in df.columns:
         computed = (
             pl.when(pl.col("float_shares").is_finite() & (pl.col("float_shares") > 0))
-              .then(pl.col("volume") * 100.0 / pl.col("float_shares"))
+              .then(pl.col("volume") * 10000.0 / pl.col("float_shares"))
               .otherwise(None)
         )
         if "turnover_rate" in df.columns:

@@ -2,7 +2,7 @@
 title: 数据字段字典
 sources: [DATA_FIELD_DICTIONARY.md, TSP_FIELD_MAPPING.md, BLOCKED_FIELDS_CONFIRMATION_LIST.md, DICT_AUDIT_R28.md, DICT_GAPS_STATUS_R28.md]
 tags: [dictionary, fields, pit]
-date: 2026-12-28
+date: 2026-12-29
 ---
 
 # 数据字段字典

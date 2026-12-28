@@ -1,6 +1,6 @@
 ---
 title: TSP / hermes_bridge 知识库索引
-date: 2026-12-28
+date: 2026-12-29
 tags: [index, wiki]
 ---
 
@@ -18,7 +18,7 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 | [[factor-recon]] | 因子重构清单 + 冻结的输出 schema 与 IC 口径 | 4 |
 | [[strategy]] | 当前策略构造、扩展回测结论、适用性边界 | 5 |
 | [[invariants-and-caliber]] | 单位契约、不变量、样本外预注册 | 18 |
-| [[experiments]] | R7–R30 各轮实验台账与结论 | 65 |
+| [[experiments]] | R7–R30 各轮实验台账与结论 | 66 |
 | [[audits]] | R7–R28 独立审计记录 | 16 |
 | [[pitfalls]] | 已踩坑清单 + 对应回归测试（含 P0 前视 bug） | 1 |
 | [[cleanup-and-version]] | 残留清理清单、归档方式、版本与基线 tag | 3 |
@@ -37,8 +37,8 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 
 ## 覆盖检查
 
-- 源 md 总数：**124**
-- 已被页面引用：**124**
+- 源 md 总数：**125**
+- 已被页面引用：**125**
 - 未引用（孤儿）：**0**
 
 ## 维护规则

@@ -2,7 +2,7 @@
 title: 模型委派记录
 sources: [DELEGATION_LOG_R22.md, DELEGATION_LOG_R28.md]
 tags: [delegation, audit]
-date: 2026-12-28
+date: 2026-12-29
 ---
 
 # 模型委派记录

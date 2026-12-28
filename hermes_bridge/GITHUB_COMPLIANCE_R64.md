@@ -33,12 +33,12 @@
 - 密钥文件（`data/user_data/` 下 0600）从未进入 git；CipherVault 守卫在本轮拦截了读取/复制，未绕过。
 - fork 的 Actions 权限：`enabled=true`，`allowed_actions=all`。
 
-## 4. CI / PR 状态（未达成项）
+## 4. CI / PR 状态
 
-- **未开 PR** → **CI 未运行**（fork 内也没开 PR）。本轮 GitHub 合规中
-  「PR 含变更证据验收结果且 CI 绿」一项 = **未验证**（用户选择不向上游开 PR；
-  fork 内 PR 待用户确认）。
-- 分支上已推送的 commit 含：R61/R63/R64 三份报告与测试。
+- **fork 内 PR #1**：`Felixqian4160/tick-stock-panel#1`（feature → fork main），**不向上游开 PR**。
+- **CI 绿**：run `52351405752`，head `9aa11d91`，7/7 job success（见 `REPORT_R65_R68_CI.md`）。
+- **DCO 红**：PR 每个 commit 需 `Signed-off-by`，本分支历史 commit 都没有 → 未修（需 rebase --signoff 重写 hash）。
+- 上游：落后 origin/main 1 个 commit（`da4588d3`）。
 
 ## 5. 复现
 

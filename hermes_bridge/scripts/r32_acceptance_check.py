@@ -321,7 +321,8 @@ def c9_pit_causality() -> None:
     checkg("⑨ 未来函数/PIT", "PASS_WITH_GAPS" if pit_ok else "FAIL",
            f"静态命中 0={static_ok}；基准对照 {ctl['n_changed']}/扰动 {prt['n_changed']}；"
            f"网格 {len(pairs)} 组合全 0={grid_ok}（不达标 {bad or 0}）；"
-           f"覆盖 {prt['n_factors']} 个因子列（非全量 762 → 覆盖缺口，未验证项）")
+           f"覆盖 {prt['n_factors']}/543 面板因子列（余 12 列 E215 拒注册不可比；"
+           "762 条 registry 含非面板定义 → 覆盖缺口，未验证项）")
 
 
 def c10_acceptance_package() -> None:

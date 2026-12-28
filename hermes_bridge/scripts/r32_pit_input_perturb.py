@@ -114,6 +114,20 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(tmp)
     (tmp / "yearly").mkdir(parents=True)
 
+    # 只读依赖必须一起镜像，否则重建出的面板不是生产面板：
+    #   user_data/custom_factors → _ensure_factors_registered 读它，缺了 uf_* 因子全部注册不上
+    #   financials               → load_fundamental_snapshot 读它，缺了财务因子列全空
+    # 实测缺这两个链接时重建只产出 109 个 base 指标列（面板 546 列），
+    # 让「扰动差异 0」只证明了 base 指标因果，自定义因子从未被覆盖。
+    for dep in ("user_data", "financials"):
+        src_dep = DATA / dep
+        dst_dep = tmp / dep
+        if src_dep.exists() and not dst_dep.exists():
+            dst_dep.symlink_to(src_dep)
+    print("只读依赖已链接: "
+          + ", ".join(d for d in ("user_data", "financials") if (tmp / d).exists()),
+          flush=True)
+
     df = pl.read_parquet(src)
     dates = df["date"].unique().sort()
     cut = dates[int(dates.len() * cut_frac)]
@@ -139,6 +153,10 @@ def main(argv: list[str] | None = None) -> int:
     pert.write_parquet(tmp / "yearly" / f"{year}.parquet")
 
     t0 = time.time()
+    # _build_factor_values 自己不做注册（生产是 rebuild_latest_year/rebuild_all_years
+    # 先调 _ensure_factors_registered）。漏了这步时 all_factors() 只有 base 指标 →
+    # 重算面板只有 109 列，uf_* 自定义因子全缺席。上一次跑漏了这步。
+    fvb._ensure_factors_registered(tmp)
     res = fvb._build_factor_values(tmp, year)
     print(f"生产管线重算完成：{time.time() - t0:.1f}s -> {res}", flush=True)
 

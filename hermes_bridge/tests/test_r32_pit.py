@@ -122,6 +122,30 @@ def test_pair_grid_runs_accepts_real_frac_floats(frac):
     assert bad == [] and pairs[0][0][1] == frac
 
 
+def test_perturb_must_mirror_deps_and_register_factors():
+    """回归（2026-12-28）：扰动脚本曾只产出 109 列 base 指标，uf_* 从未被覆盖。
+
+    根因两条：临时 data_dir 没有 user_data/financials 软链（读不到因子定义），
+    且 `_build_factor_values` 自己不注册自定义因子（生产是 rebuild_* 里先调
+    `_ensure_factors_registered`）。两条都得挡住，否则 PIT 覆盖会静默退回 109 列。
+    """
+    src = (SCRIPTS / "r32_pit_input_perturb.py").read_text(encoding="utf-8")
+    assert "user_data" in src and "financials" in src, "只读依赖没镜像"
+    i_reg = src.index("_ensure_factors_registered")
+    i_build = src.index("_build_factor_values(tmp, year)")
+    assert i_reg < i_build, "必须在校建之前注册自定义因子"
+
+
+def test_recorded_pit_evidence_covers_custom_factors():
+    """磁盘上的 PIT 证据必须覆盖到自定义因子（n_factors 远大于 109 的 base 列数）。"""
+    p = HERE / "out" / "pit_input_perturb.json"
+    if not p.is_file():
+        pytest.skip("out/pit_input_perturb.json 未生成")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    assert d["n_factors"] >= 500, f"覆盖退回 {d['n_factors']} 列（应为面板全量 ~531）"
+    assert d["n_changed"] == 0
+
+
 def test_audit_report_has_no_clock_field():
     """审计报告必须逐位可复现：不能含时间戳（否则每次 sha256 都变，manifest 无法核对）。
 

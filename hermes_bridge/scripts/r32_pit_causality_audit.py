@@ -225,12 +225,22 @@ def main() -> int:
         f"- 层 2 覆盖 **{prt['n_factors']}** 个因子列 × "
         f"**{len(grid_rows)}** 个（年份, 分界日）组合，"
         f"不是全量 762 条 × 8 年。未覆盖的条目记为**未验证**，不记为通过。",
-        f"- 该年 `_build_factor_values` 实际落地 {prt['n_factors']} 个因子列"
-        "（其余因子列在该构建路径下未物化），因此本层无法覆盖全部 762 条。",
+        f"- 面板 543 个因子列里覆盖 {prt['n_factors']} 列；余下 12 列是 "
+        "rolling_corr / rolling_cov / kurtosis / arctan 类（E215 因果守卫在重算进程里拒注册，"
+        "无法重算比对）→ 记为未验证，不记为通过。",
+        "- registry 762 条里不在 factor_values 面板的定义（tv_* / base 等）不适用本层。",
         f"- 其中 {prt['n_insufficient']} 条有效样本不足 100 行，无法判定。",
         "- 层 1 是模式匹配，覆盖不了「通过自定义函数间接读未来」这类写法。",
         "- 层 2 只扰动价量类原始输入；财务类因子的 PIT 对齐由既有回归测试"
         "（`test_quality_causal_pos_no_lookahead` 等）兜底，不在本层范围。",
+        "",
+        "## 数字自更正",
+        "",
+        "- 曾报「层 2 覆盖 109 个因子列」→ 实为 **531/543**（面板因子列）。",
+        "  错因：扰动脚本的临时 data_dir 缺 `user_data/`、`financials/` 软链，"
+        "且没调 `_ensure_factors_registered`（`_build_factor_values` 自己不注册）"
+        " → 重算只落地 109 个 base 指标列，`uf_*` 自定义因子从未被覆盖。"
+        "2026-12-28 修复后 12 组合网格全部重跑，均 531 列 / 0 差异。",
         "",
         "## 复现",
         "",

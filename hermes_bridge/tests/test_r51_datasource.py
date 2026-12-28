@@ -95,18 +95,23 @@ def test_D4_preregistered_order_covers_all_datasets():
 
 # ── D5 failover 反例：首选不可用必须降级 ────────────────────────
 def test_D5_failover_on_unhealthy_preferred():
-    """构造：daily 首选 fuyao 不可用 → 必须选 tushare 并记 failover。"""
-    fake_plugins = [
-        {"name": "fuyao", "available": False, "status": "error", "datasets": ["daily"]},
-        {"name": "tushare", "available": True, "status": "ok", "datasets": ["daily"]},
-    ]
+    """构造：daily 预注册首选不可用 → 必须降级到次选并记 failover。
+
+    源名不硬编码：取 AUTHORITY_ORDER["daily"] 的前两位，改权威顺序不会连带误报
+    （R60 已把 daily 由 fuyao 改为 tushare 权威，见变更单 R60-1）。
+    """
     order = led.AUTHORITY_ORDER["daily"]
+    first, second = order[0], order[1]
+    fake_plugins = [
+        {"name": first, "available": False, "status": "error", "datasets": ["daily"]},
+        {"name": second, "available": True, "status": "ok", "datasets": ["daily"]},
+    ]
     ranked = sorted(fake_plugins, key=lambda p: (
         order.index(p["name"]) if p["name"] in order else 999))
     healthy = [p["name"] for p in ranked if p.get("available") and p.get("status") == "ok"]
     chosen = healthy[0] if healthy else None
-    assert chosen == "tushare", f"首选不可用应降级到 tushare，实得 {chosen}"
-    assert ranked[0]["name"] == "fuyao", "排序应把预注册首选放最前"
+    assert chosen == second, f"首选不可用应降级到 {second}，实得 {chosen}"
+    assert ranked[0]["name"] == first, "排序应把预注册首选放最前"
 
 
 def test_D5_no_failover_when_all_ok():

@@ -1300,13 +1300,40 @@ def c29_r51_datasource() -> None:
         c.get("pass") is not False for c in (d.get("pit_checks") or []))
     boundary_ok = ("TSP paper execution" in str(d.get("boundary") or "")
                    and "只读" in str(d.get("boundary") or ""))
-    ok = no_key and lic_ok and auth_ok and pit_ok and boundary_ok
-    # 档位：failover 规则已用注入状态测试（tests/test_r51_failover.py 3 例）；
-    # 真实故障 outage 与多源同字段数值对拍仍未验证 → PASS_WITH_GAPS
+    # 多源同字段数值对拍（R60）：价格必须完全一致；volume 归一到股后 ≤1 手；amount ≤1 万元
+    parity_ok = False
+    parity_msg = "缺 out/r60_source_parity.json"
+    pp = HERE / "out" / "r60_source_parity.json"
+    if pp.is_file():
+        try:
+            pd = json.loads(pp.read_text(encoding="utf-8"))
+            diffs = pd.get("diffs_vs_tushare") or {}
+            checks = []
+            for other in ("fuyao", "tickflow"):
+                rec = diffs.get(other) or {}
+                if not rec.get("ok"):
+                    checks.append(False)
+                    continue
+                f = rec.get("fields") or {}
+                checks.append(all((f.get(k) or {}).get("max_abs_diff") == 0.0
+                                  for k in ("open", "high", "low", "close")))
+                checks.append((f.get("volume") or {}).get("max_abs_diff", 1e18) <= 100.0)
+                checks.append((f.get("amount") or {}).get("max_abs_diff", 1e18) <= 1e4)
+            parity_ok = bool(checks) and all(checks)
+            parity_msg = ("多源数值对拍 PASS（价格逐值相等 / volume ≤1 手 / amount ≤1 万元）"
+                          if parity_ok else "多源数值对拍 FAIL")
+        except (ValueError, OSError) as exc:
+            parity_msg = f"对拍产物读取失败: {exc}"
+    drift = [k for k, a in auth.items()
+             if a.get("preregistered_matches_effective") is False]
+    drift_msg = f" / 生产源≠预注册顺序: {drift}" if drift else ""
+    ok = no_key and lic_ok and auth_ok and pit_ok and boundary_ok and parity_ok
+    # 档位：failover 规则注入测试 3 例 + 多源数值对拍已做；
+    # 真实故障 outage 未验证 / 生产源与预注册权威顺序漂移未裁定 → PASS_WITH_GAPS
     checkg("㉙ R51 数据源台账", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
            f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok} / "
-           f"failover 规则注入测试=3 例 / 真实故障与多源数值对拍未验证")
+           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg}")
 
 
 def c30_r52_search_log() -> None:

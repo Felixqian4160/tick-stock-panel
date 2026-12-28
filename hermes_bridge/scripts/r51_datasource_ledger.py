@@ -39,8 +39,14 @@ BASE = "http://127.0.0.1:3018"
 CST = timezone(timedelta(hours=8))
 
 # 预注册：同一数据集的权威优先级（前者优先）。改动须走变更单。
+# 变更单 R60-1（2026-12-28）：daily 由 [fuyao, tushare, tickflow] 改为
+#   [tushare, fuyao, tickflow]。依据 = 多源数值对拍（out/r60_source_parity.json）：
+#   tushare 的 volume 是「股」精确值，fuyao/tickflow 是「手」且 floor/round
+#   会丢 ≤1 手（实测 max_abs_diff 99 股）；价格四字段三源逐值相等。
+#   且生产 /api/settings/preferences 的 daily_data_provider 本就是 tushare
+#   （台账此前只按旧顺序写 chosen=fuyao，与生产不一致 = 记录漂移）。
 AUTHORITY_ORDER: dict[str, list[str]] = {
-    "daily": ["fuyao", "tushare", "tickflow"],
+    "daily": ["tushare", "fuyao", "tickflow"],
     "adj_factor": ["fuyao", "tushare", "tickflow"],
     "financial": ["tushare", "fuyao"],
     "realtime": ["fuyao", "tushare", "tickflow"],
@@ -96,16 +102,37 @@ def build() -> dict:
     # failover：某数据集有候选源但首选源不 ok → 记降级
     failover: list[dict] = []
     authority: dict[str, dict] = {}
+    # 生产实际生效的 provider（来自 /api/settings/preferences）。台账此前只按预注册顺序算
+    # 「chosen」，完全不看生产配置 → 记录漂移（R51 记 fuyao，生产 daily 实际是 tushare）。
+    prefs = api("/api/settings/preferences") or {}
+    PREF_KEY = {
+        "daily": "daily_data_provider",
+        "adj_factor": "adj_factor_provider",
+        "minute": "minute_data_provider",
+        "realtime": "realtime_data_provider",
+        "financial": "financial_data_provider",
+    }
+    # 某些数据集在偏好里是「开关关闭」而不是「选了另一个源」——此时 effective 不可比。
+    DISABLED_KEY = {"realtime": "realtime_quotes_enabled",
+                    "minute": "minute_sync_enabled"}
     for dset, order in AUTHORITY_ORDER.items():
         cands = [p for p in plugins if dset in (p.get("datasets") or [])]
         ranked = sorted(cands, key=lambda p: (
             order.index(p["name"]) if p["name"] in order else 999))
         healthy = [p["name"] for p in ranked if p.get("available") and p.get("status") == "ok"]
         chosen = healthy[0] if healthy else None
+        effective = prefs.get(PREF_KEY.get(dset, ""), None)
+        enabled = prefs.get(DISABLED_KEY.get(dset, ""), None)
+        comparable = enabled is not False
         authority[dset] = {
             "preregistered_order": order,
             "candidates_found": [p["name"] for p in ranked],
             "chosen": chosen,
+            "effective_provider": effective,
+            "effective_enabled": enabled,
+            "preregistered_matches_effective": ((effective == chosen) if comparable else None),
+            "note": ("" if comparable
+                     else f"数据集未启用（{DISABLED_KEY[dset]}=false），effective 不可比"),
             "blocked": chosen is None,
         }
         if chosen and ranked and ranked[0]["name"] != chosen:

@@ -363,8 +363,29 @@ def probe_e12() -> dict:
             "pass": ok}
 
 
+def probe_e13_gap() -> dict:
+    """已知缺口（反例，不计入 pass）：ST 股 5% 涨跌停未识别。
+
+    000609.SZ 2025-11-04 一字涨停（open=close=7.99，前收 7.61，+4.99%）。
+    引擎 limit_pct() 对非 300/688 一律 10% → 涨停价算成 8.37 → 7.99 的买单被判可成交。
+    这条不是「约束通过」，是把缺口钉成可复现证据（gap 单列，不参与 n_pass）。
+    """
+    new_acc("acc_e13")
+    r = place("acc_e13", "000609.SZ", "buy", qty=100, ref_price=7.99)
+    if not r["order"]:
+        return {"id": "E13", "gap": True, "name": "ST 5% 涨跌停未识别",
+                "observed": {"order_error": r["error"]}}
+    sm = paper.settle_day(PROBE, "2025-11-04", "acc_e13")
+    st = status_of("acc_e13", r["order"]["id"])
+    up_engine = paper.limit_prices(7.61, "000609.SZ", "stock")[0]
+    return {"id": "E13", "gap": True, "name": "ST 5% 涨跌停未识别（已知缺口·反例）",
+            "observed": {"status": st, "engine_limit_up": up_engine,
+                         "engine_limit_pct": paper.limit_pct("000609.SZ", "stock"),
+                         "actual_price": 7.99, "settle_filled": sm.get("filled")}}
+
+
 PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9,
-          probe_e10, probe_e11, probe_e12]
+          probe_e10, probe_e11, probe_e12, probe_e13_gap]
 
 _VOLATILE = ("ts", "filled_at", "created_at", "seq", "queued_at")
 
@@ -396,17 +417,22 @@ def main() -> int:
                           "observed": r.get("observed") if r.get("pass") else r.get("observed")},
                          ensure_ascii=False)[:400])
         results.append(r)
+    n_gap = sum(1 for r in results if r.get("gap"))
+    n_fail = sum(1 for r in results if not r.get("gap") and not r.get("pass"))
     payload = {
         "probe_data": str(PROBE),
         "engine": "TSP paper execution (app.strategy.paper)",
         "results": sanitize(results),
         "n_pass": sum(1 for r in results if r.get("pass")),
         "n_total": len(results),
+        "n_gaps": n_gap,
+        "n_fail": n_fail,
     }
     out = HERE / "out" / OUT_JSON
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"写入 out/{OUT_JSON}；通过 {payload['n_pass']}/{payload['n_total']}")
-    return 0 if payload["n_pass"] == payload["n_total"] else 1
+    print(f"写入 out/{OUT_JSON}；通过 {payload['n_pass']}/{payload['n_total']}"
+          f"；缺口条目 {payload['n_gaps']}；失败 {n_fail}")
+    return 0 if n_fail == 0 else 1
 
 
 if __name__ == "__main__":

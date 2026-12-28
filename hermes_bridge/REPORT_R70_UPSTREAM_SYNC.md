@@ -33,7 +33,9 @@
 ## 之后的合并状态
 
 - `HEAD...origin/main` = 116 / 0（behind 0）
-- CI（`464c6a07`）排队中，结果以 GitHub Actions 记录为准
+- CI run `52400771980`（head `7b663866`，含 merge）：backend **success**、frontend **success**、
+  ubuntu(3.11/3.12)/windows engines、windows mining lock 全 success；仅 macos-26 cancelled（无 runner）。
+  → 合入的上游改动在 CI 上通过。
 
 ## 已知基础设施问题（非代码）
 

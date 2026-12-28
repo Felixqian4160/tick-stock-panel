@@ -92,3 +92,21 @@ git reset --hard eb4007a0    # 合入前最后一个提交（R56 文档）
 - **另外发现**：`tsp-update.service`（每日 05:35 跑 `update_tsp.sh`）连续 3 天 failed：
   `ERROR: 当前分支是 feature/r28-build-optimize，不是 main`。脚本有分支守卫，
   因此它没有动我们分支（无害）。未修（属项目外脚本 `~/quant/tsp/update_tsp.sh`）。
+
+## 七、v0.5.3 搬包丢失的 T2 守卫补丁 → `t2_compat` 恢复（2026-12-28）
+
+- 现象：用当前代码重建 2025 面板得 534 列，生产是 546 列，差 12 列
+  （`uf_acad_p_season / uf_alph_alpha052_v2 / uf_alpha101_084 / uf_alpha_custom_kurt_filter /
+  uf_gith_kurt21_returns / uf_gith_pvcorr_21 / uf_quan_buy_pressure / uf_quan_hf_pv_corr_21 /
+  uf_talib_beta / uf_talib_correl / uf_talib_covar / uf_talib_linearreg_angle`）。
+- 根因：v0.4.4 的本地补丁给 `packages/tivelo-backtest` 的 `py_expr.py` 加过
+  `_WINDOW_METHODS += rolling_corr/rolling_cov/rolling_kurtosis/rolling_rank`、
+  `_ROW_METHODS += month/.../arctan...` 和 `.dt` 命名空间例外；v0.5.3 搬进 pip 包后补丁遗失 →
+  12 个因子被 E215 拒注册（注册数 1176，应为 1188）。
+- 修法：新增 `backend/app/factors/t2_compat.py`（`app.factors` 包 import 时安装，幂等）：
+  补回同一批**确定因果**的名字；对 `.dt` 类命名空间访问器用 AST 掩码后重跑**原守则**（不复制规则）。
+- 验证：注册 1176 → **1188**（12 个全回）；重建 2025 面板 **546 列 / 194,097 行**，
+  与生产逐值 **max diff 0.0**；PIT 网格 12 组全部 **543/543 列 · 0 差异**；
+  `hermes_bridge/tests` **1582 passed / 5 skipped**；backend `test_factor_py_expr.py + test_factor_dsl.py` 74 passed；
+  TSP 服务重启后 `/api/factors` 1188。
+- 回归测试：`hermes_bridge/tests/test_r56_t2_compat.py`（5 条：12 条可编译 + 守卫不放水）。

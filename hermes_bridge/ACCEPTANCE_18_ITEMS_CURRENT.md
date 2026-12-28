@@ -35,7 +35,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | 已注册 cron（weekdays 09:05）且调度器实测触发成功（`contract_rc=0`）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与图片） |
 | ㉗ R49 前端 | PASS | 缺口已全部实测消除（因子值/IC/分组收益/策略候选/回测指标/模拟账户净值·持仓·委托·成交）；判据已由硬编码改为实测 + 反例锁 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | 已注册 cron（weekdays 16:00）且调度器实测触发成功；**到点自动触发已发生**（2026-12-28T16:00:42，`out/r50_monitor_latest.json`）；阈值在真实极端行情下误报率未测 |
-| ㉙ R51 数据源 | PASS_WITH_GAPS | failover 真实故障与多源数值对拍未验证 |
+| ㉙ R51 数据源 | PASS_WITH_GAPS | failover 规则注入测试 3 例（test_r51_failover.py）；真实故障与多源数值对拍未验证 |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 vs_C20、R34–R43 用 vs_base）→ 按纪律降档；两口径结果：主口径拒绝 10 条、全 vs_base 拒绝 0 条 |
 
 其中四条是**纪律性闸门**（不是功能检查）：
@@ -216,7 +216,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | **已注册 cron（weekdays 09:05，id=235a1c935bd0）且调度器实测触发成功（`contract_rc=0`、1556 passed）**；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与一张图片） |
 | ㉗ R49 TSP 前端 | PASS | 见 `R53_FRONTEND_DATA_AVAILABILITY.md`：四张只读快照表经 Open API 发布（`hb_factor_values` 799×545、`hb_factor_eval` 2286、`hb_candidates` 120、`hb_backtest_runs` 149）；判据 `data_gaps` 由硬编码改为逐项实测 + 反例测试；已用 camofox 浏览器逐页签实测渲染（因子库/因子值快照/分组收益/策略候选/回测指标/模拟账户全部有真实数据）。**覆盖局限**：浏览器检查是一次性证据未纳入机器判据（闸门不依赖浏览器）；交互式操作与视觉样式回归未验证 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | **已注册 cron（weekdays 16:00，id=4b156a58f18f）且调度器实测触发成功**；**到点自动触发已发生**（2026-12-28T16:00:42）；阈值在真实极端行情下的误报率未测 |
-| ㉙ R51 数据源台账 | PASS_WITH_GAPS | 真实 failover 故障未验证（仅反例测试）；**多源同字段数值层对拍缺失** |
+| ㉙ R51 数据源台账 | PASS_WITH_GAPS | failover 规则已注入测试 3 例；**真实 failover 故障未验证**；**多源同字段数值层对拍缺失** |
 | ㉚ R52 搜索日志 | PASS_WITH_GAPS | **全局 BH 混用基线口径**（R44/R45 用 `vs_C20_oos_p`，R34–R43 用 `vs_base_oos_p`）→ 该轮判据按纪律标 PASS_WITH_GAPS；两种口径结果：主口径拒绝 10 条（crit_p=0.00548）、全 vs_base 口径拒绝 0 条 |
 
 ### 12.2 其他未验证项

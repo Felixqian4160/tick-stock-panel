@@ -1287,11 +1287,12 @@ def c29_r51_datasource() -> None:
     boundary_ok = ("TSP paper execution" in str(d.get("boundary") or "")
                    and "只读" in str(d.get("boundary") or ""))
     ok = no_key and lic_ok and auth_ok and pit_ok and boundary_ok
-    # 档位：真实 failover 故障与多源同字段数值对拍未验证 → PASS_WITH_GAPS
+    # 档位：failover 规则已用注入状态测试（tests/test_r51_failover.py 3 例）；
+    # 真实故障 outage 与多源同字段数值对拍仍未验证 → PASS_WITH_GAPS
     checkg("㉙ R51 数据源台账", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
            f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok} / "
-           f"failover 真实故障与多源数值对拍未验证（仅反例测试）")
+           f"failover 规则注入测试=3 例 / 真实故障与多源数值对拍未验证")
 
 
 def c30_r52_search_log() -> None:

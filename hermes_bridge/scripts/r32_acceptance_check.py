@@ -1247,7 +1247,7 @@ def c28_r50_monitor() -> None:
             cron_ok = enabled
             r50_fired = _hb_scheduled_fire("r50_monitor_gate", 16, 0)
             fire_txt = (f"到点自动触发已发生（{r50_fired}）" if r50_fired
-                        else "首次定时到点 2026-12-28 16:00（尚未发生）")
+                        else "到点自动触发待首次")
             cron_txt = (f"已注册 id={j.get('id')} 调度={sched} enabled={enabled} "
                         f"last_status={last} last_run_at={'有' if fired else '无'} / "
                         f"心跳 {hb_txt} / {fire_txt}")

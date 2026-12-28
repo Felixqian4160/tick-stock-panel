@@ -301,8 +301,31 @@ def probe_e10() -> dict:
             "pass": ok}
 
 
+def probe_e11() -> dict:
+    """ETF 除权：本地只有 adj_factor_etf（无 etf_actions 明细）→ 引擎 fail-closed（ValueError）。
+
+    159934.SZ 2025-09-22 是份额折算除权日（ex_factor 0.948126）。生产 data 里没有
+    etf_actions 明细、etf_access.actions 默认 False → opening_actions 抛
+    ValueError「只有复权因子，请同步分红与折算或补充 etf_actions」。
+    这是引擎「不猜、不静默」的正确行为，不是执行层约束通过；ETF 红利/除权仍未验证。
+    """
+    new_acc("acc_e11")
+    b = place("acc_e11", "159934.SZ", "buy", qty=1000, ref_price=7.9)
+    paper.settle_day(PROBE, "2025-09-18", "acc_e11")
+    bought = status_of("acc_e11", b["order"]["id"]) if b["order"] else {"err": b["error"]}
+    err = None
+    try:
+        paper.settle_day(PROBE, "2025-09-22", "acc_e11")
+    except ValueError as exc:
+        err = str(exc)
+    ok = (bought.get("status") == "filled" and err is not None and "etf_actions" in err)
+    return {"id": "E11", "name": "ETF 除权缺明细 → fail-closed（ValueError，不静默猜）",
+            "expected": "ValueError 含 etf_actions",
+            "observed": {"buy": bought, "value_error": err}, "pass": ok}
+
+
 PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9,
-          probe_e10]
+          probe_e10, probe_e11]
 
 _VOLATILE = ("ts", "filled_at", "created_at", "seq", "queued_at")
 

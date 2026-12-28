@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parents[1]
 SRC = HERE / "scripts" / "r57_exec_constraints.py"
 EVID = HERE / "out" / "r57_exec_constraints.json"
 
-EXPECT_IDS = {"E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"}
+EXPECT_IDS = {"E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"}
 
 
 def test_script_calls_real_engine():

@@ -89,6 +89,12 @@ def classify(path: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="不执行 git fetch")
+    ap.add_argument("--repo", default=str(REPO),
+                    help="被检测的 git 仓库根（默认本项目；演练时指向本地副本）")
+    ap.add_argument("--upstream-ref", default="origin/main",
+                    help="上游引用（默认 origin/main；演练时指向本地裸仓分支）")
+    ap.add_argument("--out-dir", default=str(OUT),
+                    help="日志落盘目录（默认 out/；演练时写独立目录，不污染生产日志）")
     ap.add_argument("--run-contract", action="store_true", default=True,
                     help="跑契约测试子集（默认开）")
     ap.add_argument("--no-contract", dest="run_contract", action="store_false")
@@ -96,12 +102,16 @@ def main() -> int:
                     help="门控模式：上游无变更且契约测试通过时零输出（供 cron 静默退出）")
     args = ap.parse_args()
 
+    repo = Path(args.repo).resolve()
+    out_dir = Path(args.out_dir).resolve()
+    upstream_ref = args.upstream_ref
+
     rec: dict = {
         "checked_at": datetime.now(CST).isoformat(),
-        "repo": str(REPO),
+        "repo": str(repo),
         "branch": "",
         "local_head": "",
-        "upstream_ref": "origin/main",
+        "upstream_ref": upstream_ref,
         "upstream_head": None,
         "fetch_ok": None,
         "n_ahead": None,
@@ -114,13 +124,13 @@ def main() -> int:
         "decision_reason": "",
     }
 
-    rc, out = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    rc, out = run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=repo)
     rec["branch"] = out.strip() if rc == 0 else "unknown"
-    rc, out = run(["git", "rev-parse", "--short", "HEAD"])
+    rc, out = run(["git", "rev-parse", "--short", "HEAD"], cwd=repo)
     rec["local_head"] = out.strip() if rc == 0 else "unknown"
 
     # 工作区是否干净（脏工作区时严禁合并，这里只记录）
-    rc, out = run(["git", "status", "--porcelain"])
+    rc, out = run(["git", "status", "--porcelain"], cwd=repo)
     dirty = [ln for ln in out.splitlines() if ln.strip()]
     rec["worktree_dirty_count"] = len(dirty)
 
@@ -129,23 +139,23 @@ def main() -> int:
         rec["fetch_ok"] = None
         rec["decision_reason"] = "offline 模式：未执行 fetch，仅记录本地状态"
     else:
-        rc, out = run(["git", "fetch", "origin", "--prune"], timeout=180)
+        rc, out = run(["git", "fetch", "origin", "--prune"], timeout=180, cwd=repo)
         rec["fetch_ok"] = (rc == 0)
         if rc != 0:
             rec["decision_reason"] = f"fetch 失败，未做变更评估：{out.strip()[:200]}"
             print(f"fetch 失败：{out.strip()[:200]}")
 
     if rec["fetch_ok"]:
-        rc, out = run(["git", "rev-parse", "--short", "origin/main"])
+        rc, out = run(["git", "rev-parse", "--short", upstream_ref], cwd=repo)
         rec["upstream_head"] = out.strip() if rc == 0 else None
         if rec["upstream_head"]:
             rc, out = run(["git", "rev-list", "--left-right", "--count",
-                           f"HEAD...origin/main"])
+                           f"HEAD...{upstream_ref}"], cwd=repo)
             if rc == 0 and out.strip():
                 a, b = out.split()
                 rec["n_ahead"], rec["n_behind"] = int(a), int(b)
             # 变更文件（本地独有与上游独有分开）
-            rc, out = run(["git", "diff", "--name-status", "HEAD...origin/main"])
+            rc, out = run(["git", "diff", "--name-status", f"HEAD...{upstream_ref}"], cwd=repo)
             for ln in out.splitlines():
                 parts = ln.split("\t")
                 if len(parts) < 2:
@@ -159,7 +169,7 @@ def main() -> int:
                 imp[f["impact"]] = imp.get(f["impact"], 0) + 1
             rec["impact"] = dict(sorted(imp.items(), key=lambda kv: -kv[1]))
             # 破坏性候选：路径含 schema/migrat，或提交信息含关键字
-            rc, out = run(["git", "log", "--oneline", "HEAD..origin/main"])
+            rc, out = run(["git", "log", "--oneline", f"HEAD..{upstream_ref}"], cwd=repo)
             msgs = [ln for ln in out.splitlines() if ln.strip()]
             rec["n_upstream_commits"] = len(msgs)
             for m in msgs:
@@ -183,16 +193,19 @@ def main() -> int:
     if args.run_contract:
         rc, out = run([sys.executable, "-m", "pytest", "tests", "-q"],
                       cwd=HERE, timeout=540, env=contract_env())
-        tail = [ln for ln in out.strip().splitlines() if ln.strip()][-3:]
+        lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+        # 汇总行（含 passed/failed 数字）在 warnings 之前，取「最后 N 行」会只剩警告文字。
+        summ = [ln for ln in lines if ("passed" in ln or "failed" in ln or "error" in ln)]
+        tail = summ[-1:] if summ else lines[-3:]
         rec["contract_test"] = {"rc": rc, "tail": tail,
                                 "note": "hermes_bridge 自身契约测试（非 TSP 全量）；"
                                         "已剥离 PYTHONPATH/PYTHONHOME 以保证确定性"}
 
     # ── 3) 落盘 ──
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / "r48_sync_log.jsonl").open("a", encoding="utf-8") as f:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "r48_sync_log.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-    (OUT / "r48_sync_latest.json").write_text(
+    (out_dir / "r48_sync_latest.json").write_text(
         json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
 
     quiet_ok = bool(args.quiet and rec["fetch_ok"] and (rec["n_behind"] or 0) == 0

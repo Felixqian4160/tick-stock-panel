@@ -17,7 +17,7 @@
 
 | ref | commit | 说明 |
 |---|---|---|
-| `fork/feature/r28-build-optimize` | `86813748` | 本轮工作分支（领先 origin/main 106 commit） |
+| `fork/feature/r28-build-optimize` | `75ac209c`（R64 推送 86813748 → 追加本记录后 75ac209c） | 本轮工作分支（领先 origin/main 106 commit） |
 | `fork/main` | `da4588d3` | 上游基线（fork 自动创建，未 force push） |
 | `fork/tags/baseline-r28-20261225` | `2192cdc4` | 基线 tag（本轮首次 push，未改写） |
 | `fork/tags/v0.5.4` … `v0.5.0` | 已存在 | 上游 tag，原样带入，未改写 |

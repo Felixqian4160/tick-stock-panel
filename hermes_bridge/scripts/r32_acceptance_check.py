@@ -259,12 +259,26 @@ def c7b_backend_tests() -> None:
         timeout=2400, env=env,
     )
     out = r.stdout or ""
+    # 保存完整输出：基线刷新（scripts/r53_backend_tests_baseline.py --from）需要它解析根因分块
+    try:
+        (HERE / "out" / "backend_tests_last.log").write_text(out, encoding="utf-8")
+    except OSError:
+        pass
     failed = set(re.findall(r"^FAILED\s+(tests/\S+)", out, flags=re.M))
     tail = out.strip().splitlines()[-1] if out.strip() else ""
     new_fail = sorted(failed - base_failed - flaky)
     fixed = sorted(base_failed - failed)
     flaky_hit = sorted(failed & flaky)
     ok = not new_fail
+    # 落盘本轮 FAILED 明细：否则「本轮转好 N 条」无法核对是哪几条，也无法把基线调严。
+    try:
+        (HERE / "out" / "backend_tests_last.json").write_text(
+            json.dumps({"tail": tail, "failed_ids": sorted(failed),
+                        "new_fail": new_fail, "fixed": fixed,
+                        "flaky_hit": flaky_hit, "n_failed": len(failed)},
+                       ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError:
+        pass
     checkg("⑦b TSP 核心回归", "PASS" if ok else "FAIL",
            f"{tail} / 基线失败 {len(base_failed)} 本轮 {len(failed)} / "
            f"新增回归={new_fail or '无'} / 本轮转好={len(fixed)} 条 / "

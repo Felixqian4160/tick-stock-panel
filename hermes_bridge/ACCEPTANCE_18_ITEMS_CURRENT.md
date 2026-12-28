@@ -4,6 +4,7 @@
 > 报告不含时钟字段。机器判据：`scripts/r32_acceptance_check.py`（31 项；FAIL→退出 1，存在缺口/部分交付→退出 2，全 PASS→退出 0）。
 
 **本轮验收结果（审计更正后口径）：PASS 23 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
+**带 `HB_BACKEND_TESTS=1` 实跑（2026-12-28）：⑦b 转 PASS → PASS 24 / PASS_WITH_GAPS 7 / PARTIAL 0 / FAIL 0（仍未全绿）**
 **测试：1585 passed / 5 skipped（常规环境与 `env -i` 最小环境逐项一致）**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
 
@@ -28,7 +29,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | 判据 | 档位 | 依据 |
 |---|---|---|
 | ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1585）；`backend/tests` 由 ⑦b 覆盖 |
-| ⑦b TSP 核心回归 | PASS_WITH_GAPS | 默认未运行（需 `HB_BACKEND_TESTS=1`，约 14 分钟）；启用时实测 **新增回归=无**。基线 31 failed / 5853 passed（`flaky_engine_jobs` 12 · `env_polars_version_drift` 7 · `repo_contract_gate` 3 · `assertion` 3），`known_flaky_ids` 13 条引擎偶发单列「不判」。`pytest-asyncio==1.5.0` 经用户授权装入 `backend/.venv` 后由 315 failed → 31 failed。见 `R54_TSP_CORE_REGRESSION.md` |
+| ⑦b TSP 核心回归 | PASS | 2026-12-28 实跑 `HB_BACKEND_TESTS=1`：18 failed / 5933 passed / 新增回归=无（13 条偶发本次转好）。默认不跑（约 14 分钟）；启用时实测 **新增回归=无**。基线 31 failed / 5853 passed（`flaky_engine_jobs` 12 · `env_polars_version_drift` 7 · `repo_contract_gate` 3 · `assertion` 3），`known_flaky_ids` 13 条引擎偶发单列「不判」。`pytest-asyncio==1.5.0` 经用户授权装入 `backend/.venv` 后由 315 failed → 31 failed。见 `R54_TSP_CORE_REGRESSION.md` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层覆盖 **543/543** 面板因子列（全量；t2_compat 恢复 12 列）；层2 只扰动价量输入 |
 | ㉕ R47 闭环 | PASS_WITH_GAPS | 执行层约束由 R57 实测 9/9（T+1/涨跌停/跌停/排队分支/停牌顺延/除权/整手/买不起1手/资金不足）；剩余未验证：ETF 红利·除权、限价卖单、ST 5%、盘中即时单；整手容量下暴露 71.44% |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | 已注册 cron（weekdays 09:05）且调度器实测触发成功（`contract_rc=0`）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与图片） |

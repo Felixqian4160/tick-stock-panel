@@ -877,6 +877,34 @@ def c25_r47_paper_loop() -> None:
            f"局限披露={cave_ok}（不得用于收益目标声明）")
 
 
+def _hb_scheduled_fire(job: str, hh: int, mm: int, window_min: int = 15) -> str | None:
+    """读 out/cron_heartbeat.jsonl：找 at 落在调度时刻窗口内的一行（= 到点自动触发过）。
+
+    人工触发的心跳时刻是随机的，只有落在 [hh:mm-2, hh:mm+window) 的行才算到点触发。
+    """
+    p = HERE / "out" / "cron_heartbeat.jsonl"
+    if not p.is_file():
+        return None
+    from datetime import datetime
+
+    for ln in p.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        try:
+            r = json.loads(ln)
+        except json.JSONDecodeError:
+            continue
+        if r.get("job") != job:
+            continue
+        try:
+            t = datetime.fromisoformat(str(r.get("at") or ""))
+        except ValueError:
+            continue
+        if t.hour == hh and (mm - 2) <= t.minute < mm + window_min:
+            return str(r.get("at"))
+    return None
+
+
 def c26_r48_sync() -> None:
     """㉖ R48 每日同步：只检测不合并（decision 恒 not_merged）/ 有理由 /
     契约测试 rc=0 / 影响评估与破坏性候选字段齐备 / 日志 append-only。"""
@@ -902,6 +930,9 @@ def c26_r48_sync() -> None:
     # 「上游无变更」只证明检测脚本可跑，不证明「变更→影响评估→适配」链路可用
     only_no_change = (d.get("n_behind") == 0 and not (d.get("changed_files") or [])
                       and not (d.get("impact") or {}))
+    fired_at = _hb_scheduled_fire("r48_daily_sync", 9, 5)
+    auto_txt = (f"到点自动触发已发生（{fired_at}）" if fired_at
+                else "到点自动触发待首次")
     path_mark = "no_change_only" if only_no_change else "change_path_exercised"
     # R56：隔离适配证据（trial 分支试合 upstream + 冲突解决核对）。只读 out/ 产物。
     iso = None
@@ -925,7 +956,7 @@ def c26_r48_sync() -> None:
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
            f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
            f"路径={path_mark}（变更→影响评估→契约 已演练；{iso_txt}；"
-           f"cron 已注册并实测触发，到点自动触发待首次）")
+           f"cron 已注册并实测触发，{auto_txt}）")
 
 
 def _ext_rows_total(tid: str, cols: str | None = None) -> tuple[int, list[dict]]:
@@ -1202,9 +1233,12 @@ def c28_r50_monitor() -> None:
             fired = bool(j.get("last_run_at"))
             # 注册 + 启用 = 硬前提（不满足判 FAIL）；「是否已到点触发」是已披露缺口（仍 PWG）。
             cron_ok = enabled
+            r50_fired = _hb_scheduled_fire("r50_monitor_gate", 16, 0)
+            fire_txt = (f"到点自动触发已发生（{r50_fired}）" if r50_fired
+                        else "首次定时到点 2026-12-28 16:00（尚未发生）")
             cron_txt = (f"已注册 id={j.get('id')} 调度={sched} enabled={enabled} "
                         f"last_status={last} last_run_at={'有' if fired else '无'} / "
-                        f"心跳 {hb_txt} / 首次定时到点 2026-12-28 16:00（尚未发生）")
+                        f"心跳 {hb_txt} / {fire_txt}")
     except Exception as exc:  # noqa: BLE001 - 读不到注册表必须可见
         cron_txt = f"cron 状态不可读：{type(exc).__name__}: {exc}"
 

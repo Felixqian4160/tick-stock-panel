@@ -870,7 +870,7 @@ def c25_r47_paper_loop() -> None:
     # R57：执行层约束实测（真调 paper.create_order / settle_day）。有证据且全过才认。
     r57p = HERE / "out" / "r57_exec_constraints.json"
     r57 = json.loads(r57p.read_text(encoding="utf-8")) if r57p.is_file() else {}
-    r57_ok = bool(r57) and r57.get("n_total", 0) >= 8 and r57.get("n_pass") == r57.get("n_total")
+    r57_ok = bool(r57) and r57.get("n_total", 0) >= 9 and r57.get("n_pass") == r57.get("n_total")
     r57_txt = (f"R57 约束实测 {r57.get('n_pass')}/{r57.get('n_total')}={r57_ok}"
                if r57 else "缺 out/r57_exec_constraints.json")
 
@@ -881,7 +881,7 @@ def c25_r47_paper_loop() -> None:
            f"买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
            f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / "
            f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / {r57_txt}"
-           f"（R47 时未验证 4 项已由 R57 实测；剩余未验证：涨跌停排队分支、ETF 红利/除权） / "
+           f"（R47 时未验证 4 项已由 R57 实测；剩余未验证：ETF 红利/除权、限价卖单、ST 5%、盘中即时单） / "
            f"局限披露={cave_ok}（不得用于收益目标声明）")
 
 

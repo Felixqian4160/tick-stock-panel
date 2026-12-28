@@ -201,9 +201,30 @@ def probe_e8() -> dict:
             "pass": ok}
 
 
-PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8]
+def probe_e9() -> dict:
+    """涨跌停排队分支：queue_limit_orders=True → 涨停拒单转 next_open 顺延，次日成交。"""
+    paper.create_account(PROBE, 1_000_000.0, account_id="acc_e9", name="R57 acc_e9",
+                         queue_limit_orders=True)
+    r = place("acc_e9", "000017.SZ", "buy", qty=100, ref_price=9.23)
+    if not r["order"]:
+        return {"id": "E9", "name": "涨跌停排队分支（queue_limit_orders）", "observed": r, "pass": False}
+    paper.settle_day(PROBE, "2025-11-21", "acc_e9")
+    o1 = paper.get_order(PROBE, r["order"]["id"], "acc_e9") or {}
+    mid = {k: o1.get(k) for k in ("status", "order_type", "postponed", "reason")}
+    paper.settle_day(PROBE, "2025-11-24", "acc_e9")
+    o2 = paper.get_order(PROBE, r["order"]["id"], "acc_e9") or {}
+    fin = {k: o2.get(k) for k in ("status", "order_type", "postponed", "fill_price", "reason")}
+    ok = (mid["status"] == "pending" and mid["order_type"] == "next_open"
+          and mid["postponed"] == 1 and "排队" in (mid["reason"] or "")
+          and fin["status"] == "filled")
+    return {"id": "E9", "name": "涨跌停排队分支（queue_limit_orders=True）",
+            "expected": "排队 next_open → 次日成交",
+            "observed": {"after_limit_day": mid, "next_day": fin}, "pass": ok}
 
-_VOLATILE = ("ts", "filled_at", "created_at", "seq")
+
+PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9]
+
+_VOLATILE = ("ts", "filled_at", "created_at", "seq", "queued_at")
 
 
 def sanitize(obj):

@@ -110,3 +110,5 @@ git reset --hard eb4007a0    # 合入前最后一个提交（R56 文档）
   `hermes_bridge/tests` **1582 passed / 5 skipped**；backend `test_factor_py_expr.py + test_factor_dsl.py` 74 passed；
   TSP 服务重启后 `/api/factors` 1188。
 - 回归测试：`hermes_bridge/tests/test_r56_t2_compat.py`（5 条：12 条可编译 + 守卫不放水）。
+- backend 全量回归（compat 之后，13:57）：**31 failed / 5920 passed / 14 skipped**，
+  与基线 `failed_ids` 逐条一致（新增 0 / 消失 0）。

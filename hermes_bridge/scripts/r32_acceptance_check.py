@@ -1271,7 +1271,26 @@ def c28_r50_monitor() -> None:
     checkg("㉘ R50 监控门控", "PASS_WITH_GAPS" if (ok and cron_ok) else "FAIL",
            f"不调LLM={no_llm} / 只读={read_only} / 阈值预注册={th_ok} / "
            f"时间不可逆={future_ok} / 账户失败不静默={blind_spot_ok} / 自检rc={r.returncode} / "
-           f"{cron_txt}")
+           f"{cron_txt} / {_r61_txt()}")
+
+
+def _r61_txt() -> str:
+    """R61 极端行情误报率分析的摘要（离线模拟，不是在线误报率）。"""
+    p = HERE / "out" / "r61_extreme_false_alarm.json"
+    if not p.is_file():
+        return "R61 极端行情误报率：未做（缺 out/r61_extreme_false_alarm.json）"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        b = d.get("baseline") or {}
+        ma = (d.get("missed_detection") or {}).get("extreme_def_A_single_day_lt_-3pct") or {}
+        return (f"R61 离线误报率分析：样本 {d.get('n_days')} 日 / MDD {d.get('max_drawdown')} / "
+                f"warn触发 {b.get('warn_days')} 天·{b.get('warn_episodes')} 段 "
+                f"（平均提前 {b.get('warn_mean_lead_days')} 日）/ "
+                f"crit触发 {b.get('crit_days')} 天 / "
+                f"日跌超3%漏报 {ma.get('silent_days')}/{ma.get('n_days')}"
+                f"（miss_rate={ma.get('miss_rate')}）/ 离线模拟·非在线误报率")
+    except (ValueError, OSError, TypeError) as exc:
+        return f"R61 产物读取失败: {type(exc).__name__}"
 
 
 def c29_r51_datasource() -> None:

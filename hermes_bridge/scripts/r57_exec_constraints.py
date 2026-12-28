@@ -222,7 +222,87 @@ def probe_e9() -> dict:
             "observed": {"after_limit_day": mid, "next_day": fin}, "pass": ok}
 
 
-PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9]
+def _frozen_clock(iso_dt: str):
+    """把 paper 模块的时钟钉在指定历史时点（只给探针用；退出即恢复原函数）。"""
+    import contextlib
+    from datetime import datetime as _dt
+
+    from app.market_time import CN_TZ
+
+    @contextlib.contextmanager
+    def ctx():
+        fixed = _dt.fromisoformat(iso_dt).replace(tzinfo=CN_TZ)
+        orig_now, orig_today = paper.cn_now, paper.cn_today
+        paper.cn_now = lambda: fixed
+        paper.cn_today = lambda: fixed.date()
+        try:
+            yield fixed
+        finally:
+            paper.cn_now, paper.cn_today = orig_now, orig_today
+
+    return ctx()
+
+
+def _buy_for_limit_probe(acc: str) -> dict:
+    """在 2025-11-17 买入 000001.SZ（次日限价卖单要用到的持仓）。"""
+    new_acc(acc)
+    b = place(acc, "000001.SZ", "buy", qty=100, ref_price=11.7)
+    paper.settle_day(PROBE, "2025-11-17", acc)
+    return status_of(acc, b["order"]["id"]) if b["order"] else {"err": b["error"]}
+
+
+def probe_e10() -> dict:
+    """限价卖单（order_type=limit）：穿越 → 成交；未穿越 → 过期。
+
+    000001.SZ 2025-11-18: open 11.65 / high 11.69 / close 11.59。
+    时钟注入（10:00 = 盘中补挂，不看 high/open；09:00 = 开盘前挂，看 open/high）。
+    """
+    got = {}
+    # a) 10:00 挂 limit=11.58（close 11.59 > 11.58）→ 成交
+    got["buy_a"] = _buy_for_limit_probe("acc_e10a")
+    with _frozen_clock("2025-11-18T10:00:00"):
+        oa, ea = paper.create_order(PROBE, "000001.SZ", "sell", account_id="acc_e10a", qty=100,
+                                    order_type="limit", limit_price=11.58,
+                                    close_if_unfilled=False, source="r57_probe")
+        if oa is None:
+            return {"id": "E10", "name": "限价卖单", "observed": {"err": ea}, "pass": False}
+        paper.settle_day(PROBE, "2025-11-18", "acc_e10a")
+        sa = status_of("acc_e10a", oa["id"])
+
+    # b) 10:00 挂 limit=11.80（close 11.59 < 11.80）→ 过期（未穿过限价）
+    got["buy_b"] = _buy_for_limit_probe("acc_e10b")
+    with _frozen_clock("2025-11-18T10:00:00"):
+        ob, eb = paper.create_order(PROBE, "000001.SZ", "sell", account_id="acc_e10b", qty=100,
+                                    order_type="limit", limit_price=11.80,
+                                    close_if_unfilled=False, source="r57_probe")
+        if ob is None:
+            return {"id": "E10", "name": "限价卖单", "observed": {"err": eb}, "pass": False}
+        paper.settle_day(PROBE, "2025-11-18", "acc_e10b")
+        sb = status_of("acc_e10b", ob["id"])
+
+    # c) 09:00（开盘前）挂 limit=11.60 → 看 open/high：open 11.65 > 11.60 → 按 open 成交
+    got["buy_c"] = _buy_for_limit_probe("acc_e10c")
+    with _frozen_clock("2025-11-18T09:00:00"):
+        oc, ec = paper.create_order(PROBE, "000001.SZ", "sell", account_id="acc_e10c", qty=100,
+                                    order_type="limit", limit_price=11.60,
+                                    close_if_unfilled=False, source="r57_probe")
+        if oc is None:
+            return {"id": "E10", "name": "限价卖单", "observed": {"err": ec}, "pass": False}
+        paper.settle_day(PROBE, "2025-11-18", "acc_e10c")
+        sc = status_of("acc_e10c", oc["id"])
+
+    ok = (sa["status"] == "filled" and abs((sa["fill_price"] or 0) - 11.58 * (1 - 0.0005)) < 1e-3
+          and sb["status"] == "expired" and "限价" in (sb["reason"] or "")
+          and sc["status"] == "filled" and abs((sc["fill_price"] or 0) - 11.65 * (1 - 0.0005)) < 1e-3)
+    return {"id": "E10", "name": "限价卖单（盘中挂成交 / 未穿越过期 / 开盘前挂按 open 成交）",
+            "expected": "a=fill@limit b=expired c=fill@open",
+            "observed": {"a_intraday_crossed": sa, "b_not_crossed": sb,
+                         "c_preopen_open_crossed": sc, "buys": got},
+            "pass": ok}
+
+
+PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9,
+          probe_e10]
 
 _VOLATILE = ("ts", "filled_at", "created_at", "seq", "queued_at")
 

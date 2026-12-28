@@ -191,6 +191,51 @@ def check_daily_integrity(events: list[dict], diag: dict) -> None:
                                  "TSP 读接口会被 daily_integrity 挡住"})
 
 
+def check_pipeline_jobs(today, events: list[dict], diag: dict) -> None:
+    """盘后管道 job 失败：R50 门控原本只看「数据落后 >5 自然日」，
+    抓不到「今天 15:35 管道 failed → 当天数据根本没落盘」这类当日缺口
+    （2026-12-28 实测：sync_instruments 拉 BJ 失败 → 管道 failed，数据停在 12-25，
+    gap_days=3 < 5 → 门控不报）。只读 GET，不改 TSP。
+
+    判定：最近一条 daily_pipeline job（stage=done 或 failed）若 status=failed 且
+    finished_at 在今天 → 记 pipeline_failed 事件。取最近一条即可（管道是顺序跑）。
+    """
+    resp = api("/api/pipeline/jobs?limit=8")
+    if resp is None:
+        diag["pipeline_jobs"] = {"ok": None, "note": "pipeline jobs API 不可达"}
+        return
+    jobs = resp.get("jobs") or []
+    # finished_at 是 UTC（如 2026-12-28T07:36:01Z = 15:36 CST）；today 是 CST 日期。
+    # 取 CST 今天对应的 UTC 起点 = today 00:00 CST = (today-1) 16:00Z，比较时刻。
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    start_utc = (_dt(today.year, today.month, today.day) - _td(hours=8)).replace(tzinfo=_tz.utc)
+    todays = []
+    for j in jobs:
+        fa = j.get("finished_at")
+        if not fa:
+            continue
+        try:
+            t = _dt.fromisoformat(str(fa).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if t >= start_utc:
+            todays.append((t, j))
+    if not todays:
+        diag["pipeline_jobs"] = {"ok": True, "n_today": 0, "note": "今天无管道任务记录"}
+        return
+    todays.sort(key=lambda x: x[0])
+    last = todays[-1][1]
+    diag["pipeline_jobs"] = {"ok": last.get("status") != "failed",
+                             "n_today": len(todays),
+                             "last_id": last.get("id"), "last_status": last.get("status"),
+                             "last_stage": last.get("stage")}
+    if last.get("status") == "failed":
+        events.append({"kind": "pipeline_failed", "severity": "crit",
+                       "job_id": last.get("id"), "stage": last.get("stage"),
+                       "detail": (f"盘后管道今日失败（job {last.get('id')} stage={last.get('stage')}）："
+                                  f"{(last.get('error') or '')[:120]}")})
+
+
 def check_service(events: list[dict], diag: dict) -> None:
     h = api("/health")
     ok = isinstance(h, dict) and h.get("status") == "ok"
@@ -224,6 +269,7 @@ def run(verbose: bool = False) -> int:
             check_account(acc_id, today, events, diag)
     check_data_freshness(today, events, diag)
     check_daily_integrity(events, diag)
+    check_pipeline_jobs(today, events, diag)
 
     # 落盘（append-only 事件队列 + 最新快照）
     OUT.mkdir(parents=True, exist_ok=True)

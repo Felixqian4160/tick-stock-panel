@@ -907,7 +907,7 @@ def c25_r47_paper_loop() -> None:
            f"买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
            f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / "
            f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / {r57_txt} / {r63_txt}"
-           f"（R47 时未验证 4 项已由 R57 实测；ETF 除权已由 R63 实测；"
+           f"（R47 时未验证 4 项已由 R57 实测；ETF 除权+现金分红已由 R63 实测；"
            f"ST 5% 已实测为缺口 E13） / "
            f"局限披露={cave_ok}（不得用于收益目标声明）")
 

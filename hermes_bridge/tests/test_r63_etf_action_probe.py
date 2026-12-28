@@ -28,13 +28,30 @@ def test_probe_all_pass():
 
 
 def test_actions_written_are_real_notice_params():
-    """公告参数必须来自引擎 _NOTICES（真实公告），不是编造的。"""
+    """公告参数必须来自引擎 _NOTICES / _CASH_NOTICES（真实公告），不是编造的。"""
     a = _rec()["actions_written"]
-    assert a["symbol"] == "159934.SZ"
-    assert a["ex_date"] == "2025-09-22"
-    assert a["fraction_policy"] == "ceil"
-    assert a["notice"].startswith("https://static.cninfo.com.cn/")
-    assert abs(float(a["quantity_ratio"]) - 0.948126035) < 1e-9
+    sp = a["split"]
+    assert sp["symbol"] == "159934.SZ"
+    assert sp["ex_date"] == "2025-09-22"
+    assert sp["fraction_policy"] == "ceil"
+    assert sp["notice"].startswith("https://static.cninfo.com.cn/")
+    assert abs(float(sp["quantity_ratio"]) - 0.948126035) < 1e-9
+    c = a["cash"]
+    assert c["symbol"] == "159901.SZ"
+    assert c["ex_date"] == "2025-11-17"
+    assert abs(float(c["dividend"]) - 0.085) < 1e-9
+    assert c["payment_date"] == "2025-11-19"
+    assert c["notice"].startswith("https://static.cninfo.com.cn/")
+
+
+def test_cash_dividend_payment_credits_cash():
+    """R63c：现金分红 — 除息登记 → 发放日现金 +qty×dividend，且有 dividend_payment 台账。"""
+    r = next(x for x in _rec()["results"] if x["id"] == "R63c")
+    assert r["pass"] is True
+    o = r["observed"]
+    assert abs(o["cash_delta"] - 85.0) < 0.01, f"期望 1000×0.085=85，实得 {o['cash_delta']}"
+    assert o["corp_action"] and o["corp_action"][0]["date"] == "2025-11-17"
+    assert o["dividend_payment"] and o["dividend_payment"][0]["payment_date"] == "2025-11-19"
 
 
 def test_corp_action_total_cost_conserved():

@@ -5,7 +5,7 @@
 
 **本轮验收结果（审计更正后口径）：PASS 23 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0，退出码 2 —— 不得宣称「全绿」**
 **带 `HB_BACKEND_TESTS=1` 实跑（2026-12-28，三次一致）：⑦b 转 PASS → PASS 24 / PASS_WITH_GAPS 7 / PARTIAL 0 / FAIL 0（仍未全绿）**
-**测试：1616 passed / 4 skipped（常规环境与 `env -i` 最小环境逐项一致）**
+**测试：1617 passed / 4 skipped（常规环境与 `env -i` 最小环境逐项一致）**
 **核心生产 LOC：135,535（backend/app，本轮未改 TSP 核心一行）**
 
 > ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。
@@ -28,10 +28,10 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 
 | 判据 | 档位 | 依据 |
 |---|---|---|
-| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1616）；`backend/tests` 由 ⑦b 覆盖 |
+| ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1617）；`backend/tests` 由 ⑦b 覆盖 |
 | ⑦b TSP 核心回归 | PASS（`HB_BACKEND_TESTS=1` 时） | 2026-12-28 实跑三次一致：18 failed / 5933 passed / 新增回归=无。13 条转好的用例 = 原 `known_flaky_ids`（连续三次全绿 → 已移出偶发集，非补丁修复）。**基线已按「只许调严」用 `scripts/r53_backend_tests_baseline.py --from out/backend_tests_last.log` 重刷为 18 failed / 5933 passed**（`root_cause_blocks` 13 块 = env_polars_version_drift 7 + repo_contract_gate 3 + assertion 3，自洽；备份 `registry/backend_tests_baseline.bak_r58.json`）。默认不跑（约 14 分钟）→ 默认运行时判据 ⑦b 记 PASS_WITH_GAPS；`HB_BACKEND_TESTS=1` 时实测 PASS。见 `R54_TSP_CORE_REGRESSION.md` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层覆盖 **543/543** 面板因子列（全量；t2_compat 恢复 12 列）；层2 只扰动价量输入 |
-| ㉕ R47 闭环 | PASS_WITH_GAPS | 执行层约束由 R57 实测 13 pass + 1 gap（E13 ST 5% 未识别）；剩余未验证：ETF 红利·除权实测；整手容量下暴露 71.44% |
+| ㉕ R47 闭环 | PASS_WITH_GAPS | 执行层约束由 R57 实测 13 pass + 1 gap（E13 ST 5% 未识别）；**ETF 除权/现金分红已由 R63 实测 3/3 pass**（折算 1000→949 总成本守恒 / 分红 1000×0.085=85 元到账 / 无明细 fail-closed）；剩余未验证：无；整手容量下暴露 71.44% |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | 已注册 cron（weekdays 09:05）且调度器实测触发成功（`contract_rc=0`）；**变更适配链路已用本地裸仓模拟上游端到端演练**（检测→影响评估→破坏性候选→契约测试 rc=0→拒绝自动合并→隔离合入→回退，见 `REPORT_R59_20261228.md`）；**真实上游变更未发生**，且未演练「契约测试真失败」与 fetch 失败分支 |
 | ㉗ R49 前端 | PASS | 缺口已全部实测消除（因子值/IC/分组收益/策略候选/回测指标/模拟账户净值·持仓·委托·成交）；判据已由硬编码改为实测 + 反例锁 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | 已注册 cron（weekdays 16:00）且调度器实测触发成功；**到点自动触发已发生**（2026-12-28T16:00:42，`out/r50_monitor_latest.json`）；**阈值误报/漏报已做离线分析**（R61：1927 日样本，warn 触发 120 天·16 段、平均提前 1.625 日；日跌超 3% 漏报 9/12）；**在线（真实极端行情）误报率仍未验证** |
@@ -212,7 +212,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 |---|---|---|
 | ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1556），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限已由 1300 上调至 **1500**（余量 56 条）；判据 ⑦ 与 R48 契约测试均已剥离 `PYTHONPATH`（B13） |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 端到端扰动层覆盖 **543/543 面板因子列**（全量；t2_compat 恢复 12 列）；层 2 只扰动价量输入，财务 PIT 由既有回归测试兜底 |
-| ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | 执行层约束由 **R57 实测 13 pass + 1 gap**（`out/r57_exec_constraints.json`：T+1 / 涨停买拒 / 跌停卖拒 / 涨跌停排队分支 / 停牌顺延+复牌成交 / 除权 corp_action / 整手 / 买不起1手 / 资金不足 / 限价卖单三态 / E11 ETF 除权 fail-closed / E12 盘中即时单 / E14 close_if_unfilled；**E13 ST 5% 涨跌停未识别=已实测缺口**）；剩余未验证：ETF 红利·除权实测；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
+| ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | 执行层约束由 **R57 实测 13 pass + 1 gap**（`out/r57_exec_constraints.json`：T+1 / 涨停买拒 / 跌停卖拒 / 涨跌停排队分支 / 停牌顺延+复牌成交 / 除权 corp_action / 整手 / 买不起1手 / 资金不足 / 限价卖单三态 / E11 ETF 除权 fail-closed / E12 盘中即时单 / E14 close_if_unfilled；**E13 ST 5% 涨跌停未识别=已实测缺口**）；**ETF 除权/现金分红已由 R63 实测 3/3**（`out/r63_etf_action_probe.json`）；剩余未验证：无；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | **已注册 cron（weekdays 09:05，id=235a1c935bd0）且调度器实测触发成功（`contract_rc=0`、1556 passed）**；**变更适配链路已演练**（模拟上游，真实 git 路径；证据 `out/r48_drill_20261228/`）；**真实上游变更未发生**；未演练契约测试真失败 / fetch 失败 / 多 commit 冲突分支 |
 | ㉗ R49 TSP 前端 | PASS | 见 `R53_FRONTEND_DATA_AVAILABILITY.md`：四张只读快照表经 Open API 发布（`hb_factor_values` 799×545、`hb_factor_eval` 2286、`hb_candidates` 120、`hb_backtest_runs` 149）；判据 `data_gaps` 由硬编码改为逐项实测 + 反例测试；已用 camofox 浏览器逐页签实测渲染（因子库/因子值快照/分组收益/策略候选/回测指标/模拟账户全部有真实数据）。**覆盖局限**：浏览器检查是一次性证据未纳入机器判据（闸门不依赖浏览器）；交互式操作与视觉样式回归未验证 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | **已注册 cron（weekdays 16:00，id=4b156a58f18f）且调度器实测触发成功**；**到点自动触发已发生**（2026-12-28T16:00:42）；**阈值误报/漏报已做离线分析**（`R61_EXTREME_FALSE_ALARM.md`：warn 触发 120 天/16 段、平均提前 1.625 日、触发后 fwd20 均值 +3.50%；crit 触发 3 天；日跌超 3% 漏报 9/12=75%；60 日跌幅<-15% 情形序列内未发生→未验证）；**在线误报率仍未验证** |

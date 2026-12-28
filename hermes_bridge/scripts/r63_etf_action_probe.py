@@ -35,7 +35,7 @@ if str(BACKEND) not in sys.path:
 PROBE = HERE / "out" / "r63_probe_data"
 os.environ.setdefault("TICK_DATA_DIR", str(PROBE))
 
-from app.services.etf_distributions import _NOTICES  # noqa: E402
+from app.services.etf_distributions import _CASH_NOTICES, _NOTICES  # noqa: E402
 from app.strategy import paper  # noqa: E402
 
 OUT_JSON = "r63_etf_action_probe.json"
@@ -44,6 +44,18 @@ STAMP = "2025-09-19"          # _NOTICES 的键：公告登记日
 EX_DATE = "2025-09-22"        # 除权日（引擎 adj_factor_etf 里同一日）
 BUY_DAY = "2025-09-18"
 QTY = 1000
+
+# ── 现金分红案例（159901.SZ）─────────────────────────────────────────
+# 来源：引擎 _CASH_NOTICES[("159901.SZ","2025-11-17")] → (record 2025-11-14,
+#       payment 2025-11-19, cninfo 公告 URL)，由代码现取不手抄。
+# 金额：eastmoney 分红送配表 159901.SZ 2025-11-17「每10份派现金0.8500元」→ 0.085/份
+CASH_SYMBOL = "159901.SZ"
+CASH_EX_DATE = "2025-11-17"
+CASH_DIVIDEND = 0.085
+CASH_BUY_DAY = "2025-11-14"
+CASH_QTY = 1000
+_cash = _CASH_NOTICES[(CASH_SYMBOL, CASH_EX_DATE)]
+CASH_RECORD_DATE, CASH_PAYMENT_DATE, CASH_NOTICE = _cash[0], _cash[1], _cash[2]
 
 
 def prepare_data() -> None:
@@ -67,7 +79,11 @@ def prepare_data() -> None:
 
 
 def write_actions() -> dict:
-    """把 _NOTICES 里的真实公告写成 etf_actions/part.parquet（引擎 read_local 的格式）。"""
+    """把真实公告写成 etf_actions/part.parquet（引擎 read_local 的格式）。
+
+    两行：份额折算（159934.SZ，来自 _NOTICES）+ 现金分红（159901.SZ，来自
+    _CASH_NOTICES + eastmoney 分红送配表）。
+    """
     effective, ratio, policy, url = _NOTICES[(SYMBOL, STAMP)]
     row = {
         "symbol": SYMBOL,
@@ -78,12 +94,26 @@ def write_actions() -> dict:
         "notice": url,
     }
     df = pl.DataFrame({
-        "symbol": [SYMBOL], "ex_date": [EX_DATE], "record_date": [STAMP],
-        "quantity_ratio": [float(ratio)], "fraction_policy": [policy], "notice": [url],
+        "symbol": [SYMBOL, CASH_SYMBOL],
+        "ex_date": [EX_DATE, CASH_EX_DATE],
+        "record_date": [STAMP, CASH_RECORD_DATE],
+        "quantity_ratio": [float(ratio), None],
+        "fraction_policy": [policy, None],
+        "notice": [url, CASH_NOTICE],
+        "dividend": [None, CASH_DIVIDEND],
+        "payment_date": [None, CASH_PAYMENT_DATE],
     })
     path = PROBE / "ext_data" / "etf_actions" / "part.parquet"
     df.write_parquet(path)
-    return {**row, "notice_effective_from": effective, "parquet": str(path)}
+    return {
+        "split": {**row, "notice_effective_from": effective},
+        "cash": {
+            "symbol": CASH_SYMBOL, "ex_date": CASH_EX_DATE,
+            "record_date": CASH_RECORD_DATE, "dividend": CASH_DIVIDEND,
+            "payment_date": CASH_PAYMENT_DATE, "notice": CASH_NOTICE,
+        },
+        "parquet": str(path),
+    }
 
 
 def probe_with_actions() -> dict:
@@ -154,6 +184,46 @@ def probe_without_actions() -> dict:
         keep.rename(path)
 
 
+def probe_cash_dividend() -> dict:
+    """R63c 现金分红：159901.SZ 2025-11-17 除息 0.085/份，登记日 11-14，发放日 11-19。
+
+    买入 2025-11-14（next_open 在 11-14 开盘成交）→ 除息日 11-17 应产生
+    corp_action（dividend_per_unit=0.085、payment_date=2025-11-19）→
+    发放日 11-19 结算后现金应 + qty×0.085 且出现 dividend_payment 台账行。
+    """
+    acc = "acc_r63c"
+    paper.create_account(PROBE, 1_000_000.0, account_id=acc, name="R63 cash dividend")
+    o, err = paper.create_order(PROBE, CASH_SYMBOL, "buy", account_id=acc, qty=CASH_QTY,
+                                order_type="next_open", ref_price=3.561, source="r63_probe")
+    if o is None:
+        return {"id": "R63c", "name": "ETF 现金分红", "observed": {"order_error": err},
+                "pass": False}
+    paper.settle_day(PROBE, CASH_BUY_DAY, acc)
+    cash_before = float((paper.get_account(PROBE, acc) or {}).get("cash") or 0)
+    exc = None
+    try:
+        paper.settle_day(PROBE, CASH_EX_DATE, acc)
+    except Exception as e:  # noqa: BLE001
+        exc = f"{type(e).__name__}: {e}"
+    fills = paper.load_fills(PROBE, acc)
+    ca = [f for f in fills if f.get("kind") == "corp_action" and f.get("symbol") == CASH_SYMBOL]
+    paper.settle_day(PROBE, CASH_PAYMENT_DATE, acc)
+    fills2 = paper.load_fills(PROBE, acc)
+    dp = [f for f in fills2 if f.get("kind") == "dividend_payment"
+          and f.get("symbol") == CASH_SYMBOL]
+    cash_after = float((paper.get_account(PROBE, acc) or {}).get("cash") or 0)
+    exp_cash = CASH_QTY * CASH_DIVIDEND
+    ok = (exc is None and bool(ca) and bool(dp)
+          and abs(cash_after - cash_before - exp_cash) < 0.01)
+    return {"id": "R63c", "name": "ETF 现金分红（除息登记 → 发放日现金到账）",
+            "expected": f"cash += {CASH_QTY}×{CASH_DIVIDEND} = {exp_cash:.2f}",
+            "observed": {"before_cash": cash_before, "after_cash": cash_after,
+                         "cash_delta": round(cash_after - cash_before, 2),
+                         "expected_delta": exp_cash, "corp_action": ca[:1],
+                         "dividend_payment": dp[:1], "exception": exc},
+            "pass": ok}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", action="store_true")
@@ -164,7 +234,7 @@ def main() -> int:
     prepare_data()
     actions = write_actions()
     res = []
-    for fn in (probe_with_actions, probe_without_actions):
+    for fn in (probe_with_actions, probe_cash_dividend, probe_without_actions):
         try:
             res.append(fn())
         except Exception as e:  # noqa: BLE001

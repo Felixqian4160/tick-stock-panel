@@ -324,8 +324,47 @@ def probe_e11() -> dict:
             "observed": {"buy": bought, "value_error": err}, "pass": ok}
 
 
+def probe_e12() -> dict:
+    """盘中即时单（order_type=market）：evaluate_intraday 有快照 → 成交；无快照 → 顺延。
+
+    时钟钉在 2025-11-18 10:00（000001.SZ 前收 11.67；快照价 11.60）。
+    """
+    from app.market_time import CN_TZ
+
+    with _frozen_clock("2025-11-18T10:00:00") as fixed:
+        ms = int(fixed.timestamp() * 1000)
+        # a) 有快照 → 成交
+        new_acc("acc_e12a")
+        oa, ea = paper.create_order(PROBE, "000001.SZ", "buy", account_id="acc_e12a", qty=100,
+                                    order_type="market", ref_price=11.6,
+                                    valid_before_ms=ms + 60_000, source="r57_probe")
+        if oa is None:
+            return {"id": "E12", "name": "盘中即时单", "observed": {"err": ea}, "pass": False}
+        ev_a = paper.evaluate_intraday(PROBE, {"000001.SZ": 11.6}, "acc_e12a",
+                                       quote_times={"000001.SZ": ms})
+        sa = status_of("acc_e12a", oa["id"])
+
+        # b) 无快照 → 顺延（仍 pending）
+        new_acc("acc_e12b")
+        ob, eb = paper.create_order(PROBE, "000001.SZ", "buy", account_id="acc_e12b", qty=100,
+                                    order_type="market", ref_price=11.6,
+                                    valid_before_ms=ms + 60_000, source="r57_probe")
+        if ob is None:
+            return {"id": "E12", "name": "盘中即时单", "observed": {"err": eb}, "pass": False}
+        ev_b = paper.evaluate_intraday(PROBE, {}, "acc_e12b", quote_times={})
+        sb = status_of("acc_e12b", ob["id"])
+
+    ok = (sa["status"] == "filled" and len(ev_a) == 1
+          and sb["status"] == "pending" and ev_b == [])
+    return {"id": "E12", "name": "盘中即时单（有快照成交 / 无快照顺延）",
+            "expected": "a=fill b=pending",
+            "observed": {"a_with_snapshot": {"status": sa, "events": len(ev_a)},
+                         "b_no_snapshot": {"status": sb, "events": len(ev_b)}},
+            "pass": ok}
+
+
 PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8, probe_e9,
-          probe_e10, probe_e11]
+          probe_e10, probe_e11, probe_e12]
 
 _VOLATILE = ("ts", "filled_at", "created_at", "seq", "queued_at")
 

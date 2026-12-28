@@ -31,7 +31,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 | ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1585）；`backend/tests` 由 ⑦b 覆盖 |
 | ⑦b TSP 核心回归 | PASS | 2026-12-28 实跑 `HB_BACKEND_TESTS=1`：18 failed / 5933 passed / 新增回归=无（13 条偶发本次转好）。默认不跑（约 14 分钟）；启用时实测 **新增回归=无**。基线 31 failed / 5853 passed（`flaky_engine_jobs` 12 · `env_polars_version_drift` 7 · `repo_contract_gate` 3 · `assertion` 3），`known_flaky_ids` 13 条引擎偶发单列「不判」。`pytest-asyncio==1.5.0` 经用户授权装入 `backend/.venv` 后由 315 failed → 31 failed。见 `R54_TSP_CORE_REGRESSION.md` |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 扰动层覆盖 **543/543** 面板因子列（全量；t2_compat 恢复 12 列）；层2 只扰动价量输入 |
-| ㉕ R47 闭环 | PASS_WITH_GAPS | 执行层约束由 R57 实测 11/11（T+1/涨停/跌停/排队分支/停牌顺延/除权/整手/买不起1手/资金不足/限价卖单 + E11 ETF 除权缺明细 fail-closed）；剩余未验证：ETF 红利·除权实测、ST 5%、盘中即时单；整手容量下暴露 71.44% |
+| ㉕ R47 闭环 | PASS_WITH_GAPS | 执行层约束由 R57 实测 12/12（T+1/涨停/跌停/排队分支/停牌顺延/除权/整手/买不起1手/资金不足/限价卖单/E11 ETF 除权 fail-closed/盘中即时单）；剩余未验证：ETF 红利·除权实测、ST 5%、close_if_unfilled 分支；整手容量下暴露 71.44% |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | 已注册 cron（weekdays 09:05）且调度器实测触发成功（`contract_rc=0`）；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与图片） |
 | ㉗ R49 前端 | PASS | 缺口已全部实测消除（因子值/IC/分组收益/策略候选/回测指标/模拟账户净值·持仓·委托·成交）；判据已由硬编码改为实测 + 反例锁 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | 已注册 cron（weekdays 16:00）且调度器实测触发成功；**首次「到点自动触发」尚未发生**（2026-12-28 16:00） |
@@ -212,7 +212,7 @@ FAIL→退出 1；存在 PASS_WITH_GAPS / PARTIAL→退出 2；全 PASS→退出
 |---|---|---|
 | ⑦ 核心功能未破坏 | PASS_WITH_GAPS | 只跑 `hermes_bridge/tests`（1556），**`backend/tests`（TSP 核心）未纳入闸门**；pass 下限已由 1300 上调至 **1500**（余量 56 条）；判据 ⑦ 与 R48 契约测试均已剥离 `PYTHONPATH`（B13） |
 | ⑨ 未来函数/PIT | PASS_WITH_GAPS | 端到端扰动层覆盖 **543/543 面板因子列**（全量；t2_compat 恢复 12 列）；层 2 只扰动价量输入，财务 PIT 由既有回归测试兜底 |
-| ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | 执行层约束由 **R57 实测 11/11**（`out/r57_exec_constraints.json`：T+1 / 涨停买拒 / 跌停卖拒 / 涨跌停排队分支 / 停牌顺延+复牌成交 / 除权 corp_action / 整手 / 买不起1手 / 资金不足 / 限价卖单三态 / E11 ETF 除权缺 etf_actions 明细 fail-closed ValueError）；剩余未验证：ETF 红利·除权实测、ST 5%、盘中即时单；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
+| ㉕ R47 闭环模拟交易 | PASS_WITH_GAPS | 执行层约束由 **R57 实测 12/12**（`out/r57_exec_constraints.json`：T+1 / 涨停买拒 / 跌停卖拒 / 涨跌停排队分支 / 停牌顺延+复牌成交 / 除权 corp_action / 整手 / 买不起1手 / 资金不足 / 限价卖单三态 / E11 ETF 除权缺 etf_actions 明细 fail-closed ValueError / E12 盘中即时单有快照成交无快照顺延）；剩余未验证：ETF 红利·除权实测、ST 5%、close_if_unfilled 分支；`created_at` 是回放执行时刻非模拟决策时刻；整手容量约束下实际暴露仅 71.44%（选 10 成 9，高价股 688256.SH 买不起 1 手） |
 | ㉖ R48 每日同步 | PASS_WITH_GAPS | **已注册 cron（weekdays 09:05，id=235a1c935bd0）且调度器实测触发成功（`contract_rc=0`、1556 passed）**；**变更→影响评估→契约测试→隔离适配→合入或回退 这条链路仍未完整演练**（上游只动了 README 与一张图片） |
 | ㉗ R49 TSP 前端 | PASS | 见 `R53_FRONTEND_DATA_AVAILABILITY.md`：四张只读快照表经 Open API 发布（`hb_factor_values` 799×545、`hb_factor_eval` 2286、`hb_candidates` 120、`hb_backtest_runs` 149）；判据 `data_gaps` 由硬编码改为逐项实测 + 反例测试；已用 camofox 浏览器逐页签实测渲染（因子库/因子值快照/分组收益/策略候选/回测指标/模拟账户全部有真实数据）。**覆盖局限**：浏览器检查是一次性证据未纳入机器判据（闸门不依赖浏览器）；交互式操作与视觉样式回归未验证 |
 | ㉘ R50 监控门控 | PASS_WITH_GAPS | **已注册 cron（weekdays 16:00，id=4b156a58f18f）且调度器实测触发成功**；**首次「到点自动触发」尚未发生**（2026-12-28 16:00）；阈值在真实极端行情下的误报率未测 |

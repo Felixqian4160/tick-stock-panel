@@ -36,8 +36,8 @@
 ## 4. CI / PR 状态
 
 - **fork 内 PR #1**：`Felixqian4160/tick-stock-panel#1`（feature → fork main），**不向上游开 PR**。
-- **CI 绿**：run `52351405752`，head `9aa11d91`，7/7 job success（见 `REPORT_R65_R68_CI.md`）。
-- **DCO 红**：PR 每个 commit 需 `Signed-off-by`，本分支历史 commit 都没有 → 未修（需 rebase --signoff 重写 hash）。
+- **CI 绿**：run `52351405752`（head `9aa11d91`）7/7；重写后 run `52391648414`（head `d91b5272`）6/7，macos-26 无 runner 被 cancelled（见 `REPORT_R65_R68_CI.md`）。
+- **DCO 绿**：R69 filter-branch 给 114 个非 merge commit 补 `Signed-off-by`（树不变），head `589c96b1` → `d91b5272`，备份分支 `backup/r68-pre-signoff`。
 - 上游：落后 origin/main 1 个 commit（`da4588d3`）。
 
 ## 5. 复现

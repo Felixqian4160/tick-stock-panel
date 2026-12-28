@@ -9,8 +9,8 @@
 | 项 | 值 |
 |---|---|
 | PR | `Felixqian4160/tick-stock-panel#1` |
-| CI run（绿） | `52351405752`，head `9aa11d91`，**7/7 job success**（backend / frontend / 5 个 independent engines） |
-| DCO | **failure**（PR 内每个 commit 需 `Signed-off-by`，本分支历史 commit 都没有） |
+| CI run（绿） | `52351405752`，head `9aa11d91`，**7/7 job success**；重写后 `52391648414`（head `d91b5272`）6/7 success，macos-26 job 两次排队 15 分钟无 runner 被 cancelled（runner_name 空、steps=0，基础设施） |
+| DCO | **success**（R69 filter-branch 给 114 个非 merge commit 补 `Signed-off-by`，内容树逐字节不变；head 重写为 `d91b5272`） |
 | 上游差异 | 落后 origin/main 1 个 commit（`da4588d3`，上游新增 test_engine_schedules.py） |
 
 首次 CI 是红的：frontend 构建 TS2305 + backend 18 条失败。**上游 CI 在同一时间 main 上是绿的** →
@@ -48,3 +48,13 @@ gh run view 52351405752 --repo Felixqian4160/tick-stock-panel
 cd backend && ../backend/.venv/bin/python -m pytest tests/backtest/test_strategy_backtest_correctness.py \
   tests/test_context_contract.py tests/test_realtime_turnover_rate.py -q
 ```
+
+## R69 — DCO 修复（commit 历史重写）
+
+- 做法：`git filter-branch -f --msg-filter`（只向 commit message 追加 `Signed-off-by:`，不动树/拓扑），
+  范围 `origin/main..HEAD` = 114 个 commit（含 2 个 merge commit，DCO 对 merge 跳过）。
+- 验证：`git diff backup/r68-pre-signoff HEAD --stat` 为空（内容逐字节一致）；无签名非 merge commit = 0。
+- 备份：分支 `backup/r68-pre-signoff` = `589c96b1`（旧 head）。
+- 推送：`git push --force-with-lease fork feature/r28-build-optimize`（589c96b1 → d91b5272）；main 未动。
+- 结果：DCO **success**；CI 6/7 success，macos-26 因无 runner 被 cancelled（基础设施，非代码）。
+- 之后所有 commit 用 `git commit -s` 保持签署。

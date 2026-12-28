@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""R57 执行层约束实测（TSP paper execution，逐条真调引擎，不是回放推断）。
+
+探针（每条都真调 paper.create_order / paper.settle_day，记录订单状态与拒绝理由）：
+  E1 整手          qty=150            → 下单期拒绝「数量必须是 100 的整数倍」
+  E2 买不起 1 手    amount 折算 0 股   → 下单期拒绝「金额不足以买一手」
+  E3 资金不足       qty×价 > 现金      → 下单期拒绝「可用资金不足」
+  E4 T+1          当日买入当日卖       → 成交期过期「可卖数量不足: 可卖 0」；次日卖 → 成交
+  E5 涨停买入      一字涨停日 next_open 买 → 涨停拒单
+  E6 跌停卖出      一字跌停日 next_open 卖 → 跌停拒单
+  E7 停牌顺延      停牌日结算 → postponed+1；连续 >3 日 → expired；复牌日 → 成交
+  E8 除权送转      持仓跨除权日 → corp_action 台账，数量/成本按 ex_factor 调整（NAV 不变）
+
+数据来源：真实 kline_daily / adj_factor（2025-10..12 的样本），不造数据。
+用法：../backend/.venv/bin/python scripts/r57_exec_constraints.py --run
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parent
+BACKEND = ROOT / "backend"
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
+
+PROBE = HERE / "out" / "r57_probe_data"
+os.environ.setdefault("TICK_DATA_DIR", str(PROBE))
+
+from app.strategy import paper  # noqa: E402
+
+OUT_JSON = "r57_exec_constraints.json"
+
+
+def prepare_data() -> None:
+    """独立探针 data_dir：除 paper/ 外全部软链到生产数据（账户写在本目录，不碰生产）。"""
+    if PROBE.exists():
+        shutil.rmtree(PROBE)
+    PROBE.mkdir(parents=True)
+    src = ROOT / "data"
+    for p in src.iterdir():
+        if p.name == "paper":
+            continue
+        (PROBE / p.name).symlink_to(p)
+
+
+def new_acc(aid: str, cash: float = 1_000_000.0) -> dict:
+    return paper.create_account(PROBE, cash, account_id=aid, name=f"R57 {aid}")
+
+
+def place(acc: str, symbol: str, side: str, qty: int | None = 100, *,
+          amount: float | None = None, ref_price: float | None = None) -> dict:
+    order, err = paper.create_order(
+        PROBE, symbol, side, account_id=acc, qty=qty, amount=amount,
+        order_type="next_open", ref_price=ref_price, source="r57_probe",
+    )
+    return {"order": order, "error": err}
+
+
+def status_of(acc: str, oid: str) -> dict:
+    o = paper.get_order(PROBE, oid, acc) or {}
+    return {k: o.get(k) for k in ("status", "reason", "postponed", "filled_at", "fill_price", "qty")}
+
+
+def probe_e1() -> dict:
+    new_acc("acc_e1")
+    r = place("acc_e1", "000001.SZ", "buy", qty=150, ref_price=11.0)
+    ok = r["order"] is None and "整数倍" in (r["error"] or "")
+    return {"id": "E1", "name": "整手（非 100 整数倍拒单）", "expected": "拒绝·整数倍",
+            "observed": r, "pass": ok}
+
+
+def probe_e2() -> dict:
+    new_acc("acc_e2")
+    r = place("acc_e2", "000001.SZ", "buy", qty=None, amount=50.0, ref_price=2000.0)
+    ok = r["order"] is None and "买一手" in (r["error"] or "")
+    return {"id": "E2", "name": "买不起 1 手（amount 折算 0 股拒单）", "expected": "拒绝·买不起一手",
+            "observed": r, "pass": ok}
+
+
+def probe_e3() -> dict:
+    new_acc("acc_e3", cash=10_000.0)
+    r = place("acc_e3", "000001.SZ", "buy", qty=1000, ref_price=50.0)
+    ok = r["order"] is None and "资金不足" in (r["error"] or "")
+    return {"id": "E3", "name": "资金不足（下单期拒单）", "expected": "拒绝·资金不足",
+            "observed": r, "pass": ok}
+
+
+def probe_e4() -> dict:
+    """T+1：D 日买入 → D 日卖拒 → D+1 日卖成。"""
+    new_acc("acc_e4")
+    d0, d1 = "2025-12-25", "2025-12-26"
+    b = place("acc_e4", "000001.SZ", "buy", qty=100, ref_price=11.0)
+    if not b["order"]:
+        return {"id": "E4", "name": "T+1", "observed": b, "pass": False}
+    s0 = paper.settle_day(PROBE, d0, "acc_e4")
+    buy_status = status_of("acc_e4", b["order"]["id"])
+
+    sl = place("acc_e4", "000001.SZ", "sell", qty=100, ref_price=11.0)
+    if not sl["order"]:
+        return {"id": "E4", "name": "T+1", "observed": {"buy": buy_status, "sell_err": sl["error"]},
+                "pass": False}
+    paper.settle_day(PROBE, d0, "acc_e4")          # 同日结算：可卖 0 → 过期
+    same_day = status_of("acc_e4", sl["order"]["id"])
+
+    sl2 = place("acc_e4", "000001.SZ", "sell", qty=100, ref_price=11.0)
+    paper.settle_day(PROBE, d1, "acc_e4")          # 次日：可卖 100 → 成交
+    next_day = status_of("acc_e4", sl2["order"]["id"]) if sl2["order"] else {"error": sl2["error"]}
+
+    ok = (buy_status["status"] == "filled"
+          and same_day["status"] == "expired"
+          and "可卖数量不足" in (same_day["reason"] or "")
+          and next_day.get("status") == "filled")
+    return {"id": "E4", "name": "T+1（同日买入当日卖被拒，次日卖成交）", "expected": "D 卖拒绝 / D+1 成交",
+            "observed": {"buy": buy_status, "sell_same_day": same_day, "sell_next_day": next_day,
+                         "settle_d0": s0},
+            "pass": ok}
+
+
+def probe_e5() -> dict:
+    """涨停买入拒单：000017.SZ 2025-11-21 一字涨停（open=close=9.23, 前收 8.39 → 涨停 9.23）。"""
+    new_acc("acc_e5")
+    r = place("acc_e5", "000017.SZ", "buy", qty=100, ref_price=9.23)
+    if not r["order"]:
+        return {"id": "E5", "name": "涨停买入拒单", "observed": r, "pass": False}
+    sm = paper.settle_day(PROBE, "2025-11-21", "acc_e5")
+    st = status_of("acc_e5", r["order"]["id"])
+    ok = st["status"] == "expired" and "涨停" in (st["reason"] or "")
+    return {"id": "E5", "name": "涨停买入拒单（一字板 next_open）", "expected": "涨停拒单",
+            "observed": {"status": st, "settle": sm}, "pass": ok}
+
+
+def probe_e6() -> dict:
+    """跌停卖出拒单：000632.SZ 2025-11-19 一字跌停（open=close=7.09, 前收 7.88 → 跌停 7.09）。"""
+    new_acc("acc_e6")
+    b = place("acc_e6", "000632.SZ", "buy", qty=100, ref_price=7.9)
+    paper.settle_day(PROBE, "2025-11-18", "acc_e6")
+    bset = status_of("acc_e6", b["order"]["id"]) if b["order"] else {"err": b["error"]}
+    s = place("acc_e6", "000632.SZ", "sell", qty=100, ref_price=7.9)
+    if not s["order"]:
+        return {"id": "E6", "name": "跌停卖出拒单", "observed": {"buy": bset, "sell_err": s["error"]},
+                "pass": False}
+    paper.settle_day(PROBE, "2025-11-19", "acc_e6")
+    st = status_of("acc_e6", s["order"]["id"])
+    ok = bset.get("status") == "filled" and st["status"] == "expired" and "跌停" in (st["reason"] or "")
+    return {"id": "E6", "name": "跌停卖出拒单（一字跌停 next_open）", "expected": "跌停拒单",
+            "observed": {"buy": bset, "sell": st}, "pass": ok}
+
+
+def probe_e7() -> dict:
+    """停牌顺延：000586.SZ 2025-11-12..18 无行情（5 个交易日），2025-11-19 复牌。"""
+    new_acc("acc_e7")
+    r = place("acc_e7", "000586.SZ", "buy", qty=100, ref_price=14.3)
+    trail = []
+    for d in ["2025-11-12", "2025-11-13", "2025-11-14", "2025-11-17", "2025-11-18", "2025-11-19"]:
+        p = paper.settle_day(PROBE, d, "acc_e7")
+        trail.append({"day": d, "filled": p["filled"], "expired": p["expired"],
+                      "status": status_of("acc_e7", r["order"]["id"])})
+    first_nonpending = next((t for t in trail if t["status"]["status"] != "pending"), None)
+    ok = (first_nonpending is not None and first_nonpending["status"]["status"] == "expired"
+          and "无行情" in (first_nonpending["status"]["reason"] or "")
+          and first_nonpending["day"] in ("2025-11-17", "2025-11-18"))
+
+    # 复牌日成交：11-18 挂（停牌日）→ 11-19 复牌成交
+    new_acc("acc_e7b")
+    r2 = place("acc_e7b", "000586.SZ", "buy", qty=100, ref_price=14.0)
+    paper.settle_day(PROBE, "2025-11-18", "acc_e7b")
+    mid = status_of("acc_e7b", r2["order"]["id"]) if r2["order"] else {}
+    paper.settle_day(PROBE, "2025-11-19", "acc_e7b")
+    fin = status_of("acc_e7b", r2["order"]["id"]) if r2["order"] else {}
+    ok = ok and fin.get("status") == "filled"
+    return {"id": "E7", "name": "停牌顺延（>3 日过期 / 复牌成交）", "expected": "顺延→过期；复牌成交",
+            "observed": {"trail": trail, "resume": {"mid": mid, "final": fin}}, "pass": ok}
+
+
+def probe_e8() -> dict:
+    """除权送转：300443.SZ 2025-11-03 ex_factor=1.003437；持仓跨日 → corp_action。"""
+    new_acc("acc_e8")
+    b = place("acc_e8", "300443.SZ", "buy", qty=200, ref_price=29.0)
+    paper.settle_day(PROBE, "2025-10-30", "acc_e8")
+    p0 = dict(paper.load_positions(PROBE, "acc_e8").get("300443.SZ", {}))
+    print_e8 = {
+        "qty_before": p0.get("qty"), "avg_cost_before": p0.get("avg_cost"),
+    }
+    sm = paper.settle_day(PROBE, "2025-11-03", "acc_e8")
+    p1 = dict(paper.load_positions(PROBE, "acc_e8").get("300443.SZ", {}))
+    ca = [f for f in paper.load_fills(PROBE, "acc_e8")
+          if f.get("kind") == "corp_action" and f.get("symbol") == "300443.SZ"]
+    factor = ca[0]["factor"] if ca else None
+    ok = (bool(ca) and p1.get("qty") is not None and p0.get("qty") is not None
+          and abs(p1["qty"] - p0["qty"] * (factor or 0)) < 1e-6
+          and abs(p1["avg_cost"] - p0["avg_cost"] / (factor or 1)) < 1e-4)
+    return {"id": "E8", "name": "除权送转（corp_action 数量/成本调整）", "expected": "qty×factor, cost/factor",
+            "observed": {"before": print_e8, "after": {"qty": p1.get("qty"), "avg_cost": p1.get("avg_cost")},
+                         "corp_action": ca[:1], "summary": {"corp_actions": sm.get("corp_actions")}},
+            "pass": ok}
+
+
+PROBES = [probe_e1, probe_e2, probe_e3, probe_e4, probe_e5, probe_e6, probe_e7, probe_e8]
+
+_VOLATILE = ("ts", "filled_at", "created_at", "seq")
+
+
+def sanitize(obj):
+    """去掉时钟类字段（产物须确定性：连跑两次 sha256 应一致）。"""
+    if isinstance(obj, dict):
+        return {k: sanitize(v) for k, v in obj.items() if k not in _VOLATILE}
+    if isinstance(obj, list):
+        return [sanitize(x) for x in obj]
+    return obj
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", action="store_true")
+    args = ap.parse_args()
+    if not args.run:
+        ap.error("必须显式 --run")
+    prepare_data()
+    results = []
+    for fn in PROBES:
+        name = fn.__name__
+        try:
+            r = fn()
+        except Exception as exc:  # noqa: BLE001
+            r = {"id": name, "name": name, "pass": False, "error": f"{type(exc).__name__}: {exc}"}
+        print(json.dumps({"id": r.get("id"), "pass": r.get("pass"),
+                          "observed": r.get("observed") if r.get("pass") else r.get("observed")},
+                         ensure_ascii=False)[:400])
+        results.append(r)
+    payload = {
+        "probe_data": str(PROBE),
+        "engine": "TSP paper execution (app.strategy.paper)",
+        "results": sanitize(results),
+        "n_pass": sum(1 for r in results if r.get("pass")),
+        "n_total": len(results),
+    }
+    out = HERE / "out" / OUT_JSON
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"写入 out/{OUT_JSON}；通过 {payload['n_pass']}/{payload['n_total']}")
+    return 0 if payload["n_pass"] == payload["n_total"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

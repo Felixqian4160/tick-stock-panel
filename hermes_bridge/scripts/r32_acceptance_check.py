@@ -867,13 +867,21 @@ def c25_r47_paper_loop() -> None:
     unv_ok = all(u in cave for u in unverified)
     unv_txt = f"未验证清单齐={unv_ok}（{'/'.join(unverified)}）"
 
-    ok = ok and cap_ok and unv_ok
+    # R57：执行层约束实测（真调 paper.create_order / settle_day）。有证据且全过才认。
+    r57p = HERE / "out" / "r57_exec_constraints.json"
+    r57 = json.loads(r57p.read_text(encoding="utf-8")) if r57p.is_file() else {}
+    r57_ok = bool(r57) and r57.get("n_total", 0) >= 8 and r57.get("n_pass") == r57.get("n_total")
+    r57_txt = (f"R57 约束实测 {r57.get('n_pass')}/{r57.get('n_total')}={r57_ok}"
+               if r57 else "缺 out/r57_exec_constraints.json")
+
+    ok = ok and cap_ok and unv_ok and r57_ok
     checkg("㉕ R47 闭环模拟交易", "PASS_WITH_GAPS" if ok else "FAIL",
            f"{p.name} / 买入侧反控被拒={neg_ok} / 卖出侧反控被拒={neg2_ok} / "
            f"卖出时间锁 {tl2.get('n_accepted')}接{tl2.get('n_rejected')}拒={tl2_ok} / "
            f"买{len(buys)}卖{len(sells)}空仓={d.get('positions_after') == {}} / "
            f"回合{len(d.get('rounds') or [])} / 台账TSP={owner_ok} / {gap_txt} / "
-           f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / "
+           f"整手容量={cap_ok}（{cap_txt}） / {unv_txt} / {r57_txt}"
+           f"（R47 时未验证 4 项已由 R57 实测；剩余未验证：涨跌停排队分支、ETF 红利/除权） / "
            f"局限披露={cave_ok}（不得用于收益目标声明）")
 
 

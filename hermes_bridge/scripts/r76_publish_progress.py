@@ -49,6 +49,13 @@ SPEC = {
 }
 
 
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _clean(t: str) -> str:
+    return _ANSI_RE.sub("", t)
+
+
 def _j(name: str):
     p = OUT / name
     if not p.is_file():
@@ -79,8 +86,8 @@ class Rows:
         key = f"{section}_{n:03d}"
         self.rows.append({
             "symbol": key, "section": section, "seq": n, "title": title,
-            "value": str(value)[:300], "status": status,
-            "detail": str(detail)[:4000], "source": source[:300],
+            "value": _clean(str(value))[:300], "status": status,
+            "detail": _clean(str(detail))[:4000], "source": source[:300],
         })
 
 

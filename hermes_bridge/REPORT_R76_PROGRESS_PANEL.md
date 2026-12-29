@@ -11,11 +11,11 @@
 | `scripts/r76_install_panel.py` | 通过 TSP 既有 `/api/ext-pages/{upload,manifest,enabled,bundle.js}` 安装并校验 sha（幂等） |
 | `scripts/r76_gate_snapshot.py` | 跑 `bin/verify` + pytest 落 `out/r76_gate.json`（门禁数字来自实测，不手写） |
 | `scripts/r32_acceptance_check.py` | 新增 `--json-out`（逐项结果 JSON → 快照）；㉗ 增「进度面板(8视图)=ok」子项，面板缺失记 data_gaps → c27 转 PARTIAL |
-| `tests/test_r76_progress_panel.py` | 7 条回归：契约 / 8 视图 / node --check / 只读 / 分发 sha / 行级一致 / gap 展开与 source |
+| `tests/test_r76_progress_panel.py` | 8 条回归：契约 / 8 视图 / node --check / 只读 / 分发 sha / 行级一致 / gap 展开与 source / 可追溯与过期探测 |
 
 ## 8 视图（全部来自快照表 section，不重算）
-总览（一句话结论/31 项判据/阻塞缺口/bin/verify/hermes_bridge 测试/当前轮次/HEAD/上游同步/待人工）
-判据与验收（31 项四档直显 + **缺口直接展开** + PASS 列表）｜操作链（cron jobs / 心跳 / 时间锁接受-拒绝 / 委派说明）
+总览（一句话结论/32 项判据/阻塞缺口/bin/verify/hermes_bridge 测试/当前轮次/HEAD/上游同步/待人工）
+判据与验收（32 项四档直显 + **缺口直接展开** + PASS 列表）｜操作链（cron jobs / 心跳 / 时间锁接受-拒绝 / 委派说明）
 轮次时间线（git log 30 条，含 commit/日期/复现命令）｜目标与证据（基线/10× 目标/帕累托 top5/搜索日志/全局 BH/已否证路线/扩展路径）
 闭环模拟（账户/时间线/净值/选股成交/使用边界）｜数据与因子（因子定义 762/评估数据集/数据源台账/每日同步/失败分支演练）
 待办与决策（非 PASS 项展开 / 下一步 / 面板只读边界）
@@ -24,7 +24,7 @@
 - 快照表 `hb_progress`：110 行，`/api/ext-data/hb_progress/rows` total=110 与 `out/r76_progress_rows.json` 逐位一致
 - 面板在 TSP 前端 `/hb-progress` 实测渲染：侧栏出现「进度面板」，标题 + 8 页签 + 总览卡片正常，`snapshot rows=110`
 - `bin/verify` **210 PASS / 0 FAIL / 0 SKIPED**（exit 0）；`hermes_bridge` pytest **1637 passed / 6 skipped**；ruff All checks passed
-- 31 项判据 **PASS 23 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**（㉗ 明细含「进度面板(8视图)=ok」）
+- 32 项判据 **PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**（㉗ 明细含「进度面板(8视图)=ok」）
 - 新增 ext 表后按既有规则重跑字典链 `scripts/rebuild_dict_chain.sh`（否则 test_r16b_field_dictionary 失败）；重跑后 1637 passed / 6 skipped
 - 数字自更正（R76e）：早先记录 1638 / 1639 passed（4 skipped）；本轮实测 **1637 passed / 6 skipped** —— 差异是 2 条因 R27 清理归档数据缺失而 skip（`test_inv_31_ext_partition_format` 缺 `data/ext_data/hb_r7_score_i19fix`、`test_sw_l1_manifest_discloses_pit_limitation` 缺 `data/research/r42_sw_l1/_manifest.json`），**无 failed**；已把本仓库所有出现处统一为 1637/6
 

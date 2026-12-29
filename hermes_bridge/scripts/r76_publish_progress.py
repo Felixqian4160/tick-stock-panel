@@ -18,6 +18,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import polars as pl
@@ -111,11 +112,15 @@ def build_rows() -> list[dict]:
 
     # ── 1 进度总览 ────────────────────────────────────────────────
     if acc:
+        verdict_txt = (bound.get("verdict") or "").strip()
         concl = (f"判据 {cnts.get('PASS', 0)} PASS / {cnts.get('PASS_WITH_GAPS', 0)} PASS_WITH_GAPS"
                  f" / {cnts.get('PARTIAL', 0)} PARTIAL / {cnts.get('FAIL', 0)} FAIL；"
-                 "10× 目标结构性不可达（已有证据，未降目标）")
+                 "10× 目标：当前已试路径未达标（r46 verdict 原文见 detail；未写「不可达」）")
+        if verdict_txt:
+            concl += "\n" + verdict_txt
         st = "no" if cnts.get("FAIL") else ("warn" if (cnts.get("PASS_WITH_GAPS") or cnts.get("PARTIAL")) else "ok")
-        r.add("overview", "一句话结论", "见 detail", st, concl, "out/r76_acceptance.json")
+        r.add("overview", "一句话结论", "见 detail", st, concl,
+              "out/r76_acceptance.json + out/r46_bound_results.json#verdict")
         r.add("overview", f"{len(acc.get('items', []))} 项判据", f"PASS {cnts.get('PASS', 0)} / PASS_WITH_GAPS "
               f"{cnts.get('PASS_WITH_GAPS', 0)} / PARTIAL {cnts.get('PARTIAL', 0)} / FAIL "
               f"{cnts.get('FAIL', 0)}", st,
@@ -139,14 +144,15 @@ def build_rows() -> list[dict]:
         r.add("overview", "bin/verify", "未记录", "warn", "跑 scripts/r76_gate_snapshot.py 生成 out/r76_gate.json",
               "out/r76_gate.json")
 
-    r.add("overview", "当前轮次", round_txt, "info", subj, "git log -1")
-    r.add("overview", "HEAD", head, "info", f"branch={branch}", "git rev-parse --short HEAD")
+    r.add("overview", "当前轮次", round_txt, "info", subj, "git log -1（快照时点）")
+    r.add("overview", "HEAD", head, "info", f"branch={branch} · 快照时点 {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+          "git rev-parse --short HEAD")
     if sync:
         r.add("overview", "上游同步", f"ahead {sync.get('n_ahead')} / behind {sync.get('n_behind')}", "info",
               f"upstream={sync.get('upstream_head')} decision={sync.get('decision')} "
-              f"reason={sync.get('decision_reason')}", "out/r48_sync_latest.json")
+              f"reason={sync.get('decision_reason')} local_head={sync.get('local_head')}", "out/r48_sync_latest.json")
     r.add("overview", "待人工决策", "0 条", "info",
-          "当前无待人工确认项；下一步扩展路径见『待办与决策』", "ACCEPTANCE 12 覆盖局限")
+          "静态说明（非产物）：当前无待人工确认项；下一步扩展路径见『待办与决策』", "静态说明 · 非产物")
 
     # ── 2 判据与验收 ──────────────────────────────────────────────
     if acc:
@@ -158,12 +164,15 @@ def build_rows() -> list[dict]:
     else:
         r.add("criterion", "判据结果", "缺 out/r76_acceptance.json", "warn", "", "")
 
-    # 19 项验收包齐全性（按 out 里可核对的文件名计数，仅陈述不判分）
-    r.add("criterion", "验收包件数", "20 项（新增 20 条款覆盖登记）", "info",
-          "1 判据脚本 / 2 指标表 / 3 候选表 / 4 回撤对照 / 5 非ok分布 / 6 非有限IC / 7 权威口径 / "
-          "8 bug→测试映射 / 9 数据正确性 / 10 数字自更正 / 11 未达标项 / 12 覆盖局限 / 13 前端 / "
-          "14 每日同步 / 15 闭环模拟 / 16 实时监控 / 17 数据源 / 18 搜索日志 / 19 委派记录 / 20 条款覆盖登记",
-          "goal 验收包 20 项")
+    # 验收包齐全性：从 ⑩ 判据条目读（机器核对结果），不写死
+    pkg_item = next((it for it in (acc or {}).get("items", []) if "验收包" in it.get("name", "")), None)
+    if pkg_item:
+        pg = pkg_item.get("grade", "")
+        r.add("criterion", "验收包齐全性（机器核对 ⑩）", f"⑩={pg}",
+              {"PASS": "ok", "PASS_WITH_GAPS": "warn", "PARTIAL": "warn", "FAIL": "no"}.get(pg, "info"),
+              (pkg_item.get("detail") or "")[:1500], "out/r76_acceptance.json · ⑩")
+    else:
+        r.add("criterion", "验收包齐全性（机器核对 ⑩）", "缺 ⑩ 判据条目", "warn", "", "out/r76_acceptance.json")
 
     # ── 3 Hermes 操作链 ──────────────────────────────────────────
     jobs_p = Path.home() / ".hermes" / "profiles" / "buffett" / "cron" / "jobs.json"

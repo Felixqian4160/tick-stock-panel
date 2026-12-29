@@ -43,16 +43,19 @@ def main() -> int:
         "tail": out.strip()[-300:],
     }
 
-    p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=HERE,
+    p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-rs"], cwd=HERE,
                        capture_output=True, text=True, timeout=900, env=env)
     pout = (p.stdout or "") + "\n" + (p.stderr or "")
     mp = re.search(r"(\d+) passed", pout)
     mf = re.search(r"(\d+) failed", pout)
     ms = re.search(r"(\d+) skipped", pout)
+    skipped = [f"{m.group(1)} — {m.group(2)}".strip()
+               for m in re.finditer(r"^SKIPPED\s+\[\d+\]\s+(\S+):\s*(.*)$", pout, re.M)]
     pytest_ = {
         "passed": int(mp.group(1)) if mp else 0,
         "failed": int(mf.group(1)) if mf else 0,
         "skipped": int(ms.group(1)) if ms else 0,
+        "skipped_tests": skipped[:200],
         "exit_code": p.returncode,
         # 失败测试逐条登记（不得只给总数）
         "failed_tests": [x.strip() for x in re.findall(r"^FAILED\s+(.+)$", pout, re.M)][:200],
@@ -67,7 +70,9 @@ def main() -> int:
     }
     (OUT / "r76_gate.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False)[:500])
-    return 0 if (verify["fail"] == 0 and pytest_["failed"] == 0) else 1
+    ok = (v.returncode == 0 and verify["fail"] == 0 and pytest_["exit_code"] == 0
+          and pytest_["failed"] == 0 and pytest_["passed"] > 0)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

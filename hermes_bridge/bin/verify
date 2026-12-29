@@ -969,6 +969,11 @@ source "$HERE/bin/verify_r18.sh"
 source "$HERE/bin/verify_r19.sh"
 source "$HERE/bin/verify_r20.sh"
 
+# R76 32 项判据（r32_acceptance_check）—— 失败即红（R76f：评审指出判据不在门禁里）
+ck "R76 32 项判据无 FAIL（r32_acceptance_check）" bash -c "
+  '$BPY' '$HERE/scripts/r32_acceptance_check.py' --skip-service >/tmp/_hb_r32.log 2>&1; rc=\$?
+  grep -q 'FAIL 0' /tmp/_hb_r32.log && [ \$rc -ne 1 ]"
+
 echo "-------- 汇总: ${PASS} PASS / ${FAIL} FAIL / ${SKIP} SKIPED --------"
 if [ "$FAIL" -eq 0 ]; then
   printf '\033[32m验收通过 ✓\033[0m\n'; exit 0

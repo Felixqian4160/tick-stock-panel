@@ -130,14 +130,15 @@ function renderOverview(host, rows) {
 
 function renderCriterion(host, rows) {
   const items = bySection(rows, 'criterion')
-  const acc = items.filter(x => /PASS|PARTIAL|FAIL/.test(String(x.value)))
+  const GRADES = new Set(['PASS', 'PASS_WITH_GAPS', 'PARTIAL', 'FAIL'])
+  const acc = items.filter(x => GRADES.has(String(x.value)))
   const cnt = { PASS: 0, PASS_WITH_GAPS: 0, PARTIAL: 0, FAIL: 0 }
   acc.forEach(x => { if (cnt[x.value] != null) cnt[x.value] += 1 })
   const sum = el('div', 'font-size:12px;opacity:0.75;margin-bottom:10px',
     `逐项实测：PASS ${cnt.PASS} / PASS_WITH_GAPS ${cnt.PASS_WITH_GAPS} / PARTIAL ${cnt.PARTIAL} / FAIL ${cnt.FAIL}（四档直显）`)
   host.appendChild(sum)
 
-  const gaps = items.filter(x => x.value && x.value !== 'PASS')
+  const gaps = acc.filter(x => x.value !== 'PASS')
   const gc = el('div', 'margin-bottom:12px')
   gc.appendChild(el('div', 'font-size:13px;font-weight:600;margin-bottom:6px',
     `缺口直接展开（${gaps.length} 条：PASS_WITH_GAPS / PARTIAL / FAIL）`))

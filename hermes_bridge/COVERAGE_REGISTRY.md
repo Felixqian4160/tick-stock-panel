@@ -13,5 +13,5 @@
 | 历史记录 | 已通过的 CI run（run 52351405752 7/7）保留为历史证据，不再追；已删探针 ping.yml、还原 ci.yml |
 
 ## 判定口径
-- 相关判据项（31 项 acceptance）不含 CI 门禁，未受影响：**PASS 23 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**
+- 相关判据项（32 项 acceptance）不含 CI 门禁，未受影响：**PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**
 - 「GitHub 合规」项对外表述时必须写明「CI 已按用户裁定 NA」，不得宣称 CI 绿

@@ -1,8 +1,9 @@
 {
  "schema": "hb.artifact_manifest.v1",
- "round": "R76h",
- "head": "8b15c864",
- "note": "out/ 被 .gitignore 忽略；此处登记 sha256 供核对（产物本体在 out/ 与 ext_data 快照表 hb_progress）",
+ "round": "R76i",
+ "head": "73982327",
+ "gate_head": "73982327",
+ "note": "out/ 被 .gitignore 忽略；此处登记 sha256 供核对",
  "files": [
   {
    "path": "out/r76_acceptance.json",
@@ -12,12 +13,12 @@
   {
    "path": "out/r76_gate.json",
    "bytes": 1326,
-   "sha256": "d5835ef53705b77340efd248172c632eb4dc59743cb2ec549a874d70bd40277e"
+   "sha256": "3ff9ab91a23a982b54950d6a39f579d22848d0cba65a177ed220214829d8e847"
   },
   {
    "path": "out/r76_progress_rows.json",
-   "bytes": 46925,
-   "sha256": "17bf87ffb468ec27b29ea8b4f4d3f5b57fd91d7b5d9ac1ceb27755cf3a77cd12"
+   "bytes": 47634,
+   "sha256": "361b1497d8e3766de38e27d8524395eaac5854edcae1f0d1a73d4e0e52b84f8c"
   },
   {
    "path": "out/r76_panel_tabs.json",
@@ -27,7 +28,7 @@
   {
    "path": "out/r76_panel_evidence.json",
    "bytes": 5437,
-   "sha256": "05eead9be7cd73f11dc7c9a752332b762d1f1509b7b431eb3c87e01b2388fd9a"
+   "sha256": "72ef1a6c6727b606e00f09dc0d4267ec5ad4d4948067fac5a312883bb8563cb4"
   }
  ]
 }

@@ -73,13 +73,49 @@ function cardFor(row) {
   if (row.value) c.appendChild(el('div', 'font-size:15px;font-weight:600;margin-top:4px;white-space:pre-wrap;word-break:break-word', row.value))
   if (row.detail) c.appendChild(el('div', 'font-size:12px;opacity:0.78;line-height:1.65;margin-top:6px;white-space:pre-wrap;word-break:break-word', row.detail))
   if (row.source) c.appendChild(el('div', 'font-size:11px;opacity:0.5;margin-top:6px;word-break:break-all', 'source: ' + row.source))
+
+  const ops = el('div', 'display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap')
+  if (row.source) {
+    const cp = document.createElement('button')
+    cp.textContent = '复制来源'
+    cp.style.cssText = 'height:22px;padding:0 8px;font-size:11px;cursor:pointer;border-radius:6px;border:1px solid rgba(125,125,125,0.3);background:transparent;color:inherit'
+    cp.addEventListener('click', () => {
+      const done = () => { cp.textContent = '已复制 ✓' }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(row.source).then(done, () => {})
+      }
+    })
+    ops.appendChild(cp)
+  }
+  if (row.section === 'todo') {
+    const rk = 'hb_progress_read:' + row.symbol
+    const rd = document.createElement('button')
+    const setTxt = () => { rd.textContent = localStorage.getItem(rk) ? '已阅 ✓' : '标已阅' }
+    setTxt()
+    rd.style.cssText = 'height:22px;padding:0 8px;font-size:11px;cursor:pointer;border-radius:6px;border:1px solid rgba(125,125,125,0.3);background:transparent;color:inherit'
+    rd.addEventListener('click', () => {
+      if (localStorage.getItem(rk)) localStorage.removeItem(rk); else localStorage.setItem(rk, '1')
+      setTxt()
+    })
+    ops.appendChild(rd)
+  }
+  if (ops.childNodes.length) c.appendChild(ops)
+
+  const det = document.createElement('details')
+  det.style.cssText = 'margin-top:6px'
+  const sm = document.createElement('summary')
+  sm.textContent = '原始 JSON'
+  sm.style.cssText = 'cursor:pointer;font-size:11.5px;opacity:0.65'
+  det.appendChild(sm)
+  det.appendChild(el('pre', 'font-size:11px;opacity:0.8;white-space:pre-wrap;word-break:break-all;margin:4px 0 0', JSON.stringify(row, null, 2)))
+  c.appendChild(det)
   return c
 }
 
 async function fetchRows(ctx) {
   if (!ctx.api || !ctx.api.extDataRows) throw new Error('宿主 ctx.api 未暴露 extDataRows')
   const r = await ctx.api.extDataRows('hb_progress', { limit: 5000 })
-  return (r && r.rows) || []
+  return { rows: (r && r.rows) || [], date: (r && r.date) || '' }
 }
 
 function bySection(rows, section) {
@@ -198,17 +234,31 @@ function buildPage(hostEl, ctx) {
     const b = document.createElement('button')
     b.textContent = t.label
     b.style.cssText = 'height:34px;padding:0 12px;font-size:13px;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;color:inherit'
-    b.addEventListener('click', () => { active = t.key; draw() })
+    b.addEventListener('click', () => { active = t.key; draw(); probe() })
     btns[t.key] = b
     tabs.appendChild(b)
   })
 
+  let snapDate = ''
+
+  const probe = async () => {
+    try {
+      const r = await ctx.api.extDataRows('hb_progress', { limit: 1 })
+      const d = (r && r.date) || ''
+      if (d && snapDate && d !== snapDate) {
+        msg.textContent = `有新产物（快照时间 ${d}），点刷新；当前显示为旧快照 —— 面板缓存过期`
+      }
+    } catch (e) { /* 探测失败不影响已渲染内容 */ }
+  }
+
   const load = async () => {
     msg.textContent = '读取 hb_progress 快照…'
     try {
-      rows = await fetchRows(ctx)
+      const got = await fetchRows(ctx)
+      rows = got.rows
+      snapDate = got.date || snapDate
       if (!alive) return
-      msg.textContent = `snapshot rows=${rows.length}（` + new Date().toLocaleString() + '）'
+      msg.textContent = `snapshot rows=${rows.length} · 快照时间 ${snapDate || '—'}（点刷新重读；不自动轮询）`
       draw()
     } catch (e) {
       msg.textContent = ''

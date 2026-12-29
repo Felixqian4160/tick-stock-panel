@@ -123,3 +123,11 @@ def test_G7_gaps_expanded_and_sources_present():
         assert (g.get("detail") or "").strip(), f"gap {g['title']} 的 detail 为空（面板无法展开）"
     with_src = sum(1 for r in rows if (r.get("source") or "").strip())
     assert with_src / max(1, len(rows)) >= 0.9, f"source 覆盖率过低 {with_src}/{len(rows)}"
+
+
+def test_G8_traceable_ops_and_staleness_hint():
+    """可追溯（点开可见原始 JSON）+ 有限操作（复制来源/标已阅）+ 刷新一致性提示。"""
+    src = _src()
+    for s in ("原始 JSON", "复制来源", "标已阅", "快照时间", "面板缓存过期"):
+        assert s in src, f"缺 {s}"
+    assert "extDataRows('hb_progress', { limit: 1 })" in src, "切换页签时的轻量探测缺失"

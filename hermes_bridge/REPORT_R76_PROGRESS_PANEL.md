@@ -40,3 +40,12 @@ cd hermes_bridge
 ../backend/.venv/bin/python scripts/r32_acceptance_check.py --json-out out/r76_acceptance.json
 ../backend/.venv/bin/python scripts/r76_gate_snapshot.py
 ```
+
+## R76c 追加（2026-12-29）
+- 面板：卡片加「原始 JSON」展开（点开可见该行原始 JSON）；「复制来源」按钮；todo 行「标已阅」（localStorage，仅本会话可见）；
+  顶部显示快照时间；切换页签时轻量探测（limit=1）快照时间变化 → 提示「有新产物，点刷新；面板缓存过期」，不自动轮询。
+- `r76_gate_snapshot.py`：pytest 失败测试逐条登记（`failed_tests` 列表，不得只给总数）。
+- 判据新增 **第 32 项「条款覆盖登记」**（`c31_coverage_registry`，读 `COVERAGE_REGISTRY.md`，要求含用户裁定/替代门禁/PR 合并门禁/bin/verify/CI NA）。
+  结果：**32 项 → PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**。
+- 快照表 hb_progress：111 行（criterion 32 行）；pytest **1639 passed / 4 skipped**。
+- 回归测试：`test_G8_traceable_ops_and_staleness_hint`（原始 JSON / 复制来源 / 标已阅 / 快照时间 / 面板缓存过期 / limit=1 探测）。

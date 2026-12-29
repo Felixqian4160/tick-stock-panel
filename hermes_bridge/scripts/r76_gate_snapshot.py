@@ -54,6 +54,8 @@ def main() -> int:
         "failed": int(mf.group(1)) if mf else 0,
         "skipped": int(ms.group(1)) if ms else 0,
         "exit_code": p.returncode,
+        # 失败测试逐条登记（不得只给总数）
+        "failed_tests": [x.strip() for x in re.findall(r"^FAILED\s+(.+)$", pout, re.M)][:200],
     }
 
     payload = {

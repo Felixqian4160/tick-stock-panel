@@ -1478,6 +1478,18 @@ def c30_r52_search_log() -> None:
            f"命中10x={s.get('n_hit_target_calmar')} MDD通过={s.get('n_mdd_pass')}")
 
 
+def c31_coverage_registry() -> None:
+    """条款覆盖登记（验收包第 20 项）：用户裁定覆盖了哪些条款 / 替代门禁 / PR 合并门禁。"""
+    p = HERE / "COVERAGE_REGISTRY.md"
+    if not p.is_file():
+        check("条款覆盖登记", False, "缺 COVERAGE_REGISTRY.md")
+        return
+    s = p.read_text(encoding="utf-8")
+    need = ["不需要用 action", "替代门禁", "PR 合并门禁", "bin/verify", "CI 已按用户裁定 NA"]
+    miss = [k for k in need if k not in s]
+    check("条款覆盖登记", not miss, f"COVERAGE_REGISTRY.md 关键字段齐全={not miss} 缺={miss}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
@@ -1515,6 +1527,7 @@ def main() -> int:
     c28_r50_monitor()
     c29_r51_datasource()
     c30_r52_search_log()
+    c31_coverage_registry()
 
     w = max(len(n) for n, _, _ in results)
     print()

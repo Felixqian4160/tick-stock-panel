@@ -116,7 +116,7 @@ def build_rows() -> list[dict]:
                  "10× 目标结构性不可达（已有证据，未降目标）")
         st = "no" if cnts.get("FAIL") else ("warn" if (cnts.get("PASS_WITH_GAPS") or cnts.get("PARTIAL")) else "ok")
         r.add("overview", "一句话结论", "见 detail", st, concl, "out/r76_acceptance.json")
-        r.add("overview", "31 项判据", f"PASS {cnts.get('PASS', 0)} / PASS_WITH_GAPS "
+        r.add("overview", f"{len(acc.get('items', []))} 项判据", f"PASS {cnts.get('PASS', 0)} / PASS_WITH_GAPS "
               f"{cnts.get('PASS_WITH_GAPS', 0)} / PARTIAL {cnts.get('PARTIAL', 0)} / FAIL "
               f"{cnts.get('FAIL', 0)}", st,
               "四档分级：PASS / PASS_WITH_GAPS / PARTIAL / FAIL；未全 PASS 不得宣称全绿",

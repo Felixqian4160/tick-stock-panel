@@ -7,6 +7,8 @@
 **带 `HB_BACKEND_TESTS=1` 实跑（2026-12-29 R70）：⑦b 转 PASS → PASS 24 / PASS_WITH_GAPS 7 / PARTIAL 0 / FAIL 0（仍未全绿）**
 **`bash hermes_bridge/bin/verify`（R72）：210 PASS / 0 FAIL / 0 SKIPED，退出码 0；`ruff` All checks passed**
 **测试：1627 passed / 4 skipped（常规环境与 `env -i` 最小环境逐项一致）**
+**GitHub 只作版本管理（2026-12-29 钱先生裁定）：不启用 Actions，CI 绿不作验收项（NA）**
+
 **核心生产 LOC：135,535（backend/app）。说明：R65–R68 为修 CI 改了 backend 4 个文件（scoring_compat 文本排序、ext_factors fail-closed、indicators/pipeline 实时换手率 ×10000、测试期望恢复），有 CI 绿 + 回归测试；此后无新增未提交改动**
 
 > ⚠ 本文档早期版本曾写「30/30 PASS」，那是判据只有二元 PASS/FAIL 时的口径，宽于验收标准。

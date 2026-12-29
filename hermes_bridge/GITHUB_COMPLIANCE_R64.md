@@ -47,3 +47,9 @@ git ls-remote --heads fork | head
 git ls-remote --tags fork | tail
 git rev-parse --short fork/feature/r28-build-optimize   # 推送后应为最新 commit
 ```
+
+## R74c 裁定（2026-12-29）
+**钱先生：「不需要用 action 只是做版本管理」** → GitHub Actions / CI 绿不再作为验收项（NA）。
+- 之后 fork 侧 Actions 被平台禁用（`REPORT_R74_CI_ACTIONS_DISABLED.md`），不再追、不再作为缺口。
+- 仍在用的 GitHub 能力：remote 备份 / 分支 / tag / PR 记录 / 提交历史。
+- 通过 CI 得到过的证据（run `52351405752` 7/7 等）保留在历史记录里。

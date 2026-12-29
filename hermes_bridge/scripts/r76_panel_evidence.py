@@ -38,7 +38,6 @@ def main() -> int:
     acc = _j("r76_acceptance.json")
     gate = _j("r76_gate.json")
     bound = _j("r46_bound_results.json")
-    slog = _j("r52_search_log.json")
     paper = _j("r47_paper_loop_v2.json")
     ledger = _j("r51_datasource_ledger.json")
     sync = _j("r48_sync_latest.json")
@@ -146,6 +145,27 @@ def main() -> int:
                                         ("PASS_WITH_GAPS", "PARTIAL", "FAIL")]), len(gaps))
 
     # ── 静态证据 ────────────────────────────────────────────────
+    # 时间不可逆：面板行里不得出现晚于今天的日期（不显示未来数据）
+    from datetime import date as _date
+    today = str(_date.today())
+    fut = []
+    for r in rows:
+        for k in ("value", "detail", "title", "source"):
+            for m in re.findall(r"\d{4}-\d{2}-\d{2}", str(r.get(k, ""))):
+                if m > today:
+                    fut.append((r.get("symbol"), k, m))
+    checks.append({"view": "static", "item": "时间不可逆（面板不显示未来数据）",
+                   "panel": f"未来日期 {len(fut)} 处", "product": "0 处",
+                   "match": len(fut) == 0})
+    # gap 展开文本片段（供验收包引用）
+    gap_snip = next(({"title": r["title"], "value": r["value"],
+                      "detail_head": (r.get("detail") or "")[:160]} for r in gaps), None)
+    if gap_snip:
+        checks.append({"view": "criterion", "item": "gap 展开文本片段（可引用）",
+                       "panel": f"{gap_snip['title']} · {gap_snip['value']}",
+                       "product": f"{gap_snip['title']} · {gap_snip['value']}",
+                       "match": bool(gap_snip["detail_head"])})
+
     src = SRC.read_text(encoding="utf-8") if SRC.is_file() else ""
     ro = {"has_fetch": "fetch(" in src, "has_method": "method:" in src,
           "has_post": bool(re.search(r"\bPOST\b", src))}

@@ -149,6 +149,9 @@ TICK_HEAVY_MIN_AVAILABLE_BYTES=0 bash bin/verify
 - 每个视图逐项 `panel 值 == product 值`（如 overview「32 项判据」= acceptance counts；「bin/verify」= gate verify；criterion 32 项 grade 逐条一致；target 基线 OAT = r46 baseline；paper 净值 = r47 nav_series 首尾）
 - 四档文本直显：criterion 含 PASS_WITH_GAPS 行；gap 8 条 detail 非空（面板直接展开）
 - 只读边界：源码无 `fetch(` / `method:` / `POST`；`node --check` rc=0；无 `import`（零依赖）
+- 时间不可逆：面板行内无晚于今天的日期（未来日期 0 处）
+- 与 `hb_research` 的关系：**并列**（两个独立 Page Pack，各占侧栏一个菜单项：`/hb-research` 研究线数据、`/hb-progress` 进度面板），不合并、不取代；本面板只做进度/判据/证据，不承载因子值明细（那在 `hb_research`）
+- gap 展开文本片段示例：`⑦ 核心功能未破坏 · PASS_WITH_GAPS`，detail 前 160 字见 `out/r76_panel_evidence.json#views.criterion`
 - 复现：`../backend/.venv/bin/python scripts/r76_panel_evidence.py`
 
 ### backend 全量测试现状（跨轮引用 R70，本轮未跑）

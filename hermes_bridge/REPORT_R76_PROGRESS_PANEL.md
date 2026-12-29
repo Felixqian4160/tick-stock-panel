@@ -49,3 +49,9 @@ cd hermes_bridge
   结果：**32 项 → PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**。
 - 快照表 hb_progress：111 行（criterion 32 行）；pytest **1639 passed / 4 skipped**。
 - 回归测试：`test_G8_traceable_ops_and_staleness_hint`（原始 JSON / 复制来源 / 标已阅 / 快照时间 / 面板缓存过期 / limit=1 探测）。
+
+## R76d 实测（8 视图渲染，浏览器）
+`browser_console` 在 TSP 前端逐个点击 8 个页签后读 `document.body.innerText.length`：
+总览 1835 · 判据与验收 5586 · 操作链 1974 · 轮次时间线 6098 · 目标与证据 2203 · 闭环模拟 1210 · 数据与因子 1139 · 待办与决策 3404
+→ **8/8 页签有内容，无空视图**。记录：`out/r76_panel_tabs.json`。
+页面显示：快照时间 2026-12-29 16:08:02 · rows=111 · 32 项判据 PASS 24 / PASS_WITH_GAPS 8；卡片含「复制来源」与「原始 JSON」。

@@ -10,8 +10,8 @@
   "L3": "按年分片 + PIT 宇宙过滤 + mkt_ret_1d",
   "L4": "因子值面板（内置因子 + uf_* 自定义因子，具体条目数见 FACTOR_DICTIONARY.md）；侧的 ext_data 评分表"
  },
- "n_tables": 23,
- "n_fields": 1397,
+ "n_tables": 24,
+ "n_fields": 1405,
  "tables": {
   "adj_factor": {
    "path": "data/adj_factor/all.parquet",
@@ -10974,6 +10974,133 @@
      ]
     },
     "data_date": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    }
+   }
+  },
+  "ext_data/hb_progress": {
+   "path": "data/ext_data/hb_progress/part.parquet",
+   "layer": "L4 侧表",
+   "adjust_basis": "-",
+   "missing_semantics": "单文件快照；无行=该表未发布",
+   "frequency": "1d（按日分区）",
+   "dedup_key": [
+    "symbol",
+    "date"
+   ],
+   "pit_precision": "n/a",
+   "source": {
+    "vendor": "research",
+    "dataset": "hb_progress",
+    "layer": "L4 侧表"
+   },
+   "n_columns": 8,
+   "columns": {
+    "symbol": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "标的代码（TSP 统一格式 CODE.EXCH，如 000001.SZ）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "不在面板=该日不在 PIT 宇宙",
+     "aliases": [
+      "ts_code",
+      "股票代码"
+     ],
+     "audit_status": "已审计",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "section": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "seq": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "title": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "value": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "status": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "detail": {
+     "unit": "-",
+     "adjust_basis": "-",
+     "definition": "（未登记字段，待补）",
+     "formula_if_derived": "",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "",
+     "aliases": [],
+     "audit_status": "未登记",
+     "version": "r16b.1",
+     "inputs": []
+    },
+    "source": {
      "unit": "-",
      "adjust_basis": "-",
      "definition": "（未登记字段，待补）",

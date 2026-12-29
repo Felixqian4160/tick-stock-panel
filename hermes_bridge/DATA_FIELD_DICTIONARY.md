@@ -1,6 +1,6 @@
 # DATA_FIELD_DICTIONARY — R16B 字段字典
 
-> 单一真相源 `registry/field_definitions.json`（23 张表 / 1397 个字段）
+> 单一真相源 `registry/field_definitions.json`（24 张表 / 1405 个字段）
 > 由 `scripts/r16_field_dictionary.py --generate` 生成；`--check` 断言与 parquet 列集一致。
 
 timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
@@ -26,6 +26,7 @@ timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
 | ext_data/hb_candidates | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 14 | `data/ext_data/hb_candidates/part.parquet` |
 | ext_data/hb_factor_eval | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 20 | `data/ext_data/hb_factor_eval/part.parquet` |
 | ext_data/hb_factor_values | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 545 | `data/ext_data/hb_factor_values/part.parquet` |
+| ext_data/hb_progress | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 8 | `data/ext_data/hb_progress/part.parquet` |
 | factor_values | L4 | 1d | symbol,date | n/a | 546 | `data/factor_values/{year}.parquet` |
 | factor_values_mid | L4 | 1d | symbol,date | n/a | 101 | `data/factor_values_mid/{year}.parquet` |
 | financials_balance_sheet | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 11 | `data/financials/balance_sheet/part.parquet` |
@@ -1748,6 +1749,21 @@ raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 未审计 |
 | debt_ratio_latest | Float64 | 无量纲 | - | L4 侧表 | 基础技术因子 debt_ratio_latest | factor_values[debt_ratio_latest] | 0 | Y | NaN=暖机不足/无数据 | debt_ratio_latest | 值级审计 | 1 |
 | uf_acad_v_bm | Float64 | 无量纲 | - | L4 侧表 | 学术 v_bm: 账面市值比 = 每股净资产/股价 = 1/PB。因 bps 在因子计算前被 drop, 改用 pb_latest(=收盘价/每股净资产) 取倒数; 无量纲, 越大越便宜。[v1 误写为 pb_latest/close = 1/bps(量纲 1/元), 已修正] | (1.0 / ctx.col("pb_latest").clip(lower_bound=1e-6)) | 0 | Y | NaN=暖机不足/无数据 | Acd-v_bm | 值级审计 | 2 |
 | data_date | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+
+## ext_data/hb_progress
+
+layer=`L4 侧表` · frequency=1d（按日分区） · dedup_key=symbol,date · pit=n/a · adjust_basis=- · missing=单文件快照；无行=该表未发布
+
+| column | dtype | unit | adjust | layer | definition | formula | lookback | causal | missing | aliases | audit | ver |
+|---|---|---|---|---|---|---|---:|---|---|---|---|---|
+| symbol | String | - | - | L4 侧表 | 标的代码（TSP 统一格式 CODE.EXCH，如 000001.SZ） |  | 0 | Y | 不在面板=该日不在 PIT 宇宙 | ts_code,股票代码 | 已审计 | r16b.1 |
+| section | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+| seq | Int64 | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+| title | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+| value | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+| status | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+| detail | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
+| source | String | - | - | L4 侧表 | （未登记字段，待补） |  | 0 | Y |  |  | 未登记 | r16b.1 |
 
 ## factor_values
 

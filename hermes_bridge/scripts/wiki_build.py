@@ -192,6 +192,8 @@ PAGES: dict[str, dict] = {
                     "REPORT_R72_VERIFY_REANCHOR.md",
                     "REPORT_R73_SYNC_FAILURE_BRANCHES.md",
                     "REPORT_R74_CI_ACTIONS_DISABLED.md",
+                    "REPORT_R76_PROGRESS_PANEL.md",
+                    "COVERAGE_REGISTRY.md",
                     "ALIGNMENT_LOG.md",
                     "REPORT_R34_R37_CONSOLIDATED.md",
                     "REPORT_ROUND3_20261217_CONSOLIDATED.md",

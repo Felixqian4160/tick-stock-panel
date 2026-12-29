@@ -20,6 +20,7 @@ import json
 import re
 import sys
 import urllib.request
+from datetime import UTC
 from pathlib import Path
 
 import polars as pl
@@ -1201,11 +1202,37 @@ def c27_r49_frontend() -> None:
     if dead_calls:
         data_gaps.append(f"前端仍在调用宿主不存在的方法：{dead_calls}")
 
+    # ⑦ R76 进度面板（Page Pack v1，只读，8 视图）：面板验收作为第 13 项子项，
+    #    面板没就绪 → 记入 data_gaps（c27 转 PARTIAL），不影响主系统停止条件。
+    panel_txt = "缺"
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:3018/api/ext-pages", timeout=15) as r:
+            packs2 = json.loads(r.read().decode() or "[]")
+        pg = next((x for x in packs2 if x.get("id") == "hb_progress"), None)
+        pb_src_p = HERE / "ext_pages" / "hb_progress.js"
+        pb_text = pb_src_p.read_text(encoding="utf-8") if pb_src_p.is_file() else ""
+        views = ["总览", "判据与验收", "操作链", "轮次时间线", "目标与证据", "闭环模拟", "数据与因子", "待办与决策"]
+        views_ok = all(v in pb_text for v in views)
+        ro_ok = ("fetch(" not in pb_text) and ("method:" not in pb_text)
+        if not pb_text:
+            data_gaps.append("进度面板源不存在（ext_pages/hb_progress.js）")
+        elif not pg or not pg.get("enabled"):
+            data_gaps.append(f"进度面板未安装/未启用（pack={bool(pg)} enabled={bool(pg and pg.get('enabled'))}）")
+        elif not views_ok:
+            data_gaps.append("进度面板缺视图（8 视图字符串不全）")
+        elif not ro_ok:
+            data_gaps.append("进度面板不是只读实现（源码含 fetch(/method:）")
+        if pb_text and pg and pg.get("enabled") and views_ok and ro_ok:
+            panel_txt = "ok"
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"进度面板不可查：{type(exc).__name__}: {exc}")
+
     grade = "FAIL" if not ok else ("PARTIAL" if data_gaps else "PASS")
     checkg("㉗ R49 TSP 前端", grade,
            f"ext_id={ext_id} store_id={store_id} id一致={id_ok} path={pth} / "
            f"契约={api_ok} / 无宿主import={no_host} / 单位双轨={unit_ok} / "
-           f"五页签字符串={tabs_ok}{detail} / 数据缺口(实测)={data_gaps or '无'}")
+           f"五页签字符串={tabs_ok}{detail} / 进度面板(8视图)={panel_txt} / "
+           f"数据缺口(实测)={data_gaps or '无'}")
 
 
 def c28_r50_monitor() -> None:
@@ -1454,6 +1481,7 @@ def c30_r52_search_log() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-service", action="store_true")
+    ap.add_argument("--json-out", default="", help="把逐项结果写成 JSON（供进度面板/快照使用）")
     a = ap.parse_args()
 
     c1_service(a.skip_service)
@@ -1493,6 +1521,17 @@ def main() -> int:
     for name, grade, detail in results:
         print(f"{grade:<15}  {name:<{w}}  {detail}")
     cnt = {g: sum(1 for _, x, _ in results if x == g) for g in GRADES}
+    if a.json_out:
+        from datetime import datetime
+        payload = {
+            "schema": "hb.acceptance.v1",
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "n": len(results),
+            "counts": cnt,
+            "items": [{"name": n, "grade": g, "detail": d} for n, g, d in results],
+        }
+        Path(a.json_out).write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"\n[acceptance json] -> {a.json_out}")
     print(f"\n共 {len(results)} 项：PASS {cnt['PASS']} / PASS_WITH_GAPS {cnt['PASS_WITH_GAPS']} "
           f"/ PARTIAL {cnt['PARTIAL']} / FAIL {cnt['FAIL']}")
     if cnt["FAIL"]:

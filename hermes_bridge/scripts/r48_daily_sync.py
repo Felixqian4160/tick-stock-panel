@@ -98,6 +98,9 @@ def main() -> int:
     ap.add_argument("--run-contract", action="store_true", default=True,
                     help="跑契约测试子集（默认开）")
     ap.add_argument("--no-contract", dest="run_contract", action="store_false")
+    ap.add_argument("--contract-cmd", default=None,
+                    help="契约测试命令（默认 pytest tests -q）；R73 演练失败分支用")
+    ap.add_argument("--contract-timeout", type=int, default=540)
     ap.add_argument("--quiet", action="store_true",
                     help="门控模式：上游无变更且契约测试通过时零输出（供 cron 静默退出）")
     args = ap.parse_args()
@@ -191,8 +194,12 @@ def main() -> int:
 
     # ── 2) 契约测试（只跑本项目自己的，不跑 TSP 全量）──
     if args.run_contract:
-        rc, out = run([sys.executable, "-m", "pytest", "tests", "-q"],
-                      cwd=HERE, timeout=540, env=contract_env())
+        if args.contract_cmd:
+            import shlex
+            ccmd = shlex.split(args.contract_cmd)
+        else:
+            ccmd = [sys.executable, "-m", "pytest", "tests", "-q"]
+        rc, out = run(ccmd, cwd=HERE, timeout=args.contract_timeout, env=contract_env())
         lines = [ln for ln in out.strip().splitlines() if ln.strip()]
         # 汇总行（含 passed/failed 数字）在 warnings 之前，取「最后 N 行」会只剩警告文字。
         summ = [ln for ln in lines if ("passed" in ln or "failed" in ln or "error" in ln)]

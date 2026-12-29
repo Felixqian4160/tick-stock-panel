@@ -987,12 +987,18 @@ def c26_r48_sync() -> None:
                    "合入/回退 待人工")
     else:
         iso_txt = "**隔离适配→验收→合入或回退 未演练**"
+    # R73：两条失败分支（fetch 失败 / 契约测试失败）的隔离演练
+    r73p = HERE / "out" / "r73_sync_branches.json"
+    r73 = json.loads(r73p.read_text(encoding="utf-8")) if r73p.is_file() else {}
+    r73_ok = bool(r73 and r73.get("pass") is True)
+    r73_txt = (" / R73 失败分支 PASS（fetch 失败 → fetch_ok=false；契约失败 → rc!=0 如实记录；对照 rc=0）"
+               if r73_ok else " / 失败分支（fetch/契约）未演练")
     checkg("㉖ R48 每日同步", "PASS_WITH_GAPS" if ok else "FAIL",
            f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
            f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
            f"路径={path_mark}（变更→影响评估→契约 已演练；{iso_txt}；"
-           f"cron 已注册并实测触发，{auto_txt}）")
+           f"cron 已注册并实测触发，{auto_txt}）{r73_txt}")
 
 
 def _ext_rows_total(tid: str, cols: str | None = None) -> tuple[int, list[dict]]:

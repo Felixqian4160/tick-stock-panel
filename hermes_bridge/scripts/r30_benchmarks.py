@@ -28,10 +28,14 @@ import polars as pl
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
-from r29_candidates import (  # noqa: E402
-    COST_RATE, OFFSETS, causal_ladder, metrics_from_daily, simulate,
-)
 from r5_weights import stock_vol  # noqa: E402
+from r29_candidates import (  # noqa: E402
+    COST_RATE,
+    OFFSETS,
+    causal_ladder,
+    metrics_from_daily,
+    simulate,
+)
 
 OUT = HERE / "out"
 FV = HERE.parent / "data" / "factor_values"
@@ -142,7 +146,7 @@ def main() -> int:
 
     out = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "axis": {"n_dates": int(len(dates)), "start": dates[0], "end": dates[-1]},
+        "axis": {"n_dates": len(dates), "start": dates[0], "end": dates[-1]},
         "protocol": {"offsets": list(OFFSETS), "cost_roundtrip": COST_RATE},
         "full_2010_2026": {k: {kk: float(vv) for kk, vv in v.items()} for k, v in rows.items()},
         "sub_2019_2026": sub,

@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N806
 """R43 诊断 2（v2）：C20 那 3 天 MDD 的标的集中度 —— 完全复刻 simulate 的 cohort 逻辑。
 
 **v1 已作废**：v1 用「等权 + 无暴露 + 只累加区间内 5 日」重算，得到 total_contrib = +0.0104
@@ -29,7 +30,11 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    COST_RATE, HOLD, M_POS, OFFSETS, causal_ladder, vol_matrix,
+    HOLD,
+    M_POS,
+    OFFSETS,
+    causal_ladder,
+    vol_matrix,
 )
 from r34_external_lab import pct_rank  # noqa: E402
 from r35_valuation_lab import restrict  # noqa: E402

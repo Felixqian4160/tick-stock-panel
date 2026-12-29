@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N803, N806
 """R61 — R50 监控阈值在历史极端行情样本上的误报/漏报离线分析。
 
 只读 hermes_bridge/out/_r5_port_base_o0.npy（1927 个交易日组合日收益）与
@@ -209,19 +210,19 @@ def main() -> int:
             "silent_detail": silent_r,
         },
         "extreme_def_B_60d_return_lt_-15pct": {
-            "n_days": int(len(r60_idx)),
+            "n_days": len(r60_idx),
             "min_60d_return": rnd(np.nanmin(r60)) if np.isfinite(r60).any() else None,
             "min_60d_return_date": str(dates[int(np.nanargmin(r60))]),
             "note": "该序列 60 日跌幅从未到 -15%，无法用它检验漏报（未验证）",
         },
         "extreme_def_B2_60d_rolling_dd_lt_-15pct": {
-            "n_days": int(len(dd60_idx)),
+            "n_days": len(dd60_idx),
             "dates": [str(dates[int(i)]) for i in dd60_idx],
             "silent_days": int(sum(1 for i in dd60_idx if dd[i] > -WARN)),
             "min_60d_dd": rnd(np.nanmin(dd60)),
         },
         "extreme_def_B3_60d_rolling_dd_lt_-10pct": {
-            "n_days": int(len(dd60_warn_idx)),
+            "n_days": len(dd60_warn_idx),
             "silent_days": int(sum(1 for i in dd60_warn_idx if dd[i] > -WARN)),
         },
     }
@@ -374,7 +375,7 @@ def render_md(d: dict) -> str:
     L.append(f"- 其中 {A['silent_days']} 天当天未达 warn（漏报率 {A['miss_rate']:.2%}）；这些「安静」的急跌日当天 dd 大多在 -3% ~ -9% 之间，阈值根本还没到。")
     L.append("")
     B = m["extreme_def_B_60d_return_lt_-15pct"]
-    L.append(f"### 定义 B：60 日跌幅 < -15%")
+    L.append("### 定义 B：60 日跌幅 < -15%")
     L.append("")
     L.append(f"- 实测 {B['n_days']} 天；该序列 60 日跌幅最小 {B['min_60d_return']:.2%}（{B['min_60d_return_date']}）。**此定义下漏报未验证**（样本内没有发生）。")
     B2 = m["extreme_def_B2_60d_rolling_dd_lt_-15pct"]

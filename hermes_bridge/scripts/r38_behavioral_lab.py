@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N803, N806, RUF059
 """R38 行为数据路线：按 PREREG_BEHAVIORAL_R38.md 跑 H01–H10。
 
 数据：data/research/r38_behavioral/part.parquet（龙虎榜 / 机构席位 / 两融 / 大宗交易）
@@ -30,8 +31,16 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, run_candidate, tstat, vol_matrix,
+    HOLD,
+    IS_RANGE,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
 from r34_external_lab import mat_from_long, pct_rank  # noqa: E402
 from r35_valuation_lab import blend, nanmean_stack, restrict  # noqa: E402

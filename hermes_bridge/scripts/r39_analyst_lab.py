@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, E702, F841, N806, RUF059
 """R39 分析师研报路线：按 PREREG_ANALYST_R39.md 跑 H01–H10。
 
 数据：data/research/r39_analyst/part.parquet（akshare stock_research_report_em，2017→今）
@@ -31,11 +32,18 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, metrics_from_daily,
-    run_candidate, simulate, tstat, vol_matrix, window_mask,
+    HOLD,
+    IS_RANGE,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
-from r34_external_lab import mat_from_long, pct_rank  # noqa: E402
+from r34_external_lab import pct_rank  # noqa: E402
 from r35_valuation_lab import blend, nanmean_stack, restrict  # noqa: E402
 
 # 东财评级 → 序数。空串/未知 = NaN（不得凭名字猜测）

@@ -26,10 +26,17 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 from r43_event_lab import apply_event, window_any  # noqa: E402
 from r44_notice_lab import (  # noqa: E402
-    G_CONTRACT, G_INCREASE, G_INQUIRY, G_NEG_ALL, G_PLEDGE, G_PUNISH,
-    G_REDUCE, G_REPORT, KW_NEG, KW_POS,
+    G_CONTRACT,
+    G_INCREASE,
+    G_INQUIRY,
+    G_NEG_ALL,
+    G_PLEDGE,
+    G_PUNISH,
+    G_REDUCE,
+    G_REPORT,
+    KW_NEG,
+    KW_POS,
 )
-
 
 # ---------- I1 lag ----------
 

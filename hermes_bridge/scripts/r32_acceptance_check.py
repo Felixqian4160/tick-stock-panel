@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B007, F841, SIM105
 """R32 验收检查：把完成约定的 8 项逐条变成可执行断言。
 
 为什么要脚本而不是写在报告里：
@@ -323,7 +324,7 @@ def c9_pit_causality() -> None:
     # 网格：多年份 × 多分界日，防止「只有某一天没事」被当成全局结论。
     # 配对口径复用审计脚本的 pair_grid_runs —— 两处各写一份迟早漂移。
     sys.path.insert(0, str(HERE / "scripts"))
-    from r32_pit_causality_audit import pair_grid_runs  # noqa: E402
+    from r32_pit_causality_audit import pair_grid_runs
 
     grid_p = HERE / "out" / "pit_input_grid.json"
     grid = json.loads(grid_p.read_text(encoding="utf-8")) if grid_p.is_file() else {"runs": []}
@@ -1209,7 +1210,6 @@ def c28_r50_monitor() -> None:
         check("㉘ R50 监控门控", False, "缺 scripts/r50_monitor_gate.py")
         return
     src = p.read_text(encoding="utf-8")
-    import re as _re
     import_lines = " ".join(ln.lower() for ln in src.splitlines()
                             if re.match(r"\s*(import|from)\s+\S", ln))
     no_llm = not any(k in import_lines for k in
@@ -1311,7 +1311,6 @@ def c29_r51_datasource() -> None:
         return
     d = json.loads(p.read_text(encoding="utf-8"))
     raw = json.dumps(d, ensure_ascii=False)
-    import re as _re
     no_key = not re.search(r"sk-[A-Za-z0-9]{8,}", raw) and not re.search(r"\b[0-9a-f]{32,}\b", raw)
     srcs = d.get("sources") or []
     lic_ok = bool(srcs) and all(s.get("license") for s in srcs)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, E702, N803, N806, RUF059
 """R34 外部数据路线：按 PREREG_EXTERNAL_DATA_R34.md 跑 H01–H10。
 
 纪律
@@ -34,9 +35,15 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, metrics_from_daily,
-    run_candidate, simulate, tstat, window_mask,
+    HOLD,
+    IS_RANGE,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
 )
 
 DEP = {"metrics": ["roe", "gross_margin", "net_margin", "operating_cash_to_revenue",

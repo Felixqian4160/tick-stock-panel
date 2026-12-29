@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R43 集中度诊断的回归测试。
 
 锁定 PREREG_EVENT_R43.md §11.1：

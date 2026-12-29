@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R51 Hermes 数据源准入台账的回归测试。
 
 锁定不变量：
@@ -14,7 +15,6 @@ from __future__ import annotations
 import json
 import re
 import sys
-from datetime import date
 from pathlib import Path
 
 import pytest

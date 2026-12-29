@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: F841
 """R50 — 实时监控门控脚本（验收包第 16 项）。
 
 对应目标提示词「实时监控与迭代」段的分层设计：
@@ -32,7 +33,7 @@ import argparse
 import json
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -207,8 +208,9 @@ def check_pipeline_jobs(today, events: list[dict], diag: dict) -> None:
     jobs = resp.get("jobs") or []
     # finished_at 是 UTC（如 2026-12-28T07:36:01Z = 15:36 CST）；today 是 CST 日期。
     # 取 CST 今天对应的 UTC 起点 = today 00:00 CST = (today-1) 16:00Z，比较时刻。
-    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
-    start_utc = (_dt(today.year, today.month, today.day) - _td(hours=8)).replace(tzinfo=_tz.utc)
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+    start_utc = (_dt(today.year, today.month, today.day) - _td(hours=8)).replace(tzinfo=UTC)
     todays = []
     for j in jobs:
         fa = j.get("finished_at")

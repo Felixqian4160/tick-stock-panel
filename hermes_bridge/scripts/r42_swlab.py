@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N803, N806, N812, RUF059, UP031
 """R42 方向 D：行业粗粒度（195 → 申万一级 31）。按 PREREG_SW_R42.md 跑 H01–H10。
 
 数据：data/research/r42_sw_l1/part.parquet（Tushare SW2021 L1，5,896 行 / 31 行业）
@@ -36,14 +37,22 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 import r29_candidates as R29  # noqa: E402
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, run_candidate, tstat,
-    vol_matrix, window_mask, simulate, metrics_from_daily,
+    HOLD,
+    IS_RANGE,
+    M_POS,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
 from r34_external_lab import pct_rank  # noqa: E402
 from r35_valuation_lab import nanmean_stack, restrict  # noqa: E402
-from r40_neutral_lab import ind_demean, ind_rank, ind_mean_series, broadcast_industry  # noqa: E402
-from r41_fullu_lab import load_log_float_mv, turnover, run_with_cost, diag_of  # noqa: E402
+from r40_neutral_lab import broadcast_industry, ind_demean, ind_mean_series, ind_rank  # noqa: E402
+from r41_fullu_lab import diag_of, load_log_float_mv, run_with_cost, turnover  # noqa: E402
 
 MIN_GROUP = 3
 MOM_W = 20

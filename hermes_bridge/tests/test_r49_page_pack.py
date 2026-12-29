@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R49 前端集成（TSP Page Pack）的回归测试。
 
 锁定不变量：
@@ -95,7 +96,7 @@ def test_F3_factor_trial_units_are_decimal():
 
 def test_F3_live_api_units_match_source():
     """实测接口单位，若与源码假设不符立即失败（防上游改口径）。"""
-    st = _api(f"/api/paper/stats?account=acc_r47loop")
+    st = _api("/api/paper/stats?account=acc_r47loop")
     if st is None:
         pytest.skip("TSP 不可达或账户不存在")
     wr = st.get("win_rate")

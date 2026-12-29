@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: F841
 """R64 — ㉙ 真实 failover 故障演练（隔离实例；不碰生产凭证/生产数据）。
 
 为什么是隔离实例：TSP 的插件可用性判据是「凭据在不在」（`availability()` 只看
@@ -102,7 +103,7 @@ def main() -> int:
         for _ in range(90):
             time.sleep(2)
             h = api("/health")
-            if isinstance(h, dict) and h.get("status") in ("ok", "healthy") or (isinstance(h, dict) and "version" in h):
+            if (isinstance(h, dict) and h.get("status") in ("ok", "healthy")) or (isinstance(h, dict) and "version" in h):
                 healthy = True
                 break
             if proc.poll() is not None:

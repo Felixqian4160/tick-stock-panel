@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N803, N806, RUF059
 """R40 行业中性化与结构风险变换：按 PREREG_NEUTRAL_R40.md 跑 H01–H10。
 
 数据：data/research/r39_analyst/part.parquet（PIT 行业）、r35_daily_basic（total_mv）
@@ -33,9 +34,17 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, metrics_from_daily,
-    run_candidate, simulate, tstat, vol_matrix, window_mask,
+    HOLD,
+    IS_RANGE,
+    M_POS,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
 from r34_external_lab import mat_from_long, pct_rank  # noqa: E402
 from r35_valuation_lab import blend, nanmean_stack, restrict  # noqa: E402
@@ -300,7 +309,7 @@ def main() -> int:
     _bp = np.isfinite(base_score).sum(1)
     base_diag = {"score_coverage_pct": float(np.isfinite(base_score).mean() * 100),
                  "cand_per_day_median": int(np.median(_bp)),
-                 "days_below_m_pos": int((_bp < M_POS).sum()), "n_days": int(len(_bp))}
+                 "days_below_m_pos": int((_bp < M_POS).sum()), "n_days": len(_bp)}
     print(f"C00 OOS {base_res['oos']['cagr']*100:.2f}% / MDD {base_res['oos']['mdd']*100:.2f}% "
           f"/ Calmar {base_res['oos']['calmar']:.3f} | 候选中位 {base_diag['cand_per_day_median']} "
           f"覆盖 {base_diag['score_coverage_pct']:.2f}%", flush=True)
@@ -323,7 +332,7 @@ def main() -> int:
             "score_coverage_pct": float(sc.mean() * 100),
             "cand_per_day_median": int(np.median(per_day)),
             "days_below_m_pos": int((per_day < M_POS).sum()),
-            "n_days": int(len(per_day)),
+            "n_days": len(per_day),
         }
         results.append(r)
         print(f"{r['name']:20s} OOS CAGR {r['oos']['cagr']*100:7.2f}% "

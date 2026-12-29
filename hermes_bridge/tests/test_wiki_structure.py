@@ -1,3 +1,4 @@
+# ruff: noqa: N812
 """wiki 结构不变量回归测试。
 
 把「wiki 必须覆盖全部源 md、且 0 断链」从人工检查变成可执行断言。
@@ -17,7 +18,6 @@ WIKI = HERE / "wiki"
 
 sys.path.insert(0, str(HERE / "scripts"))
 import wiki_build as W  # noqa: E402
-
 
 pytestmark = pytest.mark.skipif(not WIKI.is_dir(), reason="wiki 未生成，先跑 scripts/wiki_build.py")
 

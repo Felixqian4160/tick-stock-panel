@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: BLE001
 """R22-24: 验证被 E215 拒收的 12 个因子是否真的因果（无未来函数）。
 
 方法（截断不变性, truncation invariance）:

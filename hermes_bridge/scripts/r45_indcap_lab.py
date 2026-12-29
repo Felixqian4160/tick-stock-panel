@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N806, N812, RUF059
 """R45 — 方向 D-2：行业权重上限（industry weight cap）。
 
 预注册：`PREREG_INDCAP_R45.md`（§1–§7 冻结于跑实验之前，单独 commit）。
@@ -34,14 +35,25 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 import r29_candidates as R29  # noqa: E402
 from r29_candidates import (  # noqa: E402
-    COST_RATE, HOLD, IS_RANGE, M_POS, OFFSETS, OOS_RANGE, bh_fdr, causal_ladder,
-    deflated_sharpe, metrics_from_daily, run_candidate, simulate, tstat,
-    vol_matrix, window_mask,
+    COST_RATE,
+    HOLD,
+    IS_RANGE,
+    M_POS,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    metrics_from_daily,
+    run_candidate,
+    tstat,
+    vol_matrix,
+    window_mask,
 )
 from r34_external_lab import pct_rank  # noqa: E402
 from r35_valuation_lab import restrict  # noqa: E402
 from r40_neutral_lab import ind_demean  # noqa: E402
-from r41_fullu_lab import diag_of, load_log_float_mv, run_with_cost, turnover  # noqa: E402
+from r41_fullu_lab import diag_of, load_log_float_mv, turnover  # noqa: E402
 from r42_swlab import build_sw_industry  # noqa: E402
 
 BASE_COST = R29.COST_RATE          # 0.0014 往返

@@ -13,7 +13,6 @@ M2 面板一致率: factor_values 与 enriched 在 (date, symbol) 上 turnover_r
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 import polars as pl
@@ -74,8 +73,8 @@ def main() -> int:
     for y in years:
         m1 = m1_enriched(y)
         m2 = m2_panel_vs_enriched(y)
-        print(f"{y:<6}{str(m1.get('plausible_ratio')):>12}{str(m1.get('median')):>10}"
-              f"{str(m2.get('match_ratio')):>12}{str(m2.get('cols', '-')):>7}", flush=True)
+        print(f"{y:<6}{m1.get('plausible_ratio')!s:>12}{m1.get('median')!s:>10}"
+              f"{m2.get('match_ratio')!s:>12}{m2.get('cols', '-')!s:>7}", flush=True)
     return 0
 
 

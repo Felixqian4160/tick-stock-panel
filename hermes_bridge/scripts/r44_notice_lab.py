@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N806, N812
 """R44 方向 B：公告事件。按 PREREG_NOTICE_R44.md 跑 H01–H10。
 
 数据：data/research/r44_notice/year=*.parquet（akshare stock_notice_report，全历史可回填）
@@ -32,8 +33,17 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 import r29_candidates as R29  # noqa: E402
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, run_candidate, tstat, vol_matrix,
+    HOLD,
+    IS_RANGE,
+    M_POS,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
 from r34_external_lab import pct_rank  # noqa: E402
 from r35_valuation_lab import restrict  # noqa: E402
@@ -41,7 +51,11 @@ from r40_neutral_lab import ind_demean  # noqa: E402
 from r41_fullu_lab import diag_of, load_log_float_mv, run_with_cost, turnover  # noqa: E402
 from r42_swlab import build_sw_industry  # noqa: E402
 from r43_event_lab import (  # noqa: E402
-    apply_event, window_any, W_EVENT, LAG, BOOST,
+    BOOST,
+    LAG,
+    W_EVENT,
+    apply_event,
+    window_any,
 )
 
 BASE_COST = R29.COST_RATE

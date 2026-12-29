@@ -1,3 +1,4 @@
+# ruff: noqa: N806, RUF059
 """R42 方向 D（行业粗粒度 195 → 申万一级 31）回归测试。
 
 锁定的不变量（PREREG_SW_R42.md §6）：
@@ -35,8 +36,6 @@ SYMS = np.array(["A.SZ", "B.SZ", "C.SZ"])
 def test_sw_industry_label_starts_after_in_date(monkeypatch):
     """in_date = 2024-01-05 → 01-05 前必须 NaN，之后才有标签（不得前视）。"""
     import polars as pl
-
-    import r42_swlab as M
 
     df = pl.DataFrame({
         "ts_code": ["A.SZ"],

@@ -11,8 +11,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 HERE = Path(__file__).resolve().parents[1]
 SCRIPT = HERE / "scripts" / "r48_daily_sync.py"
 

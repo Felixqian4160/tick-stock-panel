@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N803, N806
 """R31-2：按 OUTPUT_SCHEMA_V1.json 冻结口径，逐因子计算评估数据。
 
 对应新目标第 3、4 条：
@@ -230,7 +231,7 @@ def day_block_metrics(blk: np.ndarray, fwd: np.ndarray) -> dict:
         warnings.simplefilter("ignore", RuntimeWarning)
         thr = np.nanquantile(R, 0.8, axis=0)
     with np.errstate(invalid="ignore"):
-        top = np.where(np.isnan(R) | np.isnan(thr)[None, :], False, R >= thr[None, :])
+        top = np.where(np.isnan(R) | np.isnan(thr)[None, :], False, thr[None, :] <= R)
 
     return {"ic": ic, "ls": ls, "g_mean": g_mean, "cov": cov,
             "cnt": cnt, "top": top, "valid": valid, "R": R}
@@ -437,7 +438,7 @@ def main() -> int:
         for fdef_row in reg:
             fname = fdef_row["id"]
             in_p = fname in inpanel
-            j = col_idx.get(id2col.get(fname, ""), None)
+            j = col_idx.get(id2col.get(fname, ""))
             if j is None:
                 # 非 in_panel（或字典 mapped 列不在面板）：出空行，标注原因
                 rows.append({

@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: E741
 """R30b：用与 R29 同源的 panel_w20 因子池，在 2010-2026 扩展轴上重建 ICW 复合分。
 
 为什么需要它

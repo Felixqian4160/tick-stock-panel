@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: E702
 """R22-36：跨 12 个年份日期，把现盘 enriched 与原始管线备份逐位对拍。
 
 只比 turnover_rate / consecutive_limit_ups / consecutive_limit_downs —— 这三列
@@ -6,7 +7,6 @@
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import polars as pl

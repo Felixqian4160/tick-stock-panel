@@ -1,3 +1,4 @@
+# ruff: noqa: N806, N812
 """R31 评估数据集回归测试：锁住本轮修掉的 4 个 bug。
 
 每个测试对应一个已确认的 bug（附当时的报错/现象）：
@@ -142,6 +143,7 @@ def test_eval_v1_merged_into_registry_and_idempotent():
     """
     import json
     from pathlib import Path
+
     import polars as pl
 
     HERE = Path(__file__).resolve().parents[1]

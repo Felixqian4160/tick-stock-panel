@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N803, N806, N812
 """R43 方向 C：稀疏腿事件化。按 PREREG_EVENT_R43.md 跑 H01–H10。
 
 口径（全部按预注册冻结）：
@@ -33,8 +34,17 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 import r29_candidates as R29  # noqa: E402
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, run_candidate, tstat, vol_matrix,
+    HOLD,
+    IS_RANGE,
+    M_POS,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
 from r34_external_lab import mat_from_long, pct_rank  # noqa: E402
 from r35_valuation_lab import restrict  # noqa: E402

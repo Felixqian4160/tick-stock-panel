@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N806
 """R51 — Hermes 数据源准入与 PIT 记录（验收包第 17 项）。
 
 对应目标提示词「Hermes 数据源」段。**关键边界**：
@@ -28,8 +29,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import urllib.error
 import os
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

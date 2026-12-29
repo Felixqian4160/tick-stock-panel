@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N806
 """R29：≥10 条候选策略的统一评估 + 多重比较校正。
 
 口径（与 R5/R6/R8 完全一致，便于与既有基线对比）
@@ -262,7 +263,7 @@ def deflated_sharpe(returns: np.ndarray, n_trials: int, sr_benchmark: float = 0.
     DSR = Φ( ((SR - SR0) * sqrt(T-1)) / sqrt(1 - γ3*SR + (γ4-1)/4*SR²) )
     其中 SR0 由 n_trials 次独立试验的最大期望 Sharpe 给出。
     """
-    from math import erf, log, sqrt
+    from math import erf, sqrt
 
     r = np.asarray(returns, dtype="float64")
     r = r[np.isfinite(r)]

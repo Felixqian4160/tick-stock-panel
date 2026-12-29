@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R45 行业权重上限的回归测试。
 
 锁定 `PREREG_INDCAP_R45.md` §6 的不变量：
@@ -21,10 +22,12 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 np.random.seed(7)
 
-from r45_indcap_lab import (  # noqa: E402
-    GROUP_UNKNOWN, ind_cap_weights, ind_equal_weights, simulate_cap,
-)
 from r29_candidates import simulate  # noqa: E402
+from r45_indcap_lab import (  # noqa: E402
+    ind_cap_weights,
+    ind_equal_weights,
+    simulate_cap,
+)
 
 
 def _mk(n_sym=60, n_day=120, n_ind=6):

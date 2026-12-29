@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N806
 """R32：未来函数 / PIT 审计（静态 + 端到端实证）。
 
 goal 的【验证】明确要求「未来函数/PIT 校验结果」。registry 里 762 条因子的

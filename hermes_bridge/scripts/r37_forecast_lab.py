@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N806, RUF059
 """R37 业绩预告路线：按 PREREG_FORECAST_R37.md 跑 H01–H10。
 
 数据：data/research/r37_forecast/part.parquet（6,288 行 / 587 只 / 16 列）
@@ -26,8 +27,16 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, run_candidate, tstat, vol_matrix,
+    HOLD,
+    IS_RANGE,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
+    vol_matrix,
 )
 from r34_external_lab import mat_from_long, pct_rank  # noqa: E402
 from r35_valuation_lab import blend, nanmean_stack, restrict  # noqa: E402

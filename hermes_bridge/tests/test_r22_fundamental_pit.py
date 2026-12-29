@@ -1,3 +1,4 @@
+# ruff: noqa: B905
 """回归测试：财务因子 PIT 因果性 + 增量追加不破坏已有列（I21 / I22）。
 
 背景：
@@ -102,8 +103,8 @@ def test_fundamental_factor_missing_data_is_null_not_zero():
 def test_append_keeps_existing_columns_bit_identical():
     """I22：增量追加只加列，已有列逐位不变（用真实 parquet 往返验证）。"""
     pytest.importorskip("pyarrow")
-    from pathlib import Path
     import tempfile
+    from pathlib import Path
 
     old = pl.DataFrame({
         "symbol": ["600001.SH"] * 3,

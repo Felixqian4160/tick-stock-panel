@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N806
 """R43 诊断：C20 的回撤究竟来自系统性 beta 还是个股层面？
 
 R43 §9 结论 4 断言「回撤来自系统性 beta 而非个股事件」——依据是「否决事件股后 MDD 几乎不变」
@@ -31,7 +32,12 @@ OUT = HERE / "out"
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r29_candidates import (  # noqa: E402
-    HOLD, M_POS, OFFSETS, causal_ladder, simulate, vol_matrix,
+    HOLD,
+    M_POS,
+    OFFSETS,
+    causal_ladder,
+    simulate,
+    vol_matrix,
 )
 from r34_external_lab import pct_rank  # noqa: E402
 from r35_valuation_lab import restrict  # noqa: E402

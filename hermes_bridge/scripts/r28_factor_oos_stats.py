@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: RUF005
 """A4：为每个因子计算分段 IC / 多空 / 换手统计，产出 out/factor_oos_stats.parquet。
 
 设计要点（为什么这么写）

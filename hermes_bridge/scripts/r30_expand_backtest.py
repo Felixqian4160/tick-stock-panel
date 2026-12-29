@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B007, BLE001
 """R30-3：扩展回测（2010-2026）+ 滚动样本外窗口 + walk-forward + purge/embargo。
 
 做什么
@@ -34,10 +35,14 @@ import numpy as np
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
-from r29_candidates import (  # noqa: E402
-    COST_RATE, OFFSETS, causal_ladder, metrics_from_daily, simulate,
-)
 from r5_weights import stock_vol  # noqa: E402
+from r29_candidates import (  # noqa: E402
+    COST_RATE,
+    OFFSETS,
+    causal_ladder,
+    metrics_from_daily,
+    simulate,
+)
 
 OUT = HERE / "out"
 

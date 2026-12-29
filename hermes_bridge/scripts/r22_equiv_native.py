@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: E702
 """R22-39：等价性裁决 —— 我的 worker 路径 vs 原生 compute_enriched，跨 12 个日期。
 
 为什么换基准：tar 备份 enriched_pre_r22r3 里的 turnover_rate 中位数 1,023,140%

@@ -24,7 +24,6 @@ PRICE_ONLY = frozenset({"turnover_rate", "limit_up_price", "limit_down_price"})
 
 
 def main() -> None:
-    import r22_rebuild as rb
     from app.indicators import pipeline
     from app.parquet import scan_daily_parquet, scan_parquet_compat
 

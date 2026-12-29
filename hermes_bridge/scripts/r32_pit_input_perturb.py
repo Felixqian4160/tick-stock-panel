@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: RUF046
 """R32 层 3：**上游输入**扰动不变性（真正的端到端 PIT 检验）。
 
 为什么需要这一层：
@@ -102,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     year, cut_frac = a.year, a.cut_frac
 
     sys.path.insert(0, str(PROJECT / "backend"))
-    from app.services import factor_values_build as fvb  # noqa: E402
+    from app.services import factor_values_build as fvb
 
     src = DATA / "yearly" / f"{year}.parquet"
     if not src.is_file():

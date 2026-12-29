@@ -1,3 +1,4 @@
+# ruff: noqa: B007
 """R17-4 高相关因子合并 alias 的可追溯性测试。"""
 from __future__ import annotations
 

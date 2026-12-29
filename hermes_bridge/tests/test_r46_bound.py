@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R46 结构性上限的回归测试。
 
 锁定 `PREREG_BOUND_R46.md` §5 的不变量：
@@ -10,7 +11,6 @@
 from __future__ import annotations
 
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -67,8 +67,16 @@ def test_I2_identity_aggregate_jensen_bias():
 def test_I2_identity_exact_per_offset():
     """逐 offset 层面恒等式必须精确成立（差 0.0）。用一条真实候选独立重算。"""
     sys.path.insert(0, str(HERE / "scripts"))
-    from r29_candidates import (HOLD, M_POS, OFFSETS, causal_ladder,  # noqa: E402
-                                metrics_from_daily, simulate, vol_matrix, window_mask)
+    from r29_candidates import (
+        HOLD,
+        M_POS,
+        OFFSETS,
+        causal_ladder,
+        metrics_from_daily,
+        simulate,
+        vol_matrix,
+        window_mask,
+    )
     ret = np.load(OUT / "_cache_ret.npy")
     dates = np.load(OUT / "_cache_dates.npy").astype(str)
     breadth = np.load(OUT / "_r5_breadth.npy")

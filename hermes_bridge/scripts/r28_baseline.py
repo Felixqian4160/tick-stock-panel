@@ -1,3 +1,4 @@
+# ruff: noqa: BLE001
 """R28 P0 基线采集：所有指标同口径落盘，供后续每轮对比。
 
 输出 hermes_bridge/out/r28_baseline.json + 控制台摘要。

@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B905, N806, N812, RUF059, UP031
 """R41 方向 A：全宇宙重建 + 规模中性作为固定前置变换。按 PREREG_FULLU_R41.md 跑 H01–H10。
 
 数据：out/_score_icw_w20_u0.npy（build_score.py --universe 0 重建，覆盖率 39.58%）
@@ -31,12 +32,20 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 import r29_candidates as R29  # noqa: E402  需要改 COST_RATE 做成本敏感性
 from r29_candidates import (  # noqa: E402
-    IS_RANGE, OOS_RANGE, M_POS, OFFSETS, HOLD,
-    bh_fdr, causal_ladder, deflated_sharpe, run_candidate, tstat,
+    HOLD,
+    IS_RANGE,
+    M_POS,
+    OFFSETS,
+    OOS_RANGE,
+    bh_fdr,
+    causal_ladder,
+    deflated_sharpe,
+    run_candidate,
+    tstat,
     vol_matrix,
 )
 from r34_external_lab import mat_from_long, pct_rank  # noqa: E402
-from r35_valuation_lab import blend, nanmean_stack, restrict  # noqa: E402
+from r35_valuation_lab import nanmean_stack, restrict  # noqa: E402
 from r40_neutral_lab import build_industry_matrix, ind_demean  # noqa: E402
 
 BASE_COST = R29.COST_RATE          # 0.0014 往返
@@ -163,7 +172,7 @@ def diag_of(sc: np.ndarray) -> dict:
     return {"score_coverage_pct": float(fin.mean() * 100),
             "cand_per_day_median": int(np.median(c)),
             "days_below_m_pos": int((c < M_POS).sum()),
-            "n_days": int(len(c))}
+            "n_days": len(c)}
 
 
 def main() -> int:

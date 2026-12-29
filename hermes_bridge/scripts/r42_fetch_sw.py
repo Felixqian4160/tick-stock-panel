@@ -30,8 +30,8 @@ BACKEND = PROJECT / "backend"
 
 def get_pro():
     sys.path.insert(0, str(BACKEND))
-    from app import secrets_store
     import tushare as ts
+    from app import secrets_store
     k = secrets_store.get_env_backed_secret("tushare_api_key", "TUSHARE_API_KEY")
     return ts.pro_api(k)
 
@@ -67,7 +67,7 @@ def main() -> int:
 
     meta = {
         "source": "Tushare index_classify(level=L1, src=SW2021) + index_member_all(l1_code=)",
-        "rows": int(len(df)),
+        "rows": len(df),
         "industries": int(df["l1_name"].nunique()),
         "symbols": int(df["ts_code"].nunique()),
         "columns": list(df.columns),

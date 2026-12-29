@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: F841, RUF034
 """R57 执行层约束实测（TSP paper execution，逐条真调引擎，不是回放推断）。
 
 探针（每条都真调 paper.create_order / paper.settle_day，记录订单状态与拒绝理由）：
@@ -329,7 +330,6 @@ def probe_e12() -> dict:
 
     时钟钉在 2025-11-18 10:00（000001.SZ 前收 11.67；快照价 11.60）。
     """
-    from app.market_time import CN_TZ
 
     with _frozen_clock("2025-11-18T10:00:00") as fixed:
         ms = int(fixed.timestamp() * 1000)

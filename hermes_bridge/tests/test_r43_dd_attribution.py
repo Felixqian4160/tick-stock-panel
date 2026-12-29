@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R43 回撤归因诊断的回归测试。
 
 锁定 PREREG_EVENT_R43.md §11 的更正：

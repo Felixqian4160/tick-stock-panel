@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: B007, BLE001
 """R16B 一、字段字典：单一真相源 `registry/field_definitions.json` → codegen。
 
 用法:
@@ -470,7 +471,7 @@ def build_source() -> dict:
         if _cfg.is_file():
             try:
                 _mode = json.loads(_cfg.read_text(encoding="utf-8")).get("mode") or "timeseries"
-            except Exception:  # noqa: BLE001 - 配置坏了不能静默当成 timeseries
+            except Exception:
                 _mode = "unknown"
         _path = (f"data/ext_data/{name}/part.parquet" if _mode == "snapshot"
                  else f"data/ext_data/{name}/timeseries/date=*/part.parquet")

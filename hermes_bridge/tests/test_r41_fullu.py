@@ -1,3 +1,4 @@
+# ruff: noqa: N806, N812, RUF059
 """R41 方向 A（全宇宙 + 规模中性前置变换）回归测试。
 
 锁定的不变量（PREREG_FULLU_R41.md §6）：
@@ -19,7 +20,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import polars as pl
 import pytest
 
 HERE = Path(__file__).resolve().parents[1]
@@ -27,7 +27,11 @@ sys.path.insert(0, str(HERE / "scripts"))
 
 import r29_candidates as R29  # noqa: E402
 from r41_fullu_lab import (  # noqa: E402
-    load_log_float_mv, run_with_cost, size_gate, size_universe, turnover,
+    load_log_float_mv,
+    run_with_cost,
+    size_gate,
+    size_universe,
+    turnover,
 )
 
 DATES = np.array([f"2024-01-{d:02d}" for d in range(1, 11)])
@@ -45,7 +49,7 @@ def test_run_with_cost_restores_module_cost_rate():
     exposure = np.ones(12)
     run_with_cost({"name": "t", "desc": "t", "score": score, "exposure": exposure},
                   {"ret": ret, "dates": np.arange(12).astype(str)}, vol, 4.0)
-    assert R29.COST_RATE == before, f"COST_RATE 被污染: {R29.COST_RATE} != {before}"
+    assert before == R29.COST_RATE, f"COST_RATE 被污染: {R29.COST_RATE} != {before}"
 
 
 # ---------- I4 换手 ----------

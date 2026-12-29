@@ -1,3 +1,4 @@
+# ruff: noqa: N806
 """R43 方向 C（稀疏腿事件化）回归测试。
 
 锁定的不变量（PREREG_EVENT_R43.md §6）：
@@ -25,9 +26,13 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r43_event_lab import (  # noqa: E402
-    apply_event, cs_zscore, expanding_q, lag_mat, window_any, window_latest_val,
+    apply_event,
+    cs_zscore,
+    expanding_q,
+    lag_mat,
+    window_any,
+    window_latest_val,
 )
-
 
 # ---------- I1 事件 lag ----------
 

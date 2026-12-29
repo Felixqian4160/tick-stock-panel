@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: BLE001, F841, N812
 """R16 一、因子词典：单一真相源 → codegen 生成 词典 JSON / MD / 测试。
 
 流程：
@@ -178,7 +179,7 @@ def build_definitions(force: bool = False) -> list[dict]:
                 "units": "无量纲", "lookback": 0, "causal": True,
                 "tv_origin": eid, "version": "1", "kind": "tv",
             })
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
 
     # 基础技术因子 std_*
@@ -343,7 +344,7 @@ def main() -> int:
         print(f"persisted redundancy -> registry: {sum(1 for e in entries if e['redundancy'])} entries")
 
     counts = Counter(e["kind"] for e in entries)
-    alias_groups = [e for e in entries if e.get("aliases")]  # noqa: F841
+    alias_groups = [e for e in entries if e.get("aliases")]
     # B12：重复/等价清单必须由实测产物派生，不能硬编码。
     # 来源 1：r19_fixed.json 的 pairs（tv_exp_* ≡ tv_c_*，实测 maxdiff=0.0）
     # 来源 2：R17 的静态线性等价（tv_stoch ≡ tv_wpr）
@@ -506,7 +507,7 @@ def test_unknown_factor_rejected():
         try:
             import r32_dict_eval_merge as R32
             R32.main()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print("WARN eval_v1 合并失败（IC/Rank IC 会缺失）:", exc)
     else:
         print("SKIP eval_v1：缺 out/factor_eval_v1.parquet，先跑 scripts/r31_eval_dataset.py")

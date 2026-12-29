@@ -11,8 +11,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
-
 HERE = Path(__file__).resolve().parents[1]
 OUT = HERE / "out" / "r63_etf_action_probe.json"
 

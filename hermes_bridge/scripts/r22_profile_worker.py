@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N806
 """R22-34：拆开 worker 计算阶段，定位 14.4s 花在哪一步。
 
 跑一个 500 只股票的分块，逐步计时：

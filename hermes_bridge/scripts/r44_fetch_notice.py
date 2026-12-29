@@ -138,7 +138,7 @@ def run_year(ak, year: int, dates: list[str], smap: dict[str, str]) -> dict:
     df = pd.read_parquet(part)
     df = df[df["ntype"] != "_EMPTY_"]          # 去掉占位行
     df.to_parquet(out, index=False)
-    info = {"year": year, "dates": len(dates), "rows": int(len(df)),
+    info = {"year": year, "dates": len(dates), "rows": len(df),
             "symbols": int(df["symbol"].nunique()) if len(df) else 0,
             "empty_dates": empty, "failed": len(fails), "fail_samples": fails[:5],
             "saved": True, "elapsed_s": round(time.time() - t0, 1)}

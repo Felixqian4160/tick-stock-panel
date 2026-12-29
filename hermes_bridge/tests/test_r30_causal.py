@@ -1,3 +1,4 @@
+# ruff: noqa: E741, N812, RUF059
 """R30 因果性（purge / embargo）回归测试。
 
 背景
@@ -118,7 +119,6 @@ def test_ladder_must_be_lagged():
       - 滞后后：用的是昨天的涨跌，与今天的收益无因果关系 → 收益回到噪声水平
     """
     import numpy as np
-
     import r29_candidates as R
 
     rng = np.random.default_rng(7)
@@ -169,7 +169,6 @@ def test_exposure_cost_not_charged_when_flat():
     （实测：分数尚未生成的年份出现 −0.5%/年的成本噪声）。
     """
     import numpy as np
-
     import r29_candidates as R
 
     ny, ns = 200, 5

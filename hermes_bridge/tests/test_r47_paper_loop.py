@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """R47 闭环模拟交易的回归测试。
 
 锁定不变量：
@@ -80,7 +81,7 @@ def test_L4_fill_price_near_raw_open():
     d = _res()
     if d["mode"] != "submit":
         pytest.skip("dry-run 产物")
-    from app.strategy import paper  # noqa: E402
+    from app.strategy import paper
     data = REPO / "data"
     for f in d["buy_fills"] + d["sell_fills"]:
         bar = paper.read_daily_bar(data, f["symbol"], "stock", f["date"])

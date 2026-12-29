@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: E741
 """R30-2：在 2010-2026 扩展轴上重建 ICW 复合分（用于扩大回测范围）。
 
 必须如实说明的口径差异（不掩盖）
@@ -26,7 +27,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path

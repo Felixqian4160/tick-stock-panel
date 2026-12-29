@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: N806, SIM102
 """R16 二、老因子审计（433 uf_*）→ out/r16_factor_audit.json。
 
 审计项：命名合规 / 公式重复 / 数值重复（|ρ|>0.999）/ 冗余（|ρ|>0.8）/
@@ -110,9 +111,9 @@ def main() -> int:
     df = lf.collect().to_pandas()
     print("df", df.shape)
     mat = df.groupby('date')[uf].rank(pct=True).to_numpy(dtype=np.float64)
-    C = pd.DataFrame(mat).corr().to_numpy(copy=True)  # noqa: N806
+    C = pd.DataFrame(mat).corr().to_numpy(copy=True)
     np.fill_diagonal(C, 0.0)
-    C = np.nan_to_num(C, nan=0.0)  # noqa: N806
+    C = np.nan_to_num(C, nan=0.0)
     iu = np.triu_indices(len(uf), 1)
     vals = C[iu]
     pairs = list(zip(iu[0].tolist(), iu[1].tolist(), vals.tolist()))  # noqa: B905
@@ -138,7 +139,7 @@ def main() -> int:
             continue
         cols = [sidx.get(s, -1) for s in sub["symbol"].tolist()]
         fwd = np.array([ret[t + 1, c] if c >= 0 else np.nan for c in cols])
-        M = sub[uf].to_numpy(dtype=float)  # noqa: N806
+        M = sub[uf].to_numpy(dtype=float)
         for k in range(len(uf)):
             x = M[:, k]
             ok = np.isfinite(x) & np.isfinite(fwd)

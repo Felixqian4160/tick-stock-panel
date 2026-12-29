@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("polars")
-import polars as pl  # noqa: E402
+import polars as pl
 
 REPO = Path(__file__).resolve().parents[2]
 DEF = REPO / "data" / "user_data" / "custom_factors" / "uf_acad_v_bm.json"

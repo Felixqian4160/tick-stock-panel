@@ -1,3 +1,4 @@
+# ruff: noqa: N803, N806
 """R40 行业中性化与结构风险变换 —— 回归测试。
 
 锁定的不变量（PREREG_NEUTRAL_R40.md §7）：
@@ -25,8 +26,13 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r40_neutral_lab import (  # noqa: E402
-    MIN_GROUP, broadcast_industry, ind_demean, ind_mean_series, ind_rank,
-    ind_zscore, industry_momentum,
+    MIN_GROUP,
+    broadcast_industry,
+    ind_demean,
+    ind_mean_series,
+    ind_rank,
+    ind_zscore,
+    industry_momentum,
 )
 
 DATES = np.array([f"2024-01-{d:02d}" for d in range(1, 11)])

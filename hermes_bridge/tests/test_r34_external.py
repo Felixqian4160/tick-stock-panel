@@ -1,3 +1,4 @@
+# ruff: noqa: N806
 """R34：外部数据路线的因果对齐与结果结构不变量。
 
 为什么要有这组测试：
@@ -26,7 +27,6 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import polars as pl  # noqa: E402
-
 from r34_external_lab import pct_rank  # noqa: E402
 
 

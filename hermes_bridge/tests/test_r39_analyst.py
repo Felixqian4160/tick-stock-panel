@@ -1,3 +1,4 @@
+# ruff: noqa: B905, N802, N806, RUF007
 """R39 分析师研报路线回归测试。
 
 锁定的不变量（预注册 §6）：
@@ -24,7 +25,10 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
 from r39_analyst_lab import (  # noqa: E402
-    RATING_SCORE, rating_ordinal, upgrade_event_mat, window_features,
+    RATING_SCORE,
+    rating_ordinal,
+    upgrade_event_mat,
+    window_features,
 )
 
 DATES = np.array([f"2024-01-{d:02d}" for d in range(1, 11)])  # 10 个「交易日」
@@ -213,7 +217,7 @@ def test_r39_results_shape_and_target_not_met():
     d = json.loads(p.read_text(encoding="utf-8"))
     assert d["n_trials"] == 10 and len(d["results"]) == 10
     for r in d["results"]:
-        assert 0 < r["oos"]["calmar"] or r["oos"]["calmar"] <= 0  # 有限
+        assert r["oos"]["calmar"] > 0 or r["oos"]["calmar"] <= 0  # 有限
         assert np.isfinite(r["oos"]["calmar"])
     best = max(r["oos"]["calmar"] for r in d["results"])
     assert best < 13.30, "若真达标，须先补可成交性审计再改判据"

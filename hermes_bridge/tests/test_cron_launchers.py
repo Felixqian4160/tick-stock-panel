@@ -1,3 +1,4 @@
+# ruff: noqa: N802
 """Hermes cron 启动器的契约测试。
 
 背景：Hermes cron 的 `script` 只能相对 `HERMES_HOME/scripts/` 解析，不能指向项目目录。

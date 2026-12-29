@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# ruff: noqa: N806
 """按 Karpathy LLM Wiki 模式，把 hermes_bridge/ 下平铺的 66 个 md 组织成 wiki。
 
 原则（来自 research-content-pipeline/references/llm-wiki.md）
@@ -389,7 +390,7 @@ def render_index() -> str:
         "",
         "> 优先级含义：冲突时以上面的为准；下面的是过程记录，保留但不推翻上面的。",
         "",
-        f"## 覆盖检查",
+        "## 覆盖检查",
         "",
         f"- 源 md 总数：**{len(files)}**",
         f"- 已被页面引用：**{len([f for f in files if f in cov])}**",

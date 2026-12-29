@@ -29,3 +29,19 @@
 1. 打开 https://github.com/Felixqian4160/tick-stock-panel/actions 看是否有 fork 启用横幅（"I understand my workflows, go ahead and enable them"），点确认。
 2. 或 GitHub Settings → Actions → 确认允许；再看 Billing（macOS 配额）。
 3. 若均正常，联系 GitHub Support 询问 Actions disabled 原因。
+
+## R74b 追加（2026-12-29 01:2x UTC）
+- 代理验证（127.0.0.1:7897）：`actions/permissions` 仍 enabled=true；dispatch 仍 422 → **不是本地网络问题**。
+- Actions 页面（经代理匿名取）能打开，显示历史 34 个 run，无「fork 工作流被禁用」横幅（匿名态可能看不到）。
+- `PUT /repos/.../actions/workflows/471766058/enable` 成功，dispatch 仍 422。
+- 新增 `ping.yml`（`on: push` 任意分支 + workflow_dispatch），推 `3638a218` 后该 sha 的 run 数 = 0 → **push 事件同样不派发**。
+- 社区讨论（2026-12）同类报告：#215248 / #209968 / #211685 / #214132 一致结论三种可能：
+  ① fork 级 "Workflows on this fork have been disabled" 横幅（需登录后点确认）；
+  ② 账号级限制/账单（Free 账户 Actions 分钟用尽/支付失败）；
+  ③ GitHub 平台侧误判（无自助修复，需 Support ticket）。
+- 这是 GitHub 侧限制，仓库设置 API 改不回来。
+
+## 需要用户做（按顺序）
+1. 登录 GitHub 打开 https://github.com/Felixqian4160/tick-stock-panel/actions → 看有无 "Workflows on this fork have been disabled" 横幅 → 点 "I understand my workflows, go ahead and enable them"。
+2. Settings → Actions → 确认允许；Settings → Billing and plans → 看 Actions 用量/限额/支付。
+3. 仍不行 → 联系 GitHub Support（Account/Repository restriction 类目），附 422 原文、时间（2026-12-29T00:16:51Z 起）、仓库名。

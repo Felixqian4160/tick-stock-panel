@@ -23,9 +23,10 @@
 ## 实测
 - 快照表 `hb_progress`：110 行，`/api/ext-data/hb_progress/rows` total=110 与 `out/r76_progress_rows.json` 逐位一致
 - 面板在 TSP 前端 `/hb-progress` 实测渲染：侧栏出现「进度面板」，标题 + 8 页签 + 总览卡片正常，`snapshot rows=110`
-- `bin/verify` **210 PASS / 0 FAIL / 0 SKIPED**（exit 0）；`hermes_bridge` pytest **1638 passed / 4 skipped**；ruff All checks passed
+- `bin/verify` **210 PASS / 0 FAIL / 0 SKIPED**（exit 0）；`hermes_bridge` pytest **1637 passed / 6 skipped**；ruff All checks passed
 - 31 项判据 **PASS 23 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**（㉗ 明细含「进度面板(8视图)=ok」）
-- 新增 ext 表后按既有规则重跑字典链 `scripts/rebuild_dict_chain.sh`（否则 test_r16b_field_dictionary 失败）；重跑后 1638 passed
+- 新增 ext 表后按既有规则重跑字典链 `scripts/rebuild_dict_chain.sh`（否则 test_r16b_field_dictionary 失败）；重跑后 1637 passed / 6 skipped
+- 数字自更正（R76e）：早先记录 1638 / 1639 passed（4 skipped）；本轮实测 **1637 passed / 6 skipped** —— 差异是 2 条因 R27 清理归档数据缺失而 skip（`test_inv_31_ext_partition_format` 缺 `data/ext_data/hb_r7_score_i19fix`、`test_sw_l1_manifest_discloses_pit_limitation` 缺 `data/research/r42_sw_l1/_manifest.json`），**无 failed**；已把本仓库所有出现处统一为 1637/6
 
 ## 只读与可追溯
 - 面板无 `fetch(` / `method:`（只走宿主 `ctx.api.extDataRows('hb_progress')`）；只有「刷新」按钮，无自动轮询
@@ -47,7 +48,7 @@ cd hermes_bridge
 - `r76_gate_snapshot.py`：pytest 失败测试逐条登记（`failed_tests` 列表，不得只给总数）。
 - 判据新增 **第 32 项「条款覆盖登记」**（`c31_coverage_registry`，读 `COVERAGE_REGISTRY.md`，要求含用户裁定/替代门禁/PR 合并门禁/bin/verify/CI NA）。
   结果：**32 项 → PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0**。
-- 快照表 hb_progress：111 行（criterion 32 行）；pytest **1639 passed / 4 skipped**。
+- 快照表 hb_progress：111 行（criterion 32 行）；pytest **1637 passed / 6 skipped**（R76e 更正）。
 - 回归测试：`test_G8_traceable_ops_and_staleness_hint`（原始 JSON / 复制来源 / 标已阅 / 快照时间 / 面板缓存过期 / limit=1 探测）。
 
 ## R76d 实测（8 视图渲染，浏览器）

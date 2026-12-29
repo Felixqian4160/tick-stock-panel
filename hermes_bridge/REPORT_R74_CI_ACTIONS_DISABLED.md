@@ -45,3 +45,10 @@
 1. 登录 GitHub 打开 https://github.com/Felixqian4160/tick-stock-panel/actions → 看有无 "Workflows on this fork have been disabled" 横幅 → 点 "I understand my workflows, go ahead and enable them"。
 2. Settings → Actions → 确认允许；Settings → Billing and plans → 看 Actions 用量/限额/支付。
 3. 仍不行 → 联系 GitHub Support（Account/Repository restriction 类目），附 422 原文、时间（2026-12-29T00:16:51Z 起）、仓库名。
+
+## 裁定（2026-12-29 钱先生）
+**「不需要用 action 只是做版本管理」** —— GitHub 只作版本管理（remote / 分支 / tag / PR 记录），不把 GitHub Actions / CI 绿作为验收项。
+
+- 处置：删除探针 `ping.yml`；恢复 `.github/workflows/ci.yml` 为上游原样（去掉临时加的 `workflow_dispatch`）。
+- 验收口径变化：GitHub 合规项里的「PR 需 CI 绿」→ **已裁定不做（NA）**；不影响任何本地判据（`bin/verify` 210 PASS / 0 FAIL、`hermes_bridge` 1631 passed、31 项判据 23 PASS / 8 PASS_WITH_GAPS）。
+- 历史 CI 记录（6/7，仅 macos-26 cancelled）保留为证据，不再追。若以后要恢复 Actions：见上方「需要用户做」三步。

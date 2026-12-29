@@ -71,6 +71,13 @@
 | 需 Sharpe 9.58 | **≈ 9.71** | 口头估算未取产物 | 本文件 §2 |
 | 1638 passed / 4 skipped（COVERAGE_REGISTRY） | 1637 / 6 | 同上 | 已改 |
 
+曾报告出处（轮次 / 文件 / 上下文）：
+- `1639 passed / 4 skipped` → R76c `REPORT_R76_PROGRESS_PANEL.md`「实测」节 + `out/r76_gate.json` 的 `pytest` 字段（当时 head 4a966dcc）
+- `31 项 PASS 23 / 8` → R76 的 `REPORT_R76_PROGRESS_PANEL.md`「8 视图」节 + `COVERAGE_REGISTRY.md` 第 16 行
+- `10× 目标结构性不可达` → `scripts/r76_publish_progress.py` 旧版 `concl` 硬编码字符串（R76 首版）
+- `需 Sharpe 9.58` → 本轮对话汇总（未落盘），产物原文为 r46 `verdict` 的 ≈9.71
+- `1638 passed / 4 skipped` → `COVERAGE_REGISTRY.md`「替代门禁」行
+
 ## 11. 未达标项表
 | 项 | 现状 | 原因/证据 | 帕累托判断 | 扩展路径 |
 |---|---|---|---|---|
@@ -137,6 +144,7 @@ TICK_HEAVY_MIN_AVAILABLE_BYTES=0 bash bin/verify
 | ㉚ | R52 搜索日志 | 未修 | BH 混用两基线口径 |
 
 > 说明：8 条 gap 跨 R70–R76 多轮未动，属已披露缺口，非本轮新增。本轮未新增 PASS_WITH_GAPS。
+> **已跨 7 轮未处理**（R70–R76，逐轮验收记录里均为 PASS_WITH_GAPS）；本轮处理状态：全部「未修」。
 
 ### 判据数量变化（31 → 32）
 | 新增项 | 原因 | 验收标准 |

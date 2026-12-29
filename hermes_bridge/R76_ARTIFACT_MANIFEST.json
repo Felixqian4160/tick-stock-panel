@@ -1,7 +1,7 @@
 {
  "schema": "hb.artifact_manifest.v1",
- "round": "R76f",
- "head": "531e34e1",
+ "round": "R76g",
+ "head": "3b205c38",
  "note": "out/ 被 .gitignore 忽略；此处登记 sha256 供核对（产物本体在 out/ 与 ext_data 快照表 hb_progress）",
  "files": [
   {
@@ -23,6 +23,11 @@
    "path": "out/r76_panel_tabs.json",
    "bytes": 389,
    "sha256": "e201a1a41b8c79b13b2e4197992e5427e377ecc995bab244ac482bba5a700ebb"
+  },
+  {
+   "path": "out/r76_panel_evidence.json",
+   "bytes": 5020,
+   "sha256": "cc26314a6bb546c9ab8a34bc7c09e6b8dee9e78724074805d3490dbad332bd89"
   }
  ]
 }

@@ -121,3 +121,65 @@ cd hermes_bridge
 ../backend/.venv/bin/python scripts/r76_gate_snapshot.py
 TICK_HEAVY_MIN_AVAILABLE_BYTES=0 bash bin/verify
 ```
+
+## 14. R76g 补充（21 项验收包 · 逐视图证据 · PR/同步状态）
+
+### 21 项验收包第 21 项：PASS_WITH_GAPS 处理进度
+| # | 判据 | 本轮处理 | 说明 |
+|---|---|---|---|
+| ⑦ | 核心功能未破坏 | 未修（本轮未动） | 只跑 hermes_bridge/tests；backend 由 ⑦b 覆盖 |
+| ⑦b | TSP 核心回归 | 未修（本轮未跑） | 需 `HB_BACKEND_TESTS=1`（约 15 分钟），默认不跑 |
+| ⑨ | 未来函数/PIT | 未修 | 层2 只扰动价量输入 |
+| ㉕ | R47 闭环模拟交易 | 未修 | ST 5% 涨跌停缺口 E13 |
+| ㉖ | R48 每日同步 | 未修（本轮新增 2 条失败分支演练 → 仍 PASS_WITH_GAPS） | 契约测试真失败后的回退决策链未验证 |
+| ㉘ | R50 监控门控 | 未修 | 在线误报率未验证 |
+| ㉙ | R51 数据源台账 | 未修（本轮新增 fuyao 生产探针） | failover daily/financial 真实取数未验证 |
+| ㉚ | R52 搜索日志 | 未修 | BH 混用两基线口径 |
+
+> 说明：8 条 gap 跨 R70–R76 多轮未动，属已披露缺口，非本轮新增。本轮未新增 PASS_WITH_GAPS。
+
+### 判据数量变化（31 → 32）
+| 新增项 | 原因 | 验收标准 |
+|---|---|---|
+| 第 32 项「条款覆盖登记」`c31_coverage_registry` | 用户裁定「GitHub 仅作版本管理」需登记覆盖条款/替代门禁/PR 合并门禁 | `COVERAGE_REGISTRY.md` 含 `不需要用 action` / `替代门禁` / `PR 合并门禁` / `bin/verify` / `CI 已按用户裁定 NA` |
+| 新增原因 | 验收包由 19 项扩为 20 项（新增第 20 项条款覆盖登记） | 见 `ACCEPTANCE_PACKAGE_R76.md` §1 |
+
+### 进度面板逐视图证据（`out/r76_panel_evidence.json`）
+- 9 组（8 视图 + static）全部 `ok=true`：overview / criterion / chain / round / target / paper / data / todo / static
+- 每个视图逐项 `panel 值 == product 值`（如 overview「32 项判据」= acceptance counts；「bin/verify」= gate verify；criterion 32 项 grade 逐条一致；target 基线 OAT = r46 baseline；paper 净值 = r47 nav_series 首尾）
+- 四档文本直显：criterion 含 PASS_WITH_GAPS 行；gap 8 条 detail 非空（面板直接展开）
+- 只读边界：源码无 `fetch(` / `method:` / `POST`；`node --check` rc=0；无 `import`（零依赖）
+- 复现：`../backend/.venv/bin/python scripts/r76_panel_evidence.py`
+
+### backend 全量测试现状（跨轮引用 R70，本轮未跑）
+| 项 | 值 |
+|---|---|
+| passed / failed / skipped | 5952 / **1** / 14 |
+| failed 测试名 | `tests/test_strategy_library.py::test_worker_and_service_share_sources_and_keep_market_root` |
+| 原因 | 本地 tmp 权限（CI 通过）；未修，不阻塞停止条件 |
+| 本轮 | 未运行（需 `HB_BACKEND_TESTS=1`，约 15 分钟）→ 状态：未跑，沿用 R70 记录 |
+
+### skipped 新旧分离（6 条）
+| # | 测试 | 新旧 | 原因 |
+|---|---|---|---|
+| 1 | `tests/test_properties_core.py:20` | 上轮遗留 | 需要 hypothesis：用 .venv 运行 |
+| 2 | `tests/test_integration_mcp.py:227` | 上轮遗留 | 实盘信号随日期漂移 |
+| 3 | `tests/test_integration_mcp.py:253` | 上轮遗留 | 实盘信号随日期漂移 |
+| 4 | `tests/test_r13_invariants.py:172` | **本轮新增** | 缺 ext 分区（R27 归档） |
+| 5 | `tests/test_r42_sw.py:79` | **本轮新增** | manifest 未生成（R42 数据仅有 part.parquet） |
+| 6 | `tests/test_r54_core_regression.py:95` | 上轮遗留 | 本轮基线未声明已知偶发集 |
+
+### PR 状态与同步 ahead/behind 变化
+| 项 | 值 |
+|---|---|
+| PR #1 | **OPEN**，head `3b205c38`，checks 0（CI 已按用户裁定 NA），reviewDecision 空 |
+| ahead / behind | **140 / 0**（本轮 R76–R76f 新增 15 个本地提交；behind 0 未变，上游无新提交） |
+| 说明 | ahead 125 → 140：本轮新增 commits；behind 0 未变。`out/r48_sync_latest.json` 仍记 125（09:06 快照，未重新 fetch） |
+
+### 委派覆盖率 / Pro 复核覆盖率
+| 项 | 值 |
+|---|---|
+| 本轮可委派任务 | 1（独立评审） |
+| 实际委派 | 1（`deleg_3203d98f`，Pro 子代理，34 api calls，1463s）→ 覆盖率 **100%** |
+| Pro 复核 | 1/1（评审结论 FAIL → 主代理修复 R76f）→ 覆盖率 **100%** |
+| 未委派 | 面板代码/发布器/验收包修复为主代理直接执行（小改动、依赖上下文） |

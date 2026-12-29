@@ -1227,6 +1227,18 @@ def c27_r49_frontend() -> None:
     except Exception as exc:  # noqa: BLE001
         data_gaps.append(f"进度面板不可查：{type(exc).__name__}: {exc}")
 
+    # ⑦b 面板逐视图「数字与产物逐位一致」证据（out/r76_panel_evidence.json）
+    ev_p = HERE / "out" / "r76_panel_evidence.json"
+    try:
+        ev = json.loads(ev_p.read_text(encoding="utf-8")) if ev_p.is_file() else None
+        if not ev:
+            data_gaps.append("缺面板逐视图证据 out/r76_panel_evidence.json（跑 scripts/r76_panel_evidence.py）")
+        elif not ev.get("all_ok"):
+            bad = [k for k, v in (ev.get("views") or {}).items() if not v.get("ok")]
+            data_gaps.append(f"面板逐视图证据不全：{bad}")
+    except Exception as exc:  # noqa: BLE001
+        data_gaps.append(f"面板逐视图证据读取失败：{type(exc).__name__}: {exc}")
+
     grade = "FAIL" if not ok else ("PARTIAL" if data_gaps else "PASS")
     checkg("㉗ R49 TSP 前端", grade,
            f"ext_id={ext_id} store_id={store_id} id一致={id_ok} path={pth} / "

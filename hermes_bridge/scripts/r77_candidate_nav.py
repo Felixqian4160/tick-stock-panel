@@ -39,6 +39,8 @@ def main() -> int:
 
     rows: list[dict] = []
     summary: list[dict] = []
+    cap: list[dict] = []
+    seen_ids: set[int] = set()
     for modname in LABS:
         try:
             mod = importlib.import_module(modname)
@@ -53,43 +55,35 @@ def main() -> int:
             (tmp / p.name).symlink_to(p)
         for p in (HERE / "out").glob("*.parquet"):
             (tmp / p.name).symlink_to(p)
-        captured: list[dict] = []
-        orig = mod.run_candidate
+        # 全局捕获表（跨 lab 共享）：r44/r43 的 run_with_cost 会调到 r41 模块里的 run_candidate，
+        # 必须让它们都落到同一张表；用标记位避免重复包装。
+        start = len(cap)
 
-        def _wrap(cand, data, vol, _orig=orig, _cap=captured):
-            r = _orig(cand, data, vol)
-            _cap.append(r)
-            return r
+        def _wrapfn(f):
+            if getattr(f, "_r77_wrapped", False):
+                return f
 
-        mod.run_candidate = _wrap
-        # R42–R45 各有自己的 runner（run_candidate_cap 等）：把模块里所有 run_candidate* 可调用属性都包一层
+            def w(cand, data, vol, _f=f):
+                r = _f(cand, data, vol)
+                cap.append(r)
+                return r
+
+            w._r77_wrapped = True
+            return w
+
         for _nm in dir(mod):
             if _nm.startswith("run_candidate"):
                 _o = getattr(mod, _nm)
                 if callable(_o):
-                    def _mk(_f, _cap=captured):
-                        def _w(cand, data, vol, _f=_f, _cap=_cap):
-                            r = _f(cand, data, vol)
-                            _cap.append(r)
-                            return r
-                        return _w
-                    setattr(mod, _nm, _mk(_o))
-        # 有些 lab（R41/R42–R45）走 run_with_cost → 内部调 r29.run_candidate：全局也包一层
-        _orig_r29 = r29.run_candidate
-
-        def _wrap29(cand, data, vol, _orig=_orig_r29, _cap=captured):
-            r = _orig(cand, data, vol)
-            _cap.append(r)
-            return r
-
-        r29.run_candidate = _wrap29
+                    setattr(mod, _nm, _wrapfn(_o))
+        r29.run_candidate = _wrapfn(r29.run_candidate)
         try:
             mod.main()
         except SystemExit:
             pass
         except Exception as exc:  # noqa: BLE001
             print(f"lab {modname} error: {type(exc).__name__}: {exc}", flush=True)
-        seen_ids = set()
+        captured = cap[start:]
         for r in captured:
             if id(r) in seen_ids:
                 continue

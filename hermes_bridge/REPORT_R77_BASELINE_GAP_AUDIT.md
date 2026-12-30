@@ -12,7 +12,7 @@
 | `bin/verify` | 首次 **210 PASS / 1 FAIL** → 修 ruff 后 **211 PASS / 0 FAIL / 0 SKIPED** | 见 §2 |
 | `hermes_bridge` pytest | **1637 passed / 6 skipped** → 处理 skipped 后 **1649 passed / 4 skipped** | 与 R76f 一致；见 §4 |
 | backend 全量（`HB_BACKEND_TESTS=1`） | **1 failed / 5952 passed / 14 skipped**（875.65s） | 与基线一致，无新增回归 |
-| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨ 修复后 **PASS 25 / PASS_WITH_GAPS 7 / PARTIAL 0 / FAIL 0** | |
+| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨、㉚ 修复后 **PASS 26 / PASS_WITH_GAPS 6 / PARTIAL 0 / FAIL 0** | |
 | 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 27 / PASS_WITH_GAPS 5 / PARTIAL 0 / FAIL 0**（实测确认，`out/r77_acceptance_full.json`） | ⑦b、⑨ 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
 | 验收包 | R76 版 20 项 + §14；R77 起扩到 21 项（第 21 项 PASS_WITH_GAPS 处理进度，见 §4） | |
 
@@ -34,9 +34,9 @@
 | ㉖ R48 每日同步 | 「路径=no_change_only（真实变更适配路径未演练）」 | **未修** | 需真实上游变更触发一次 `change_path_exercised` |
 | ㉘ R50 监控门控 | 「离线误报率，非在线误报率」 | **未修** | 需在线观察窗口积累真实告警计数 |
 | ㉙ R51 数据源台账 | 「R71 dummy key 通路 PASS，真实取数未验证」 | **未修** | 需 fuyao 真实 key 下 daily/financial failover 实取 |
-| ㉚ R52 搜索日志 | 「混用基线 vs_base / vs_C20」 | **未修** | 需预注册单一基线口径后重算全局 BH（不可回溯改判） |
+| ㉚ R52 搜索日志 | 「混用基线 vs_base / vs_C20」 | **已修 → PASS**（R77d）：预注册 `PREREG_R77D_SINGLE_BASELINE.md`，统一单一基线 = vs_base（覆盖 120/120），`r77d_unify_baseline.py` 重算全局 BH q=0.10 → **0 拒绝**（比旧混用 10 拒绝更保守）；旧混用口径保留为 `historical_mixed_record`（两口径同时报）；vs_C20 覆盖 30/120 保留为次要口径（8 拒绝） |
 
-> 本轮未新增 PASS_WITH_GAPS。8 条中 2 条（⑦ / ⑦b）已修转 PASS，剩 6 条「已跨 8 轮未处理」。
+> 本轮未新增 PASS_WITH_GAPS。8 条中 4 条已修转 PASS（⑦ / ⑦b / ⑨ / ㉚），剩 4 条（㉕ ㉖ ㉘ ㉙）「已跨 8 轮未处理」。
 
 ## 4. 6 条 skipped 逐条（新旧分离）
 

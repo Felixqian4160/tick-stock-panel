@@ -1483,11 +1483,16 @@ def c30_r52_search_log() -> None:
     # 【多重比较基线一致性】混用 vs_base 与 vs_C20 时该判据必须降 PASS_WITH_GAPS，
     # 且两种口径结果同时报告、gap 进覆盖局限声明。不得因「跑通了」就当口径一致。
     mixed = bool(gc.get("mixed_baseline"))
+    # R77d：预注册单一基线（vs_base 覆盖 120/120）统一后，混用口径不再作为主判据；
+    # 旧混用记录保留在 historical_mixed_record，两口径都在 detail 里同时报。
+    ubp = gc.get("unified_baseline_primary") or {}
+    ubp_ok = (bool(ubp.get("prereg")) and int(ubp.get("n_with_p_value") or 0) == 120
+              and "n_reject" in ubp)
     if not struct_ok:
         grade = "FAIL"
     elif not gc_ok or not unified_ok:
         grade = "PARTIAL"
-    elif mixed:
+    elif mixed and not ubp_ok:
         grade = "PASS_WITH_GAPS"
     else:
         grade = "PASS"
@@ -1495,6 +1500,7 @@ def c30_r52_search_log() -> None:
            f"{n_rounds} 轮/{n_att} 条/缺{missing or '无'} / 目标未降级={tgt_ok} / "
            f"全局BH status={gc.get('status')} 有p值={gc.get('n_with_p_value')} "
            f"拒绝={gc.get('n_reject')} / 混用基线={mixed}{sorted(gc.get('p_field_set') or [])} / "
+           f"统一主判据 {ubp.get('prereg')}={ubp.get('n_reject')}（覆盖{ubp.get('coverage')}）/ "
            f"单一基线 vs_C20 统一={u_c20.get('n_reject')}（覆盖{u_c20.get('coverage')}）/ "
            f"单一基线 vs_base 统一={u_base.get('n_reject')}（覆盖{u_base.get('coverage')}）/ "
            f"口径敏感性(全vs_base)拒绝={sens.get('n_reject')}（两口径同时报告） / "

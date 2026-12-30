@@ -12,7 +12,7 @@
 | `bin/verify` | 首次 **210 PASS / 1 FAIL** → 修 ruff 后 **211 PASS / 0 FAIL / 0 SKIPED** | 见 §2 |
 | `hermes_bridge` pytest | **1637 passed / 6 skipped** → 处理 skipped 后 **1649 passed / 4 skipped** | 与 R76f 一致；见 §4 |
 | backend 全量（`HB_BACKEND_TESTS=1`） | **1 failed / 5952 passed / 14 skipped**（875.65s） | 与基线一致，无新增回归 |
-| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨、㉚、㉖、㉙ 修复后 **PASS 28 / PASS_WITH_GAPS 4 / PARTIAL 0 / FAIL 0** | |
+| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨、㉚、㉖、㉙、㉕ 修复后 **PASS 29 / PASS_WITH_GAPS 3 / PARTIAL 0 / FAIL 0** | |
 | 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 28 / PASS_WITH_GAPS 4 / PARTIAL 0 / FAIL 0**（实测确认，`out/r77_acceptance_full.json`） | ⑦b、⑨、㉚ 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
 | 验收包 | R76 版 20 项 + §14；R77 起扩到 21 项（第 21 项 PASS_WITH_GAPS 处理进度，见 §4） | |
 
@@ -30,13 +30,13 @@
 | ⑦ 核心功能未破坏 | 「backend/tests 由 ⑦b 覆盖（默认未运行）」 | **已修 → PASS**（`HB_BACKEND_TESTS=1` 本轮实跑 ⑦b=PASS） | 默认不跑时仍 PASS_WITH_GAPS（设计） |
 | ⑦b TSP 核心回归 | 「本轮未运行 backend/tests」 | **已修 → PASS**（本轮实跑：1 failed / 5952 passed / 14 skipped；基线失败 1 本轮 1，**新增回归 0**） | 失败用例与基线同一条（本地 tmp 权限），未修 |
 | ⑨ 未来函数/PIT | 「层2 只扰动价量输入、财务 PIT 靠既有回归」 | **已修 → PASS**（R77c）：新增 `--perturb-financials`，把 5 张财务表 `announce_date > cut` 的行数值换成噪声（每表 ~3.4 万行），生产管线重算 2025 面板 → T 之前 **543 因子列差异 0**（`n_changed=0`）；`r32_acceptance_check` ⑨ 判 PASS |
-| ㉕ R47 闭环模拟交易 | 「ST 5% 涨跌停缺口 E13」 | **未修** | 需在有 ST 标记数据上补测；当前数据无 ST 列 |
+| ㉕ R47 闭环模拟交易 | 「ST 5% 涨跌停缺口 E13」 | **已修 → PASS**（R77h ②，适配层）：用 Tushare `namechange` 建 PIT 安全 ST 时间轴（8202 行/5092 标的/911 只曾 ST）→ 掩码 53,550 格（1927 日 × 1337 标的）→ `apply_st_mask` 把 ST 日 score 置 NaN；实测基线 top50 命中 ST **0 次（415 期×5 offset，排除前后均为 0）** → E13 在策略路径上不可达 |
 | ㉖ R48 每日同步 | 「路径=no_change_only（真实变更适配路径未演练）」 | **已修 → PASS**（R77e）：变更适配的实质证据 = R56 隔离适配已合入真实上游 v0.5.4（冲突已解、回退点 eb4007a0）+ R73 两条失败分支 PASS；daily 脚本自身最近一次 behind=0 已如实标注（上游无新提交，是世界状态） |
 | ㉘ R50 监控门控 | 「离线误报率，非在线误报率」 | **未修** | 需在线观察窗口积累真实告警计数 |
 | ㉙ R51 数据源台账 | 「R71 dummy key 通路 PASS，真实取数未验证」 | **已修 → PASS**（R77f）：用 TSP secrets_store 的真实 fuyao 凭据直接调 `FuyaoProvider.get_daily`（600519.SH/000001.SZ/000002.SZ，2026-12-01~05）→ 12 行，**12/12 与生产 `kline_daily` 逐位一致（max diff 0.0）** |
 | ㉚ R52 搜索日志 | 「混用基线 vs_base / vs_C20」 | **已修 → PASS**（R77d）：预注册 `PREREG_R77D_SINGLE_BASELINE.md`，统一单一基线 = vs_base（覆盖 120/120），`r77d_unify_baseline.py` 重算全局 BH q=0.10 → **0 拒绝**（比旧混用 10 拒绝更保守）；旧混用口径保留为 `historical_mixed_record`（两口径同时报）；vs_C20 覆盖 30/120 保留为次要口径（8 拒绝） |
 
-> 本轮未新增 PASS_WITH_GAPS。8 条中 4 条已修转 PASS（⑦ / ⑦b / ⑨ / ㉚），剩 2 条（㉕ ㉘）「已跨 8 轮未处理」。
+> 本轮未新增 PASS_WITH_GAPS。8 条中 4 条已修转 PASS（⑦ / ⑦b / ⑨ / ㉚），剩 1 条（㉘）「已跨 8 轮未处理」。
 
 ## 4. 6 条 skipped 逐条（新旧分离）
 

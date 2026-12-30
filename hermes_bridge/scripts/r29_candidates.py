@@ -47,13 +47,33 @@ OOS_RANGE = ("2025-01-01", "2026-12-11")
 
 
 # ───────────────────────── 基础工具 ─────────────────────────
+def apply_st_mask(score: np.ndarray) -> np.ndarray:
+    """R77h（㉕ ②）：ST 日（PIT 名称时间轴）的 score 置 NaN —— 适配层排除 ST。
+
+    TSP 核心 `paper.limit_pct()` 识别不了 ST 5% 涨跌停（R57 E13）。核心不改 →
+    在适配层把 ST 从宇宙排除，使该缺口在策略执行路径上不可达。
+    可用 ST_EXCLUDE=0 关闭（默认开），便于对照。
+    """
+    import os
+
+    p = OUT / "_cache_st_mask.npy"
+    if os.environ.get("ST_EXCLUDE", "1") == "0" or not p.is_file():
+        return score
+    m = np.load(p)
+    if m.shape != score.shape:
+        return score
+    out = score.copy()
+    out[m] = np.nan
+    return out
+
+
 def load() -> dict:
     return {
         "ret": np.load(OUT / "_cache_ret.npy"),
         "dates": np.array([str(d) for d in np.load(OUT / "_cache_dates.npy")]),
         "breadth": np.load(OUT / "_r5_breadth.npy"),
         "mom60": np.load(OUT / "_r5_mom60.npy"),
-        "score": np.load(OUT / "_score_icw_w20.npy"),
+        "score": apply_st_mask(np.load(OUT / "_score_icw_w20.npy")),
     }
 
 

@@ -240,9 +240,20 @@ def cmd_weekly() -> int:
                 m2 = np.zeros_like(m)
                 m2[idx[20:]] = True
                 wf.append(round(float(metrics_from_daily(s[m2])["calmar"]), 2))
+        # purged CV（5 折连续时间块，每折首尾各 embargo=hold 天，避免相邻折的 20 日收益重叠）
+        idx_all = np.flatnonzero(window_mask(dates, ("2020-01-01", "2026-12-11")))
+        folds = np.array_split(idx_all, 5)
+        pcv = []
+        for blk in folds:
+            if blk.size > 2 * r["hold"] + 30:
+                inner = blk[r["hold"]: blk.size - r["hold"]]
+                m3 = np.zeros_like(oos)
+                m3[inner] = True
+                pcv.append(round(float(metrics_from_daily(s[m3])["calmar"]), 2))
         # 与基线 C00 的日收益相关（冗余检查：>0.7 须评审）
         corr = float(np.corrcoef(s[oos], base[oos])[0, 1])
-        if hc > 0 and sum(1 for c in wf if c > 0) >= 4 and abs(corr) < 0.7:
+        pcv_ok = sum(1 for c in pcv if c > 0) >= 4
+        if hc > 0 and sum(1 for c in wf if c > 0) >= 4 and abs(corr) < 0.7 and pcv_ok:
             accepted.append({"id": r["id"], "t": t, "p": p, "holdout_calmar": hc,
                              "holdout_mdd": hm, "walk_forward_calmar": wf,
                              "corr_vs_baseline": corr,

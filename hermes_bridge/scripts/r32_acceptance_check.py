@@ -1441,14 +1441,25 @@ def c29_r51_datasource() -> None:
     r64f_txt = (" / R71 第二场景 PASS（dummy key → daily failover tushare → fuyao；"
                 "真实取数未验证）" if r64f_ok
                 else " / tushare→fuyao 跳未演练（缺 out/r64_failover_drill_fuyao.json）")
+    # R77f：fuyao 真实凭据下的 daily 真实取数（不是 dummy key）+ 与 kline_daily 逐行对拍
+    r77f_p = HERE / "out" / "r77f_fuyao_real_fetch.json"
+    r77f = json.loads(r77f_p.read_text(encoding="utf-8")) if r77f_p.is_file() else {}
+    r77f_ok = (bool(r77f) and r77f.get("ok") is True and r77f.get("has_key") is True
+               and (r77f.get("n_compared") or 0) > 0
+               and r77f.get("n_exact_match") == r77f.get("n_compared"))
+    r77f_txt = (f" / R77f fuyao 真实取数 PASS（{r77f.get('rows')} 行，"
+                f"{r77f.get('n_exact_match')}/{r77f.get('n_compared')} 与 kline_daily 逐位一致，"
+                f"max diff {r77f.get('max_abs_diff')}）" if r77f_ok
+                else " / fuyao 真实凭据取数未验证（缺 out/r77f_fuyao_real_fetch.json）")
     ok = ok0 and r64_ok and r64f_ok
     # 档位：failover 规则注入测试 3 例 + 多源数值对拍 + R64 真实故障演练 +
-    # R71 第二场景（tushare → fuyao 通路）；仍未验证：fuyao 真实取数（dummy key）、
-    # TSP 运行时对 stock daily 不做自动换源（fail-loud）→ PASS_WITH_GAPS
-    checkg("㉙ R51 数据源台账", "PASS_WITH_GAPS" if ok else "FAIL",
+    # R71 第二场景（dummy key 通路）+ R77f fuyao 真实凭据真实取数对拍；
+    # 仍未验证：TSP 运行时对 stock daily 不做自动换源（fail-loud）
+    grade = "PASS" if (ok and r77f_ok) else ("PASS_WITH_GAPS" if ok else "FAIL")
+    checkg("㉙ R51 数据源台账", grade,
            f"{len(srcs)} 源 / 许可齐={lic_ok} / 无明文Key={no_key} / "
            f"source_authority={auth_ok} / PIT={pit_ok} / 边界声明={boundary_ok} / "
-           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg} / {r64_txt}{r64f_txt}")
+           f"failover 规则注入测试=3 例 / {parity_msg}{drift_msg} / {r64_txt}{r64f_txt}{r77f_txt}")
 
 
 def c30_r52_search_log() -> None:

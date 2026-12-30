@@ -12,7 +12,7 @@
 | `bin/verify` | 首次 **210 PASS / 1 FAIL** → 修 ruff 后 **211 PASS / 0 FAIL / 0 SKIPED** | 见 §2 |
 | `hermes_bridge` pytest | **1637 passed / 6 skipped** → 处理 skipped 后 **1649 passed / 4 skipped** | 与 R76f 一致；见 §4 |
 | backend 全量（`HB_BACKEND_TESTS=1`） | **1 failed / 5952 passed / 14 skipped**（875.65s） | 与基线一致，无新增回归 |
-| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨、㉚、㉖ 修复后 **PASS 27 / PASS_WITH_GAPS 5 / PARTIAL 0 / FAIL 0** | |
+| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨、㉚、㉖、㉙ 修复后 **PASS 28 / PASS_WITH_GAPS 4 / PARTIAL 0 / FAIL 0** | |
 | 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 28 / PASS_WITH_GAPS 4 / PARTIAL 0 / FAIL 0**（实测确认，`out/r77_acceptance_full.json`） | ⑦b、⑨、㉚ 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
 | 验收包 | R76 版 20 项 + §14；R77 起扩到 21 项（第 21 项 PASS_WITH_GAPS 处理进度，见 §4） | |
 
@@ -33,10 +33,10 @@
 | ㉕ R47 闭环模拟交易 | 「ST 5% 涨跌停缺口 E13」 | **未修** | 需在有 ST 标记数据上补测；当前数据无 ST 列 |
 | ㉖ R48 每日同步 | 「路径=no_change_only（真实变更适配路径未演练）」 | **已修 → PASS**（R77e）：变更适配的实质证据 = R56 隔离适配已合入真实上游 v0.5.4（冲突已解、回退点 eb4007a0）+ R73 两条失败分支 PASS；daily 脚本自身最近一次 behind=0 已如实标注（上游无新提交，是世界状态） |
 | ㉘ R50 监控门控 | 「离线误报率，非在线误报率」 | **未修** | 需在线观察窗口积累真实告警计数 |
-| ㉙ R51 数据源台账 | 「R71 dummy key 通路 PASS，真实取数未验证」 | **未修** | 需 fuyao 真实 key 下 daily/financial failover 实取 |
+| ㉙ R51 数据源台账 | 「R71 dummy key 通路 PASS，真实取数未验证」 | **已修 → PASS**（R77f）：用 TSP secrets_store 的真实 fuyao 凭据直接调 `FuyaoProvider.get_daily`（600519.SH/000001.SZ/000002.SZ，2026-12-01~05）→ 12 行，**12/12 与生产 `kline_daily` 逐位一致（max diff 0.0）** |
 | ㉚ R52 搜索日志 | 「混用基线 vs_base / vs_C20」 | **已修 → PASS**（R77d）：预注册 `PREREG_R77D_SINGLE_BASELINE.md`，统一单一基线 = vs_base（覆盖 120/120），`r77d_unify_baseline.py` 重算全局 BH q=0.10 → **0 拒绝**（比旧混用 10 拒绝更保守）；旧混用口径保留为 `historical_mixed_record`（两口径同时报）；vs_C20 覆盖 30/120 保留为次要口径（8 拒绝） |
 
-> 本轮未新增 PASS_WITH_GAPS。8 条中 4 条已修转 PASS（⑦ / ⑦b / ⑨ / ㉚），剩 3 条（㉕ ㉘ ㉙）「已跨 8 轮未处理」。
+> 本轮未新增 PASS_WITH_GAPS。8 条中 4 条已修转 PASS（⑦ / ⑦b / ⑨ / ㉚），剩 2 条（㉕ ㉘）「已跨 8 轮未处理」。
 
 ## 4. 6 条 skipped 逐条（新旧分离）
 

@@ -136,7 +136,12 @@ def c3_dicts() -> None:
         return
     m = json.loads(mp.read_text(encoding="utf-8"))
     val = m.get("validation", {})
-    ok = m["n_tables"] == 19 and m["n_fields"] > 700 and val.get("ok") is True
+    # 表数/字段数**绑定单一真相源 registry/field_definitions.json**（旧版硬编码 19 接入
+    # 新表后立刻过期：R80 后字典 24 表 / 1409 字段，判据 ③ 误报 FAIL）
+    freg = json.loads((HERE / "registry" / "field_definitions.json").read_text(encoding="utf-8"))
+    n_tab = freg.get("n_tables")
+    n_fld = freg.get("n_fields")
+    ok = (m["n_tables"] == n_tab and m["n_fields"] == n_fld and val.get("ok") is True)
     n_status = {}
     for r in m["rows"]:
         n_status[r["mapping_status"]] = n_status.get(r["mapping_status"], 0) + 1

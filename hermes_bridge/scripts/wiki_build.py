@@ -197,6 +197,7 @@ PAGES: dict[str, dict] = {
             "REPORT_R77_BASELINE_GAP_AUDIT.md",
             "REPORT_R78_STRUCTURAL.md",
             "REPORT_R79_DUALMODE.md",
+            "FACTOR_PANORAMA_COVERAGE.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

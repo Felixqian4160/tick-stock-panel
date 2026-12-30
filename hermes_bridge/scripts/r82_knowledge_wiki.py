@@ -44,6 +44,10 @@ ENTRIES = {
              evidence="out/r78_structural.json",
              conclusion="单 offset 数字不可信；所有结论用 5 offset 均值 + BH-FDR 校正。",
              scope="所有策略评估", expiry="永久"),
+        dict(date="2026-12-30", round="R83", source="REPORT_R77_BASELINE_GAP_AUDIT.md",
+             evidence="out/r83_acceptance.json",
+             conclusion="判据里的硬编码计数会过期：因子数 762→766、字段字典表数 19→24 都曾让判据误报 FAIL；计数必须绑定 registry 单一真相源，不得硬编码。",
+             scope="r32_acceptance_check 全部计数类判据", expiry="永久"),
     ],
     "failures": [
         dict(date="2026-12-30", round="R78", source="REPORT_R78_STRUCTURAL.md",

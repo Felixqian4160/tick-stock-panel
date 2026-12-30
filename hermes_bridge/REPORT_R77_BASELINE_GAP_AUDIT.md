@@ -88,3 +88,8 @@
 - **线索**：`.pytest_cache/v/cache/lastfailed` 留下 3 条（`test_properties_core::test_24_ext_config_declares_all_fields`、`test_r11_score_causality::test_i19b_scoring_block_does_not_read_fwd`、`test_r11_invariants_14_17::test_i15b_max_positions_does_not_change_candidate_count`），但该次运行只报了 1 个失败、具体名字未捕获（输出只留尾部）。
 - **复现尝试**：在 verify 负载下连跑 pytest 3 次 + `-p no:randomly` 1 次 → **4/4 全绿（1661 passed / 4 skipped，15.3–17.9s）**，未复现。
 - **结论**：目前只能记为「高负载下的偶发失败，候选 3 条，具体归属未定」；`bin/verify` 的 211 项门禁未显示失败。**未加回归测试**（原因：无稳定复现路径，无法证明指向哪条）。下次出现时先落 `--tb=short` 全量日志再定位。
+
+### R77j —— 失败管道已重跑成功（2026-12-30 16:47 CST）
+- 先验探针：`GET https://free-api.tickflow.org/v1/exchanges/BJ/instruments?type=stock` → **HTTP 200**（15:35 的 503 是瞬时故障）。
+- `POST /api/pipeline/run` → job `0642653cfa`，**status=succeeded / stage=done**（08:48:08Z 完成，~42s）；日志：`个股维表同步完成, 5934 只标的` → resolve_universe → … → compute_mainline 64795 行 → paper_settle 完成 → refresh_views → done。
+- 结论：今日 15:35 的 `sync_instruments` 失败是上游 503 瞬时而非代码缺陷；重跑后管道全阶段通过。

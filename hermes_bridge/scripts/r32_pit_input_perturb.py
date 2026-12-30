@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parents[1]
 PROJECT = HERE.parent
 DATA = PROJECT / "data"
 FV = DATA / "factor_values"
-SCRATCH = Path("/home/felix/.hermes/profiles/buffett/cache/scratch/pit_perturb")
+SCRATCH = HERE / "out" / "_pit_perturb"   # 项目内（R77：原写在 ~/.hermes/…/cache/scratch，违反「不写 ~/.hermes」属性）
 OUT = HERE / "out" / "pit_input_perturb.json"
 GRID = HERE / "out" / "pit_input_grid.json"
 

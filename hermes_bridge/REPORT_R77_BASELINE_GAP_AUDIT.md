@@ -10,7 +10,7 @@
 | git HEAD | `384469b8`；working tree 干净；ahead 150 / behind 0 | 开工时 |
 | TSP 服务 | `{"status":"ok","version":"0.5.4","mode":"free"}` | `/health` |
 | `bin/verify` | 首次 **210 PASS / 1 FAIL** → 修 ruff 后 **211 PASS / 0 FAIL / 0 SKIPED** | 见 §2 |
-| `hermes_bridge` pytest | **1637 passed / 6 skipped** | 与 R76f 一致 |
+| `hermes_bridge` pytest | **1637 passed / 6 skipped** → 处理 skipped 后 **1649 passed / 4 skipped** | 与 R76f 一致；见 §4 |
 | backend 全量（`HB_BACKEND_TESTS=1`） | **1 failed / 5952 passed / 14 skipped**（875.65s） | 与基线一致，无新增回归 |
 | 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0 | |
 | 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 26 / PASS_WITH_GAPS 6 / PARTIAL 0 / FAIL 0**（实测确认，`out/r77_acceptance.json`） | ⑦b 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
@@ -40,14 +40,16 @@
 
 ## 4. 6 条 skipped 逐条（新旧分离）
 
-| # | 测试 | 新旧 | 原因 | 分类 | 可恢复？ |
+**R77 处理结果：6 → 4**（1649 passed / 4 skipped，原 1637 / 6）。
+
+| # | 测试 | 新旧 | 原因 | 分类 | 本轮处理 |
 |---|---|---|---|---|---|
-| 1 | `tests/test_properties_core.py:20` | 上轮遗留 | 需要 hypothesis：用 .venv 运行 | 环境（backend venv 无 hypothesis） | 可：装 hypothesis |
-| 2 | `tests/test_integration_mcp.py:227` | 上轮遗留 | 实盘信号随日期漂移（600519.SH 当日无卖出信号） | 数据/时间依赖 | 否（需固定历史日重放） |
-| 3 | `tests/test_integration_mcp.py:253` | 上轮遗留 | 同上（去重验证） | 数据/时间依赖 | 否 |
-| 4 | `tests/test_r13_invariants.py:172` | 上轮遗留 | 缺 ext 分区（`data/ext_data/hb_r7_score_i19fix` 已于 R27 归档 `.backups/ext_cleanup_r27/phaseB/`） | 数据缺失（归档） | 可：从归档恢复（需决定） |
-| 5 | `tests/test_r42_sw.py:79` | 上轮遗留 | manifest 未生成（`data/research/r42_sw_l1/_manifest.json`） | 数据缺失 | 可：重跑 R42 lab 生成 manifest |
-| 6 | `tests/test_r54_core_regression.py:95` | 上轮遗留 | 本轮基线未声明已知偶发集 | 测试基线声明 | 可：声明偶发集 |
+| 1 | `tests/test_properties_core.py:20` | 上轮遗留 | 需要 hypothesis：用 .venv 运行 | 环境 | **已修**：backend venv 装 `hypothesis 6.179.0` → 属性测试实跑（11 条）→ **暴露真缺陷** `test_09_no_writes_into_hermes_home`：`scripts/r32_pit_input_perturb.py` 的 SCRATCH 写在 `~/.hermes/…/cache/scratch/pit_perturb` → 改为 `hermes_bridge/out/_pit_perturb` → 11 条全过 |
+| 2 | `tests/test_integration_mcp.py:227` | 上轮遗留 | 实盘信号随日期漂移（600519.SH 当日无卖出信号） | 数据/时间依赖 | 未修（需固定历史日重放） |
+| 3 | `tests/test_integration_mcp.py:253` | 上轮遗留 | 同上（去重验证） | 数据/时间依赖 | 未修 |
+| 4 | `tests/test_r13_invariants.py:172` | 上轮遗留 | 缺 ext 分区（`hb_r7_score_i19fix` 已 R27 归档） | 数据缺失（归档） | 未修：归档表不在字段字典里，恢复会破坏「磁盘每张表都在字典」的字典测试；保留 |
+| 5 | `tests/test_r42_sw.py:79` | 上轮遗留 | manifest 未生成 | 数据缺失 | **已修**：用既有 `part.parquet` 重建 `data/research/r42_sw_l1/_manifest.json`（rows 5896 / 31 行业 / out_date_nonnull=0）→ 11 passed |
+| 6 | `tests/test_r54_core_regression.py:95` | 上轮遗留 | 本轮基线未声明已知偶发集 | 测试基线声明 | 未修：无偶发集证据，不擅自声明 |
 
 ## 5. backend 1 failed 逐条现状
 

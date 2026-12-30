@@ -81,3 +81,10 @@
 ### ㉘ 本轮状态
 - 在线证据：心跳 `out/cron_heartbeat.jsonl` 中 `r50_monitor_gate` 已到点触发 4 次（12-27 ×2、12-28 16:00、12-29 16:01）；事件 14 行（`out/r50_events.jsonl`）。
 - 仍缺：**在线误报率**（需要「告警 → 事后是否为假」的标注与足够样本）。离线误报率（R61）不能替代 → **维持 PASS_WITH_GAPS（已跨 8 轮未处理）**。
+
+## 8. R77i —— pytest 偶发失败的复现尝试（未复现，如实记）
+
+- **观察**：一次在 `bin/verify` 快照生成期间跑的 pytest 出现 `1 failed / 1660 passed / 4 skipped`，耗时 **78.18s**（平时 15–19s）。
+- **线索**：`.pytest_cache/v/cache/lastfailed` 留下 3 条（`test_properties_core::test_24_ext_config_declares_all_fields`、`test_r11_score_causality::test_i19b_scoring_block_does_not_read_fwd`、`test_r11_invariants_14_17::test_i15b_max_positions_does_not_change_candidate_count`），但该次运行只报了 1 个失败、具体名字未捕获（输出只留尾部）。
+- **复现尝试**：在 verify 负载下连跑 pytest 3 次 + `-p no:randomly` 1 次 → **4/4 全绿（1661 passed / 4 skipped，15.3–17.9s）**，未复现。
+- **结论**：目前只能记为「高负载下的偶发失败，候选 3 条，具体归属未定」；`bin/verify` 的 211 项门禁未显示失败。**未加回归测试**（原因：无稳定复现路径，无法证明指向哪条）。下次出现时先落 `--tb=short` 全量日志再定位。

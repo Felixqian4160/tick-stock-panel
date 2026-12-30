@@ -60,3 +60,19 @@
 **尚未经过 walk-forward / purged CV / 相关性检查**，且 holdout Calmar 只有 1.04 / 0.86
 （低于 C00 的 1.33）→ **不能当「达标策略」**，只能算观察池产物。
 10× 目标不变，仍是 0 命中。
+
+## 6. wiki 五类条目（goal §5.5，R82d）
+
+`hermes_bridge/KNOWLEDGE/` 五个文件，**21 条**条目，每条带 front-matter
+（date / round / source / evidence / conclusion / scope / expiry），evidence 全部指向真实产物：
+
+| 文件 | 条目数 | 内容 |
+|---|---:|---|
+| `lessons.md` | 6 | 前视滞后、blend 宇宙、date cast、raw_close、wiki 流程、5 offset |
+| `failures.md` | 4 | R78 四条全负 / R79 双模式破 MDD / R81 纯价值负 / R82 接受 0 |
+| `factor-sources.md` | 3 | 4 个价值红利因子 IC / V2a 弱正 / R82 观察池 |
+| `source-traits.md` | 4 | close vs raw_close、daily_basic 2019 起、ICW 覆盖 3.94%、ST 时间轴 |
+| `decisions.md` | 4 | 单一基线、ST 排除、工厂规则、结构性预注册 |
+
+生成脚本 `scripts/r82_knowledge_wiki.py`（幂等）；回归测试 `tests/test_r82_knowledge_wiki.py`（3 条：
+五文件存在 / 每条 7 字段 + evidence 存在 / 重生成幂等）。pytest 1664 passed / 4 skipped。

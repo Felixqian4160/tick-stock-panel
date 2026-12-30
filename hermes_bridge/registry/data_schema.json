@@ -548,7 +548,12 @@
     "uf_gtja_036",
     "uf_gtja_055",
     "uf_gtja_090",
-    "uf_gtja_181"
+    "uf_gtja_181",
+    "uf_val_ep",
+    "uf_val_bp",
+    "uf_val_sp",
+    "uf_val_dy",
+    "uf_val_size"
    ],
    "dtypes": {
     "symbol": "String",
@@ -1096,9 +1101,14 @@
     "uf_gtja_036": "Float64",
     "uf_gtja_055": "Float64",
     "uf_gtja_090": "Float64",
-    "uf_gtja_181": "Float64"
+    "uf_gtja_181": "Float64",
+    "uf_val_ep": "Float64",
+    "uf_val_bp": "Float64",
+    "uf_val_sp": "Float64",
+    "uf_val_dy": "Float64",
+    "uf_val_size": "Float64"
    },
-   "n_cols": 546
+   "n_cols": 551
   },
   "factor_values_mid": {
    "columns": [

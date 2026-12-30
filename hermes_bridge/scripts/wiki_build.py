@@ -198,6 +198,8 @@ PAGES: dict[str, dict] = {
             "REPORT_R78_STRUCTURAL.md",
             "REPORT_R79_DUALMODE.md",
             "FACTOR_PANORAMA_COVERAGE.md",
+            "PREREG_R80_VALUE_FACTORS.md",
+            "REPORT_R80_VALUE_FACTORS.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

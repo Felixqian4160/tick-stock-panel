@@ -11,7 +11,7 @@
   "L4": "因子值面板（内置因子 + uf_* 自定义因子，具体条目数见 FACTOR_DICTIONARY.md）；侧的 ext_data 评分表"
  },
  "n_tables": 24,
- "n_fields": 1405,
+ "n_fields": 1410,
  "tables": {
   "adj_factor": {
    "path": "data/adj_factor/all.parquet",
@@ -11131,7 +11131,7 @@
     "dataset": "factor_values",
     "derived_from": "yearly"
    },
-   "n_columns": 546,
+   "n_columns": 551,
    "columns": {
     "symbol": {
      "unit": "-",
@@ -21570,6 +21570,76 @@
      "audit_status": "未审计",
      "version": "1",
      "null_rate": 0.014687869516572902,
+     "inputs": []
+    },
+    "uf_val_ep": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "1/pe_ttm（市盈率倒数，越便宜越大）",
+     "formula_if_derived": "1 / pe_ttm",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
+     "inputs": []
+    },
+    "uf_val_bp": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "1/pb（市净率倒数，越便宜越大）",
+     "formula_if_derived": "1 / pb",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
+     "inputs": []
+    },
+    "uf_val_sp": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "1/ps_ttm（市销率倒数，越便宜越大）",
+     "formula_if_derived": "1 / ps_ttm",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
+     "inputs": []
+    },
+    "uf_val_dy": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "股息率 dv_ratio（%）",
+     "formula_if_derived": "dv_ratio",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
+     "inputs": []
+    },
+    "uf_val_size": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "ln(circ_mv)（流通市值对数，万元）",
+     "formula_if_derived": "ln(circ_mv)",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
      "inputs": []
     }
    }

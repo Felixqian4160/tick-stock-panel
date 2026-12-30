@@ -1,6 +1,6 @@
 # DATA_FIELD_DICTIONARY — R16B 字段字典
 
-> 单一真相源 `registry/field_definitions.json`（24 张表 / 1405 个字段）
+> 单一真相源 `registry/field_definitions.json`（24 张表 / 1410 个字段）
 > 由 `scripts/r16_field_dictionary.py --generate` 生成；`--check` 断言与 parquet 列集一致。
 
 timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
@@ -27,7 +27,7 @@ timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
 | ext_data/hb_factor_eval | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 20 | `data/ext_data/hb_factor_eval/part.parquet` |
 | ext_data/hb_factor_values | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 545 | `data/ext_data/hb_factor_values/part.parquet` |
 | ext_data/hb_progress | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 8 | `data/ext_data/hb_progress/part.parquet` |
-| factor_values | L4 | 1d | symbol,date | n/a | 546 | `data/factor_values/{year}.parquet` |
+| factor_values | L4 | 1d | symbol,date | n/a | 551 | `data/factor_values/{year}.parquet` |
 | factor_values_mid | L4 | 1d | symbol,date | n/a | 101 | `data/factor_values_mid/{year}.parquet` |
 | financials_balance_sheet | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 11 | `data/financials/balance_sheet/part.parquet` |
 | financials_cash_flow | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 9 | `data/financials/cash_flow/part.parquet` |
@@ -3348,6 +3348,11 @@ raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 未审计 |
 | uf_gtja_055 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_055 波动加速TR20 | 未审计 | 1 |
 | uf_gtja_090 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(uf_mid_corr_wv5) | -1 * rank(uf_mid_corr_wv5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_090 负量价相关排名 | 未审计 | 1 |
 | uf_gtja_181 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3 | ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_181 市场条件偏度 | 未审计 | 1 |
+| uf_val_ep | Float64 | 无量纲 | - | L4 | 1/pe_ttm（市盈率倒数，越便宜越大） | 1 / pe_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
+| uf_val_bp | Float64 | 无量纲 | - | L4 | 1/pb（市净率倒数，越便宜越大） | 1 / pb | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
+| uf_val_sp | Float64 | 无量纲 | - | L4 | 1/ps_ttm（市销率倒数，越便宜越大） | 1 / ps_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
+| uf_val_dy | Float64 | 无量纲 | - | L4 | 股息率 dv_ratio（%） | dv_ratio | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
+| uf_val_size | Float64 | 无量纲 | - | L4 | ln(circ_mv)（流通市值对数，万元） | ln(circ_mv) | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
 
 ## factor_values_mid
 

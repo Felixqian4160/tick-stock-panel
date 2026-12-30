@@ -17,7 +17,6 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 import tushare as ts  # noqa: E402
-
 from app.plugins.tushare.creds import CRED_ENV, CRED_FIELD  # noqa: E402
 from app.secrets_store import get_env_backed_secret  # noqa: E402
 

@@ -216,9 +216,17 @@ def c7_tests() -> None:
     ok = r.returncode == 0 and npass >= TEST_FLOOR
     # ⑦ 只跑 hermes_bridge/tests；TSP 核心 backend/tests 由 ⑦b 单独覆盖（默认不跑）。
     # 两条都保留：⑦ 快（~12s），⑦b 慢（~14min）且需要基线比对。
-    checkg("⑦ 核心功能未破坏", "PASS_WITH_GAPS" if ok else "FAIL",
-           f"{tail} / 下限 {TEST_FLOOR}（余量 {npass - TEST_FLOOR}，超下限即静默丢测试） / "
-           f"backend/tests 由 ⑦b 覆盖（默认未运行，见 ⑦b）")
+    # R77：⑦ 的缺口是「backend/tests 未跑」。若本轮 HB_BACKEND_TESTS=1 且 ⑦b 判 PASS
+    # （= 后端零新增回归），缺口关闭 → ⑦ 可判 PASS；否则仍 PASS_WITH_GAPS。
+    b7 = next((g for n, g, _ in results if n.startswith("⑦b")), None)
+    if ok and b7 == "PASS":
+        checkg("⑦ 核心功能未破坏", "PASS",
+               f"{tail} / 下限 {TEST_FLOOR}（余量 {npass - TEST_FLOOR}，超下限即静默丢测试） / "
+               "backend/tests 由 ⑦b 覆盖（本轮已跑并 PASS）")
+    else:
+        checkg("⑦ 核心功能未破坏", "PASS_WITH_GAPS" if ok else "FAIL",
+               f"{tail} / 下限 {TEST_FLOOR}（余量 {npass - TEST_FLOOR}，超下限即静默丢测试） / "
+               f"backend/tests 由 ⑦b 覆盖（默认未运行，见 ⑦b；本轮 ⑦b={b7}）")
 
 
 def c7b_backend_tests() -> None:
@@ -1514,8 +1522,8 @@ def main() -> int:
     c4_eval_dataset()
     c5_factor_dict()
     c6_diff_explained()
-    c7_tests()
     c7b_backend_tests()
+    c7_tests()
     c8_no_fabrication()
     c9_pit_causality()
     c10_acceptance_package()

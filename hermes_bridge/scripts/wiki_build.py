@@ -193,6 +193,7 @@ PAGES: dict[str, dict] = {
                     "REPORT_R73_SYNC_FAILURE_BRANCHES.md",
                     "REPORT_R74_CI_ACTIONS_DISABLED.md",
                     "REPORT_R76_PROGRESS_PANEL.md",
+            "REPORT_R77_BASELINE_GAP_AUDIT.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

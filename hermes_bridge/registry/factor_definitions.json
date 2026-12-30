@@ -1,7 +1,7 @@
 {
  "schema": "hermes_bridge.factor_definitions.v1",
  "generated_by": "scripts/r16_dictionary.py",
- "n": 767,
+ "n": 766,
  "factors": [
   {
    "id": "uf_acad_l_ami",
@@ -518,8 +518,7 @@
    "has_description": true,
    "definition_quality": "manual",
    "redundancy": [
-    "uf_acad_l_size3",
-    "uf_val_size"
+    "uf_acad_l_size3"
    ],
    "audit_status": "值级审计",
    "evidence": {
@@ -676,8 +675,7 @@
    "has_description": true,
    "definition_quality": "manual",
    "redundancy": [
-    "uf_acad_l_size",
-    "uf_val_size"
+    "uf_acad_l_size"
    ],
    "audit_status": "值级审计",
    "evidence": {
@@ -118956,164 +118954,10 @@
      }
     }
    }
-  },
-  {
-   "id": "uf_val_size",
-   "name": "uf_val_size",
-   "aliases": [],
-   "family": "规模",
-   "definition": "ln(circ_mv)（流通市值对数，万元）",
-   "formula": "ln(circ_mv)",
-   "implementation": "TSP factor_values 列（R80 由 data/research/r35_daily_basic 派生）",
-   "params": {},
-   "data_source": [
-    "circ_mv"
-   ],
-   "units": "无量纲",
-   "lookback": 0,
-   "causal": true,
-   "tv_origin": null,
-   "version": "1",
-   "kind": "uf",
-   "group": "价值红利市值",
-   "direction": "positive",
-   "has_description": true,
-   "definition_quality": "manual",
-   "redundancy": [
-    "uf_acad_l_size",
-    "uf_acad_l_size3"
-   ],
-   "audit_status": "值级审计",
-   "evidence": {
-    "audit_round": "R16",
-    "static": {
-     "has_description": true,
-     "formula_present": true,
-     "col_ref_ok": true
-    },
-    "value": {
-     "in_oos_stats": true,
-     "lookahead_suspect": false
-    }
-   },
-   "schema": "tsp.factor.v2",
-   "schema_version": "r16b.1",
-   "factor_version": "1",
-   "frequency": "1d",
-   "adjust_basis": "前复权（close = raw_close × ex_factor；ex_factor 为除权日归一方案）",
-   "panel_column": "uf_val_size",
-   "panel_table": "factor_values",
-   "in_panel": true,
-   "supersedes": [],
-   "superseded_by": null,
-   "oos": {
-    "holdout_2026": {
-     "n_dates": 23,
-     "ic_mean": -0.013307722976916191,
-     "ic_std": 0.12004521508411783,
-     "ic_ir": -0.11085592180905529,
-     "ic_pos": 0.43478260869565216,
-     "ls_mean": 0.0024365998492618286,
-     "ls_t": 0.23604778235678778,
-     "turnover_proxy": 0.00808405701598724,
-     "cover_rate": 0.8669811320754717
-    },
-    "is_2019_2022": {
-     "n_dates": 98,
-     "ic_mean": 0.011611002887019379,
-     "ic_std": 0.1626080169908424,
-     "ic_ir": 0.07140486122325246,
-     "ic_pos": 0.5306122448979592,
-     "ls_mean": -0.018185068684316727,
-     "ls_t": -1.8752237275216395,
-     "turnover_proxy": 0.006348795221424788,
-     "cover_rate": 0.7401032702237521
-    },
-    "oos_2023_2026": {
-     "n_dates": 95,
-     "ic_mean": -0.0016919028716829928,
-     "ic_std": 0.15104643459194006,
-     "ic_ir": -0.011201210252024538,
-     "ic_pos": 0.45263157894736844,
-     "ls_mean": -0.00909816759740626,
-     "ls_t": -1.4458681540153009,
-     "turnover_proxy": 0.006495143848156798,
-     "cover_rate": 0.7337375437522713
-    }
-   },
-   "eval_v1": {
-    "schema": "tsp.factor_eval.v1",
-    "schema_revision": "1.1",
-    "window": {
-     "train_2020_2024": {
-      "n_dates": 1112,
-      "cover_rate": 1.0,
-      "ic_mean": -0.0030630709099065804,
-      "ic_std": 0.15493815333539687,
-      "ic_ir": -0.019769636102967527,
-      "ic_pos": 0.5035971223021583,
-      "rank_ic_mean": -0.0030630709099065804,
-      "rank_ic_std": 0.15493815333539687,
-      "rank_ic_ir": -0.019769636102967527,
-      "ls_mean": 0.0011324872678396844,
-      "ls_t": 0.2195542616179088,
-      "g1_ann": 0.06472518603618771,
-      "g3_ann": 0.04325916862200141,
-      "g5_ann": 0.07994187566323574,
-      "group_monotonic": 0.1,
-      "turnover_proxy": 0.009754659852816667,
-      "top_corr_factor": "uf_zb_wma20",
-      "top_corr_value": 0.3176465630531311,
-      "status": "ok"
-     },
-     "oos_2025_2026": {
-      "n_dates": 444,
-      "cover_rate": 1.0,
-      "ic_mean": -0.022616132794217782,
-      "ic_std": 0.10705676250376744,
-      "ic_ir": -0.21125365894958664,
-      "ic_pos": 0.44144144144144143,
-      "rank_ic_mean": -0.022616132794217782,
-      "rank_ic_std": 0.10705676250376744,
-      "rank_ic_ir": -0.21125365894958664,
-      "ls_mean": -0.010118461600682232,
-      "ls_t": -1.4815356528207373,
-      "g1_ann": 0.16979747911560694,
-      "g3_ann": 0.1079952800508368,
-      "g5_ann": 0.030744847159334343,
-      "group_monotonic": -1.0,
-      "turnover_proxy": 0.0111443697310317,
-      "top_corr_factor": "uf_csr_volume",
-      "top_corr_value": 0.3682851195335388,
-      "status": "ok"
-     },
-     "holdout_2026": {
-      "n_dates": 221,
-      "cover_rate": 1.0,
-      "ic_mean": -0.011167229303253836,
-      "ic_std": 0.11644653100416831,
-      "ic_ir": -0.09590005994127979,
-      "ic_pos": 0.48868778280542985,
-      "rank_ic_mean": -0.011167229303253836,
-      "rank_ic_std": 0.11644653100416831,
-      "rank_ic_ir": -0.09590005994127979,
-      "ls_mean": -0.004338879787726506,
-      "ls_t": -0.42410065878106956,
-      "g1_ann": -0.11006169716204861,
-      "g3_ann": -0.18466285488358003,
-      "g5_ann": -0.15793870829119872,
-      "group_monotonic": -0.6,
-      "turnover_proxy": 0.013215859030836993,
-      "top_corr_factor": "uf_csr_volume",
-      "top_corr_value": 0.3814675807952881,
-      "status": "ok"
-     }
-    }
-   }
   }
  ],
  "eval_v1_meta": {
-  "generated_at": "2026-12-30T19:46:58+08:00",
+  "generated_at": "2026-12-30T20:21:01+08:00",
   "source": "hermes_bridge/out/factor_eval_v1.parquet",
   "schema": "tsp.factor_eval.v1",
   "schema_revision": "1.1",
@@ -119122,8 +118966,8 @@
    "oos_2025_2026",
    "train_2020_2024"
   ],
-  "n_factors_filled": 767,
-  "n_factors_ok": 548,
+  "n_factors_filled": 766,
+  "n_factors_ok": 547,
   "note": "只新增 eval_v1 字段；既有 oos 字段（旧口径）保持不动，不得覆盖。"
  }
 }

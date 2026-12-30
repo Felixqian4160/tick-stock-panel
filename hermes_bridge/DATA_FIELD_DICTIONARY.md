@@ -1,6 +1,6 @@
 # DATA_FIELD_DICTIONARY — R16B 字段字典
 
-> 单一真相源 `registry/field_definitions.json`（24 张表 / 1410 个字段）
+> 单一真相源 `registry/field_definitions.json`（24 张表 / 1409 个字段）
 > 由 `scripts/r16_field_dictionary.py --generate` 生成；`--check` 断言与 parquet 列集一致。
 
 timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
@@ -27,7 +27,7 @@ timezone: **Asia/Shanghai**（全局；epoch 列另见 epoch_unit）
 | ext_data/hb_factor_eval | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 20 | `data/ext_data/hb_factor_eval/part.parquet` |
 | ext_data/hb_factor_values | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 545 | `data/ext_data/hb_factor_values/part.parquet` |
 | ext_data/hb_progress | L4 侧表 | 1d（按日分区） | symbol,date | n/a | 8 | `data/ext_data/hb_progress/part.parquet` |
-| factor_values | L4 | 1d | symbol,date | n/a | 551 | `data/factor_values/{year}.parquet` |
+| factor_values | L4 | 1d | symbol,date | n/a | 550 | `data/factor_values/{year}.parquet` |
 | factor_values_mid | L4 | 1d | symbol,date | n/a | 101 | `data/factor_values_mid/{year}.parquet` |
 | financials_balance_sheet | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 11 | `data/financials/balance_sheet/part.parquet` |
 | financials_cash_flow | L2 财务 | 1q+event | symbol,period_end,announce_date | announce_date(真实披露日) | 9 | `data/financials/cash_flow/part.parquet` |
@@ -3352,7 +3352,6 @@ raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 未审计 |
 | uf_val_bp | Float64 | 无量纲 | - | L4 | 1/pb（市净率倒数，越便宜越大） | 1 / pb | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
 | uf_val_sp | Float64 | 无量纲 | - | L4 | 1/ps_ttm（市销率倒数，越便宜越大） | 1 / ps_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
 | uf_val_dy | Float64 | 无量纲 | - | L4 | 股息率 dv_ratio（%） | dv_ratio | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
-| uf_val_size | Float64 | 无量纲 | - | L4 | ln(circ_mv)（流通市值对数，万元） | ln(circ_mv) | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
 
 ## factor_values_mid
 

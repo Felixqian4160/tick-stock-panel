@@ -1,8 +1,8 @@
 # 量化因子 12 类全景图 —— 我们因子库的覆盖对照（R79）
 
 > **R80 更新**：已用 Tushare daily_basic 补入 4 个价值/红利因子（`uf_val_ep` / `uf_val_bp` / `uf_val_sp` /
-> `uf_val_dy`，见 `REPORT_R80_VALUE_FACTORS.md`）+ 1 个 `uf_val_size`（未过门槛，仍在面板）。
-> 定义数 762 → **767**，列数 546 → **551**；价值 2→5、红利 0→1、规模 3→4；情绪 / 另类 仍空白。
+> `uf_val_dy`，见 `REPORT_R80_VALUE_FACTORS.md`）；`uf_val_size` 未过门槛已按预注册撤列。
+> 定义数 762 → **766**，列数 546 → **550**；价值 2→4、红利 0→1；规模 3 不变；情绪 / 另类 仍空白。
 
 > 输入：用户提供的《量化因子 12 类全景图》（12 大类 · 23 子类 · 87 指标）。
 > 对照源：`registry/factor_definitions.json`（762 条定义）+ `out/factor_eval_v1.parquet`（2286×27，3 窗口）

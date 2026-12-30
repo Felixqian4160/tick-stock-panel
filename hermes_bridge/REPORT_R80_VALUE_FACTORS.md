@@ -11,7 +11,7 @@
 | `uf_val_ep` | 1/pe_ttm | +0.0315 / +0.146 | +0.0766 / +0.297 | **+0.1307 / +0.488** | ✅ 进面板 |
 | `uf_val_bp` | 1/pb | +0.0610 / +0.257 | +0.0529 / +0.210 | **+0.0994 / +0.357** | ✅ 进面板 |
 | `uf_val_sp` | 1/ps_ttm | +0.0358 / +0.191 | +0.0354 / +0.191 | +0.0545 / +0.254 | ✅ 进面板 |
-| `uf_val_size` | ln(circ_mv) | −0.0031 / −0.020 | −0.0226 / −0.211 | −0.0112 / −0.096 | ❌ 不入面板（近零/为负） |
+| `uf_val_size` | ln(circ_mv) | −0.0031 / −0.020 | −0.0226 / −0.211 | −0.0112 / −0.096 | ❌ 未过门槛 → **已按预注册撤列**（`r80_drop_size_column.py`） |
 
 **四个价值/红利因子三窗口 IC 全正**——这是我们库里极少数在 train / OOS / holdout 三段都同号为正的因子
 （对比：技术类因子大量为负或 sign 翻转）。股息率最强：holdout IC 0.152 / IR 0.508 / 正比例 66.5%。
@@ -21,9 +21,10 @@
 1. `r80_value_factors.py`：用本地 r35_daily_basic 算 ep/bp/sp/dy/size，按 eval_v1 口径出 `out/r80_value_factors.json`。
 2. `r80_append_value_columns.py`：把 5 列追加进 `data/factor_values/{year}.parquet`（2010–2018 填 null），
    写前备份到 `.backups/r80_value_cols/`，写后读回校验原 546 列 hash 不变。
-3. `r80_register_value_factors.py`：5 条定义进 `registry/factor_definitions.json`（762 → **767**）。
-4. 重跑 `r31_eval_dataset.py`（767 因子）→ `r28_factor_oos_stats.py` → `r32_dict_eval_merge.py` → `rebuild_dict_chain.sh`。
-5. 列数 **546 → 551**；17 年列集合一致（`_schema_gate` 通过）。
+3. `r80_register_value_factors.py`：5 条定义进 `registry/factor_definitions.json`（762 → 767），
+   随后按预注册把未过门槛的 `uf_val_size` 撤掉（`r80_drop_size_column.py`）→ **766**。
+4. 重跑 `r31_eval_dataset.py`（766 因子）→ `r28_factor_oos_stats.py` → `r32_dict_eval_merge.py` → `rebuild_dict_chain.sh`。
+5. 列数 **546 → 550**（5 列写入、size 撤列后 550）；17 年列集合一致（`_schema_gate` 通过）。
 
 ## 3. 踩坑（已修，留记录）
 

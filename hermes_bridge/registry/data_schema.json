@@ -552,8 +552,7 @@
     "uf_val_ep",
     "uf_val_bp",
     "uf_val_sp",
-    "uf_val_dy",
-    "uf_val_size"
+    "uf_val_dy"
    ],
    "dtypes": {
     "symbol": "String",
@@ -1105,10 +1104,9 @@
     "uf_val_ep": "Float64",
     "uf_val_bp": "Float64",
     "uf_val_sp": "Float64",
-    "uf_val_dy": "Float64",
-    "uf_val_size": "Float64"
+    "uf_val_dy": "Float64"
    },
-   "n_cols": 551
+   "n_cols": 550
   },
   "factor_values_mid": {
    "columns": [

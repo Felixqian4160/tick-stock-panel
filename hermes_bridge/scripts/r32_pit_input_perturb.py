@@ -62,6 +62,40 @@ def _perturb(df: pl.DataFrame, cut, present: list[str]) -> pl.DataFrame:
     return df.with_columns(exprs)
 
 
+def _perturb_financials(fin_dir: Path, cut) -> dict:
+    """R77 层2 扩展：把「分界日之后才公告」的财务行数值替换为噪声。
+
+    口径：announce_date > cut 的行（公告日之后才可用）不得影响 date <= cut 的因子值。
+    对每张表把数值列（Float/Int）替换为均匀噪声；字符串/日期列保持原样。
+    """
+    rng = np.random.default_rng(SEED)
+    stats = {}
+    for sub in sorted(p for p in fin_dir.iterdir() if p.is_dir()):
+        f = sub / "part.parquet"
+        if not f.is_file():
+            continue
+        df = pl.read_parquet(f)
+        dcol = "announce_date" if "announce_date" in df.columns else (
+            "report_date" if "report_date" in df.columns else None)
+        if dcol is None:
+            stats[sub.name] = {"skipped": "无日期列"}
+            continue
+        num_cols = [c for c, t in zip(df.columns, df.dtypes, strict=True)
+                    if t in (pl.Float64, pl.Float32, pl.Int64, pl.Int32, pl.Int16, pl.Int8)
+                    and c not in ("announce_date", "report_date", "period_end")]
+        after = pl.col(dcol) > str(cut)
+        exprs = []
+        for c in num_cols:
+            noise = pl.Series(c, rng.uniform(1.0, 200.0, df.height), dtype=pl.Float64)
+            exprs.append(pl.when(after).then(noise).otherwise(pl.col(c).cast(pl.Float64)).alias(c))
+        if exprs:
+            df = df.with_columns(exprs)
+            df.write_parquet(f)
+        stats[sub.name] = {"rows": df.height, "perturbed_cols": len(num_cols),
+                           "n_after_cut": int(df.filter(after).height)}
+    return stats
+
+
 def _write_result(payload: dict, no_perturb: bool, year: int, cut_frac: float) -> Path:
     """写单次结果。
 
@@ -98,6 +132,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="分界日在当年交易日中的位置，0.6 = 第 60%% 个交易日之后被扰动")
     ap.add_argument("--no-perturb", action="store_true",
                     help="对照组：不扰动输入，差异必须为 0（证明比对口径有效）")
+    ap.add_argument("--perturb-financials", action="store_true",
+                    help="R77：同时扰动「announce_date > cut」的财务行（层2 扩到财务输入）")
     a = ap.parse_args(argv)
     NO_PERTURB = a.no_perturb
     year, cut_frac = a.year, a.cut_frac
@@ -133,6 +169,18 @@ def main(argv: list[str] | None = None) -> int:
     dates = df["date"].unique().sort()
     cut = dates[int(dates.len() * cut_frac)]
     print(f"[{year} @ {cut_frac}] 分界日 T = {cut}；行数 {df.height}", flush=True)
+
+    fin_stats = None
+    if a.perturb_financials and not NO_PERTURB:
+        # 财务输入：把 softlink 换成真实副本，扰动「announce_date > cut」的行（R77 层2 扩展）
+        dst = tmp / "financials"
+        if dst.is_symlink():
+            dst.unlink()
+        elif dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(DATA / "financials", dst)
+        fin_stats = _perturb_financials(dst, cut)
+        print("财务扰动:", json.dumps(fin_stats, ensure_ascii=False), flush=True)
 
     # 暖机年必须与生产**完全一致**：_warmup_years() 由最大回看(525日)推出 3 年。
     # 只复制 2 年时 EMA/RSI 这类长记忆指标的初值不同，会在 T 之前产生
@@ -195,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
         "year": year, "cut": str(cut), "cut_frac": cut_frac, "seed": SEED,
         "mode": "control(no perturb)" if NO_PERTURB else "perturbed",
         "perturbed_inputs": present,
+        "financials_perturbed": fin_stats,
         "n_rows_compared": int(base.height),
         "n_factors": len(results),
         "n_ok": sum(1 for v in results.values() if v["status"] == "ok"),

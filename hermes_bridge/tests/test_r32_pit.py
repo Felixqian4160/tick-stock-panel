@@ -160,3 +160,33 @@ def test_audit_report_has_no_clock_field():
     if md.is_file():
         txt = md.read_text(encoding="utf-8")
         assert "生成时间" not in txt
+
+
+def test_perturb_financials_only_after_cut(tmp_path):
+    """R77：财务扰动只动 announce_date > cut 的行，之前的不动。"""
+    import polars as pl
+
+    sub = tmp_path / "metrics"
+    sub.mkdir()
+    pl.DataFrame({
+        "symbol": ["A", "A", "A"],
+        "period_end": ["2025-03-31", "2025-06-30", "2025-09-30"],
+        "announce_date": ["2025-04-25", "2025-08-20", "2025-10-25"],
+        "roe": [10.0, 11.0, 12.0],
+    }).write_parquet(sub / "part.parquet")
+    stats = perturb._perturb_financials(tmp_path, "2025-08-08")
+    out = pl.read_parquet(sub / "part.parquet").sort("announce_date")
+    assert out["roe"][0] == 10.0
+    assert out["roe"][1] != 11.0 and out["roe"][2] != 12.0
+    assert stats["metrics"]["n_after_cut"] == 2
+
+
+def test_recorded_financial_perturb_evidence():
+    p = HERE / "out" / "pit_input_perturb.json"
+    if not p.is_file():
+        pytest.skip("out/pit_input_perturb.json 未生成")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    fp = d.get("financials_perturbed")
+    assert fp, "层2 财务扰动证据缺失（应跑 --perturb-financials）"
+    assert set(fp) >= {"metrics", "income", "balance_sheet", "cash_flow", "shares"}
+    assert d["n_changed"] == 0

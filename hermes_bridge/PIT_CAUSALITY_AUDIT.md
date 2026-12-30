@@ -70,6 +70,7 @@ EMA/RSI 这类长记忆指标的初值不同，在 T 之前就产生了与扰动
 - 其中 5 条有效样本不足 100 行，无法判定。
 - 层 1 是模式匹配，覆盖不了「通过自定义函数间接读未来」这类写法。
 - 层 2 只扰动价量类原始输入；财务类因子的 PIT 对齐由既有回归测试（`test_quality_causal_pos_no_lookahead` 等）兜底，不在本层范围。
+- **R77 更新**：层 2 已扩到**财务输入**——`r32_pit_input_perturb.py --perturb-financials` 把 5 张财务表（metrics / income / balance_sheet / cash_flow / shares）中 `announce_date > cut` 的行数值替换为噪声（每表 ~3.4 万行），用生产管线重算 2025 面板，T 之前 **543 因子列差异 0**（`n_changed=0`）→ 财务 PIT 覆盖局限消除，⑨ 判 PASS。
 
 ## 数字自更正
 

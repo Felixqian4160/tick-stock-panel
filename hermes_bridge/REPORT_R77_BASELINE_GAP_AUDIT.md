@@ -12,7 +12,7 @@
 | `bin/verify` | 首次 **210 PASS / 1 FAIL** → 修 ruff 后 **211 PASS / 0 FAIL / 0 SKIPED** | 见 §2 |
 | `hermes_bridge` pytest | **1637 passed / 6 skipped** → 处理 skipped 后 **1649 passed / 4 skipped** | 与 R76f 一致；见 §4 |
 | backend 全量（`HB_BACKEND_TESTS=1`） | **1 failed / 5952 passed / 14 skipped**（875.65s） | 与基线一致，无新增回归 |
-| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0 | |
+| 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 → ⑨ 修复后 **PASS 25 / PASS_WITH_GAPS 7 / PARTIAL 0 / FAIL 0** | |
 | 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 26 / PASS_WITH_GAPS 6 / PARTIAL 0 / FAIL 0**（实测确认，`out/r77_acceptance.json`） | ⑦b 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
 | 验收包 | R76 版 20 项 + §14；R77 起扩到 21 项（第 21 项 PASS_WITH_GAPS 处理进度，见 §4） | |
 
@@ -29,7 +29,7 @@
 |---|---|---|---|
 | ⑦ 核心功能未破坏 | 「backend/tests 由 ⑦b 覆盖（默认未运行）」 | **已修 → PASS**（`HB_BACKEND_TESTS=1` 本轮实跑 ⑦b=PASS） | 默认不跑时仍 PASS_WITH_GAPS（设计） |
 | ⑦b TSP 核心回归 | 「本轮未运行 backend/tests」 | **已修 → PASS**（本轮实跑：1 failed / 5952 passed / 14 skipped；基线失败 1 本轮 1，**新增回归 0**） | 失败用例与基线同一条（本地 tmp 权限），未修 |
-| ⑨ 未来函数/PIT | 「层2 只扰动价量输入、财务 PIT 靠既有回归」 | **未修**（已跨 8 轮未处理 R70–R77） | 需把扰动扩展到财务输入列并重跑层2 |
+| ⑨ 未来函数/PIT | 「层2 只扰动价量输入、财务 PIT 靠既有回归」 | **已修 → PASS**（R77c）：新增 `--perturb-financials`，把 5 张财务表 `announce_date > cut` 的行数值换成噪声（每表 ~3.4 万行），生产管线重算 2025 面板 → T 之前 **543 因子列差异 0**（`n_changed=0`）；`r32_acceptance_check` ⑨ 判 PASS |
 | ㉕ R47 闭环模拟交易 | 「ST 5% 涨跌停缺口 E13」 | **未修** | 需在有 ST 标记数据上补测；当前数据无 ST 列 |
 | ㉖ R48 每日同步 | 「路径=no_change_only（真实变更适配路径未演练）」 | **未修** | 需真实上游变更触发一次 `change_path_exercised` |
 | ㉘ R50 监控门控 | 「离线误报率，非在线误报率」 | **未修** | 需在线观察窗口积累真实告警计数 |

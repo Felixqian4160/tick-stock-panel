@@ -341,12 +341,18 @@ def c9_pit_causality() -> None:
     grid_ok = bool(pairs) and not bad
 
     pit_ok = static_ok and ctl_ok and prt_ok and grid_ok
-    # ⑨ 层2 仅覆盖 109/762 因子列 → 有已知缺口，不得判 PASS
-    checkg("⑨ 未来函数/PIT", "PASS_WITH_GAPS" if pit_ok else "FAIL",
+    # R77：层2 已扩到财务输入（announce_date > cut 的行扰动）。fin_pert 存在且仍 0 差异
+    # → 覆盖局限消除 → 判 PASS；否则维持 PASS_WITH_GAPS。
+    fin_pert = prt.get("financials_perturbed")
+    fin_ok = bool(fin_pert) and prt.get("n_changed") == 0
+    fin_txt = (f"财务扰动表={len(fin_pert)} 张（announce_date>cut 行各 ~3.4 万）、差异 0"
+               if fin_ok else "层2 只扰动价量输入、财务 PIT 靠既有回归 → 覆盖局限，未验证项")
+    grade = "FAIL" if not pit_ok else ("PASS" if fin_ok else "PASS_WITH_GAPS")
+    checkg("⑨ 未来函数/PIT", grade,
            f"静态命中 0={static_ok}；基准对照 {ctl['n_changed']}/扰动 {prt['n_changed']}；"
            f"网格 {len(pairs)} 组合全 0={grid_ok}（不达标 {bad or 0}）；"
            f"覆盖 {prt['n_factors']}/543 面板因子列（全量；v0.5.3 丢的 T2 补丁已用 "
-           "t2_compat 恢复）；层2 只扰动价量输入、财务 PIT 靠既有回归 → 覆盖局限，未验证项")
+           f"t2_compat 恢复）；{fin_txt}")
 
 
 def c10_acceptance_package() -> None:

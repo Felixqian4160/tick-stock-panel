@@ -95,7 +95,7 @@
 
 - 32 项判据 **3 条 gap 未闭合**（⑦、⑦b、㉘）→ 不得宣称全绿
 - 10× 目标在当前 harness 内无解的证据（R9 收益 100× 不成立；纯多头 MDD≤15% 与年化 20% 冲突）
-- 未验证：purged CV 已做但未在 TSP 引擎内复现；Cron 未接
+- 未验证：purged CV 已做但未在 TSP 引擎内复现；Cron **不接**（用户裁定 2026-12-30 不需要自动循环，工厂为手动工具）
 - **`bin/verify` 已在 R84c 重跑**（HEAD 569ad25b）：**211 PASS / 0 FAIL / 0 SKIPED** ✓（修了 2 项：R11 ruff unused import、R16B schema golden 546→550）
 
 ## 下一步扩展路径

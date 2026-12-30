@@ -13,7 +13,7 @@
 | `hermes_bridge` pytest | **1637 passed / 6 skipped** | 与 R76f 一致 |
 | backend 全量（`HB_BACKEND_TESTS=1`） | **1 failed / 5952 passed / 14 skipped**（875.65s） | 与基线一致，无新增回归 |
 | 32 项判据（默认） | PASS 24 / PASS_WITH_GAPS 8 / PARTIAL 0 / FAIL 0 | |
-| 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 26 / PASS_WITH_GAPS 6 / PARTIAL 0 / FAIL 0** | ⑦b 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
+| 32 项判据（`HB_BACKEND_TESTS=1`） | **PASS 26 / PASS_WITH_GAPS 6 / PARTIAL 0 / FAIL 0**（实测确认，`out/r77_acceptance.json`） | ⑦b 转 PASS；⑦ 由 ⑦b=PASS 触发转 PASS |
 | 验收包 | R76 版 20 项 + §14；R77 起扩到 21 项（第 21 项 PASS_WITH_GAPS 处理进度，见 §4） | |
 
 ## 2. 本轮发现并修复的门禁缺陷

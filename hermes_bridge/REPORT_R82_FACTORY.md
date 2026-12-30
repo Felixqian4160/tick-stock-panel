@@ -12,13 +12,23 @@
 - **结果：候选 100 → 过过滤 67 → 进观察池 20**（失败原因 Top：`is_calmar<=0` 33 条）
 - 观察池头部（按 `mean(IS,部分OOS) Calmar`）：`blend70_h30_m20_equal_s1.0`（IS 0.13 / poos 4.72 / 换手 0.39）等
 
+## 1b. 列口径修正（用户指出后）
+
+- 整手可买性原本用 `close`（**复权价**，10.62）判断 → 错；应为 `raw_close`（实际价 11.81）。
+  已重建 `out/_cache_raw_close.npy`（从 `factor_values.raw_close`）并改 `r82_factory.py`。
+  字段字典原话：「单因子打分/回测用 close（复权）；盘口/涨跌停判断用 raw_close + prev_close」。
+- `_cache_ret.npy` 由 `factor_values.close`（复权）构建 → 收益口径正确，未动。
+- `_cache_amount.npy` 用 `factor_values.amount`（单位 元）→ ADTV 口径正确。
+
 ## 2. 周循环（`weekly`）
 
 - 对 `r82_search_log.jsonl` 的 **全部 100 条累计候选** 做 BH-FDR(q=0.10)（vs C00 的 OOS 日收益差 t）
-- **结果：累计候选 100 → BH 拒绝 43 → 观察池 20 → 接受 2（硬上限 ≤2/周）**
-  - `blend70_h30_m20_equal_s1.5`：t=2.97，holdout 2026 Calmar 1.04
-  - `blend60_h20_m20_equal_s1.5`：t=2.94，holdout 2026 Calmar 0.86
-- 硬上限 ≤2/周已执行（accept 截断到 2）；≤10/年未到。
+- 结果（加入 walk-forward + 相关性检查后）：**累计候选 100 → BH 拒绝 43 → 观察池 20 → 接受 0**
+  - 之前「接受 2」的 `blend70_h30_m20_equal_s1.5` / `blend60_h20_m20_equal_s1.5` 被拒：
+    与 C00 日收益相关 **0.933 / 0.925**（>0.7 冗余阈值），walk-forward 仅 **3/6** 年为正
+    （2021..2026: `[5.23,-0.8,-0.62,0.82,6.33,0.4]` / `[3.5,-0.92,-0.69,1.06,6.28,0.54]`）
+  - 周循环硬条件：holdout Calmar>0 **且** walk-forward ≥4/6 年正 **且** |corr| vs C00 <0.7
+- 硬上限 ≤2/周仍生效（本轮接受 0）。
 
 ## 3. 月循环（`monthly`）
 

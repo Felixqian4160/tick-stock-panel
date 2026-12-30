@@ -96,7 +96,7 @@ def score_variants(data: dict) -> dict[str, np.ndarray]:
     return out
 
 
-def simulate_f(ret, exposure, score, offset, hold, m_pos, weight, sticky, amount=None):
+def simulate_f(ret, exposure, score, offset, hold, m_pos, weight, sticky, amount=None, close=None):
     """带 sticky 的 cohort 模拟；返回 (日收益, 换手代理, 选中标的的 ADTV 中位, 买不起一手比例)。"""
     ny = ret.shape[0]
     acc = np.zeros(ny)
@@ -127,6 +127,11 @@ def simulate_f(ret, exposure, score, offset, hold, m_pos, weight, sticky, amount
             continue
         new = len(set(top.tolist()) - set(held))
         turns.append(new / max(1, top.size))
+        if close is not None:
+            px = close[t][top]
+            px = px[np.isfinite(px)]
+            if px.size:
+                poor.append(float((px * 100.0 > 50000.0).mean()))
         if amount is not None:
             a = amount[t][top]
             adtvs.append(float(np.nanmedian(a)) if np.isfinite(a).any() else np.nan)
@@ -226,10 +231,23 @@ def cmd_weekly() -> int:
         s, t, p = series[r["id"]]
         hc = metrics_from_daily(s[hold])["calmar"]
         hm = metrics_from_daily(s[hold])["mdd"]
-        if hc > 0:
+        # walk-forward：2021..2026 逐年 Calmar（每年掐掉前 20 日 = embargo）
+        wf = []
+        for y in range(2021, 2027):
+            m = window_mask(dates, (f"{y}-01-01", f"{y}-12-31"))
+            idx = np.flatnonzero(m)
+            if idx.size > 40:
+                m2 = np.zeros_like(m)
+                m2[idx[20:]] = True
+                wf.append(round(float(metrics_from_daily(s[m2])["calmar"]), 2))
+        # 与基线 C00 的日收益相关（冗余检查：>0.7 须评审）
+        corr = float(np.corrcoef(s[oos], base[oos])[0, 1])
+        if hc > 0 and sum(1 for c in wf if c > 0) >= 4 and abs(corr) < 0.7:
             accepted.append({"id": r["id"], "t": t, "p": p, "holdout_calmar": hc,
-                             "holdout_mdd": hm, "cfg": {k: r[k] for k in
-                                                        ("score", "hold", "m_pos", "weight", "sticky")}})
+                             "holdout_mdd": hm, "walk_forward_calmar": wf,
+                             "corr_vs_baseline": corr,
+                             "cfg": {k: r[k] for k in
+                                     ("score", "hold", "m_pos", "weight", "sticky")}})
     accepted.sort(key=lambda x: -x["t"])
     accepted = accepted[:2]          # 硬上限 ≤2/周
 
@@ -300,6 +318,7 @@ def main() -> int:
     ret, dates = data["ret"], data["dates"]
     _vol = vol_matrix(data["ret"], 60)
     amount = np.load(OUT / "_cache_amount.npy") if (OUT / "_cache_amount.npy").is_file() else None
+    close = np.load(OUT / "_cache_raw_close.npy") if (OUT / "_cache_raw_close.npy").is_file() else None
     exposure = np.minimum(causal_ladder(data["breadth"], 0.65, 0.20),
                           causal_ladder(data["mom60"], 0.00, -0.10))
     scores = score_variants(data)
@@ -317,14 +336,15 @@ def main() -> int:
     results = []
     for c in grid:
         sc = scores[c["score"]]
-        is_r, pm_r, turn, adtv = [], [], [], []
+        is_r, pm_r, turn, adtv, poor_l = [], [], [], [], []
         for off in (0, 1, 2, 3, 4):
-            d, tv, ad, _ = simulate_f(ret, exposure, sc, off, c["hold"], c["m_pos"],
-                                      c["weight"], c["sticky"], amount)
+            d, tv, ad, poor = simulate_f(ret, exposure, sc, off, c["hold"], c["m_pos"],
+                                         c["weight"], c["sticky"], amount, close)
             is_r.append(metrics_from_daily(d[is_m]))
             pm_r.append(metrics_from_daily(d[pm]))
             turn.append(tv)
             adtv.append(ad)
+            poor_l.append(poor)
         r = dict(c)
         r["id"] = f"{c['score']}_h{c['hold']}_m{c['m_pos']}_{c['weight']}_s{c['sticky']}"
         r["is_calmar"] = float(np.mean([x["calmar"] for x in is_r]))
@@ -334,6 +354,7 @@ def main() -> int:
         r["poos_mdd"] = float(np.mean([x["mdd"] for x in pm_r]))
         r["turnover"] = float(np.mean(turn))
         r["adtv_median"] = float(np.nanmedian(adtv)) if np.isfinite(adtv).any() else None
+        r["poor_lot_frac"] = float(np.mean(poor_l))
         r["score_rank"] = float(np.mean([r["is_calmar"], r["poos_calmar"]]))
         results.append(r)
 
@@ -347,6 +368,8 @@ def main() -> int:
             return "turnover>1"
         if r["adtv_median"] is not None and r["adtv_median"] < 1e7:
             return "adtv<1e7"
+        if r["poor_lot_frac"] > 0.05:
+            return "unaffordable_lot>5%"
         return None
 
     passed, failed = [], []

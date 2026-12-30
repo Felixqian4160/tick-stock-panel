@@ -251,7 +251,16 @@ def cmd_weekly() -> int:
     accepted.sort(key=lambda x: -x["t"])
     accepted = accepted[:2]          # 硬上限 ≤2/周
 
-    out = {"week_of": str(dates[-1]), "n_candidates_total": len(ps),
+    # 累计披露（goal §5.2）：累计候选数 / 累计接受数 / 拒绝率 / 季度预算用量 / 假阳性期望
+    all_cand = _load_log()
+    pool_all = json.loads((OUT / "r82_strategy_pool.json").read_text(encoding="utf-8")) \
+        if (OUT / "r82_strategy_pool.json").is_file() else []
+    cum = {"n_candidates_ever": len(all_cand), "n_accepted_ever": len(pool_all),
+           "reject_rate": round(1 - len(pool_all) / max(1, len(all_cand)), 4),
+           "budget_used_quarter": len(all_cand), "budget_total_quarter": 2500,
+           "expected_fp_at_0.10_if_all_null": round(0.10 * len(all_cand), 1),
+           "note": "累计拒绝率为常驻披露项；季度预算 2500 用尽即暂停生成，不放宽校正"}
+    out = {"week_of": str(dates[-1]), "cumulative": cum, "n_candidates_total": len(ps),
            "n_rejected_by_bh": len(rej_ids), "n_watch": len(watch),
            "n_accepted": len(accepted), "accepted": accepted,
            "bh": {"method": "BH-FDR", "q": 0.10, "n": len(pv)}}

@@ -65,3 +65,19 @@
 3. ㉖：等一次真实上游变更，或构造隔离上游变更演练 `change_path_exercised`。
 4. skipped：装 hypothesis（①）、恢复归档表（④）或补 manifest（⑤）→ 可各减 1 条 skip。
 5. 10× 目标：R77 新增的连续轴指标（vs 沪深300）显示最高连续 Calmar 0.33（H05_ind_top10）；需新预注册搜索空间，不再回头用旧 120 条。
+
+## 7. R77g —— 监控门控在线运行发现的两个真问题（2026-12-30）
+
+在线运行 r50 监控门控（手工 + 调度）后，发现两个需要记录/跟进的真实问题：
+
+1. **今日盘后管道失败（job `94240858cd`，stage=`sync_instruments`）**
+   - 根因：tickflow 免费接口 `GET https://free-api.tickflow.org/v1/exchanges/BJ/instruments?type=stock` 连续 3 次 **HTTP 503**（`get_instruments(BJ): InternalServerError`）→ `instrument_sync` 报「北交所（BJ）拉取失败，已重试 2 次，已保留原名单」→ `PipelineStageError`，job 标 failed。
+   - 影响：SH(2471)/SZ(3103) 已同步成功，后续 `sync_daily` 等阶段仍执行；`data_freshness` 实测 last_trading_date=2026-12-30、gap_days=0 → 数据未落后。
+   - 处置：TSP 核心不改；属外部数据源 503 的瞬时故障，已由监控门控 `crit pipeline_failed` 告警捕获。**待人工在数据页「立即同步」重试**。
+2. **监控门控的账户可见性盲区**
+   - 15:47 的一次在线运行记录 `n_accounts=0`、`accounts_api_ok=true`（无事件），而同一时刻 `GET /api/paper/accounts` 实际返回 4 个账户；手工重跑得到 `n_accounts=4`、5 条事件（4×cash_idle info + 1×pipeline_failed crit）。
+   - 说明「接口成功但返回空列表」时会静默当作「无账户」，与 B8 同类盲区；本轮仅记录，未改门控（改动需回归 r50 self-test + 判据 ㉘）。
+
+### ㉘ 本轮状态
+- 在线证据：心跳 `out/cron_heartbeat.jsonl` 中 `r50_monitor_gate` 已到点触发 4 次（12-27 ×2、12-28 16:00、12-29 16:01）；事件 14 行（`out/r50_events.jsonl`）。
+- 仍缺：**在线误报率**（需要「告警 → 事后是否为假」的标注与足够样本）。离线误报率（R61）不能替代 → **维持 PASS_WITH_GAPS（已跨 8 轮未处理）**。

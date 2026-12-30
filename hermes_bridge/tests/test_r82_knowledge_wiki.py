@@ -9,8 +9,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
-
 HERE = Path(__file__).resolve().parents[1]
 KDIR = HERE / "KNOWLEDGE"
 FILES = ["lessons.md", "failures.md", "factor-sources.md", "source-traits.md", "decisions.md"]

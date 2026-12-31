@@ -3278,7 +3278,7 @@
      "aliases": [
       "Git-resmom_6m"
      ],
-     "audit_status": "静态审计",
+     "audit_status": "值级审计",
      "version": "1",
      "inputs": [
       "close",
@@ -5177,7 +5177,7 @@
      "aliases": [
       "IDIO20_特质波动率20日"
      ],
-     "audit_status": "静态审计",
+     "audit_status": "值级审计",
      "version": "1",
      "inputs": [
       "close",
@@ -13589,26 +13589,6 @@
       "volume"
      ]
     },
-    "uf_gith_resmom_6m": {
-     "unit": "无量纲",
-     "adjust_basis": "复权价（同列 close）",
-     "definition": "GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] | 2026-12-13 改为分步物化: 原单表达式形式在 polars 中形成嵌套窗口(截面 over 套时序窗口), 静默返回全 null。",
-     "formula_if_derived": "mom = ctx.col(\"close\").shift(21).over(\"symbol\") / ctx.col(\"close\").shift(126).over(\"symbol\") - 1.0\nmom - mom.mean().over(\"date\")",
-     "lookback": 126,
-     "causal": true,
-     "missing_semantics": "NaN=暖机不足/无数据",
-     "aliases": [
-      "Git-resmom_6m"
-     ],
-     "audit_status": "已审计（全空列，不可用）",
-     "version": "1",
-     "null_rate": 1.0,
-     "inputs": [
-      "close",
-      "date",
-      "symbol"
-     ]
-    },
     "uf_gith_skew21_lottery": {
      "unit": "无量纲",
      "adjust_basis": "复权价（同列 close）",
@@ -15590,26 +15570,6 @@
       "high",
       "low",
       "volume"
-     ]
-    },
-    "uf_idio20": {
-     "unit": "无量纲",
-     "adjust_basis": "复权价（同列 close）",
-     "definition": "20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键",
-     "formula_if_derived": "r = ctx.col(\"close\") / ctx.col(\"close\").shift(1).over(\"symbol\") - 1\nrm = r.mean().over(\"date\")\nidio = (r - rm).rolling_std(20, min_samples=20).over(\"symbol\")\nidio",
-     "lookback": 20,
-     "causal": true,
-     "missing_semantics": "NaN=暖机不足/无数据",
-     "aliases": [
-      "IDIO20_特质波动率20日"
-     ],
-     "audit_status": "已审计（全空列，不可用）",
-     "version": "1",
-     "null_rate": 1.0,
-     "inputs": [
-      "close",
-      "date",
-      "symbol"
      ]
     },
     "uf_kst": {
@@ -21661,6 +21621,46 @@
       "net_income",
       "net_operating_cash_flow",
       "total_assets"
+     ]
+    },
+    "uf_idio20": {
+     "unit": "无量纲",
+     "adjust_basis": "复权价（同列 close）",
+     "definition": "20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键",
+     "formula_if_derived": "r = ctx.col(\"close\") / ctx.col(\"close\").shift(1).over(\"symbol\") - 1\nrm = r.mean().over(\"date\")\nidio = (r - rm).rolling_std(20, min_samples=20).over(\"symbol\")\nidio",
+     "lookback": 20,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [
+      "IDIO20_特质波动率20日"
+     ],
+     "audit_status": "已审计（全空列，不可用）",
+     "version": "1",
+     "null_rate": 1.0,
+     "inputs": [
+      "close",
+      "date",
+      "symbol"
+     ]
+    },
+    "uf_gith_resmom_6m": {
+     "unit": "无量纲",
+     "adjust_basis": "复权价（同列 close）",
+     "definition": "GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] | 2026-12-13 改为分步物化: 原单表达式形式在 polars 中形成嵌套窗口(截面 over 套时序窗口), 静默返回全 null。",
+     "formula_if_derived": "mom = ctx.col(\"close\").shift(21).over(\"symbol\") / ctx.col(\"close\").shift(126).over(\"symbol\") - 1.0\nmom - mom.mean().over(\"date\")",
+     "lookback": 126,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [
+      "Git-resmom_6m"
+     ],
+     "audit_status": "已审计（全空列，不可用）",
+     "version": "1",
+     "null_rate": 1.0,
+     "inputs": [
+      "close",
+      "date",
+      "symbol"
      ]
     }
    }

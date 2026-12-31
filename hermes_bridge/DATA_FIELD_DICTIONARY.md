@@ -359,7 +359,7 @@ rl = r.shift(1).over("symbol")
 vl = vc.shift(1).over("symbol")
 pl.rolling_corr(rl, vl, window_size=21, min_samples=21).over("symbol") | 1 | Y | NaN=暖机不足/无数据 | Git-pvcorr_21 | 值级审计 | 3 |
 | uf_gith_resmom_6m | Float64 | 无量纲 | 复权价（同列 close） | L4 侧表 | GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] \| 2026-12-13 改为分步物化: 原单表达式形式在 polars 中形成嵌套窗口(截面 over 套时序窗口), 静默返回全 null。 | mom = ctx.col("close").shift(21).over("symbol") / ctx.col("close").shift(126).over("symbol") - 1.0
-mom - mom.mean().over("date") | 126 | Y | NaN=暖机不足/无数据 | Git-resmom_6m | 静态审计 | 1 |
+mom - mom.mean().over("date") | 126 | Y | NaN=暖机不足/无数据 | Git-resmom_6m | 值级审计 | 1 |
 | uf_gith_skew21_lottery | Float64 | 无量纲 | 复权价（同列 close） | L4 侧表 | 从 factorlib 等价移植 | v_ret = (ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1.0)
 v_ret_lag = v_ret.shift(1).over("symbol")
 v_ret_lag.rolling_skew(21).over("symbol") | 21 | Y | NaN=暖机不足/无数据 | Git-skew21_lottery | 值级审计 | 1 |
@@ -557,7 +557,7 @@ hi - lo / sd | 24 | Y | NaN=暖机不足/无数据 | GTJA183 偏离和区间/波
 | uf_idio20 | Float64 | 无量纲 | 复权价（同列 close） | L4 侧表 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
 rm = r.mean().over("date")
 idio = (r - rm).rolling_std(20, min_samples=20).over("symbol")
-idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 静态审计 | 1 |
+idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 值级审计 | 1 |
 | uf_kst | Float64 | 无量纲 | 复权价（同列 close） | L4 侧表 | 自定义 因子（自动生成定义，待人工补描述）；公式：1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(clos | 1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(close, 15), 10) + 3 * ts_mean(100 * ts_delta(close, 20) / ts_delay(close, 20), 10) + 4 * ts_mean(100 * ts_delta(close, 30) / ts_delay(close, 30), 15) | 0 | Y | NaN=暖机不足/无数据 | KST 确然指标 | 未审计 | 1 |
 | uf_rank_dlogvol2 | Float64 | 无量纲 | - | L4 侧表 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(log(volume), 2)) | rank(ts_delta(log(volume), 2)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量变化排名 | 未审计 | 1 |
 | uf_rank_ocratio | Float64 | 无量纲 | 复权价（同列 close） | L4 侧表 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - open) / open) | rank((close - open) / open) | 0 | Y | NaN=暖机不足/无数据 | 中间_开收比排名 | 未审计 | 1 |
@@ -1966,8 +1966,6 @@ vc = v / v.shift(1).over("symbol") - 1
 rl = r.shift(1).over("symbol")
 vl = vc.shift(1).over("symbol")
 pl.rolling_corr(rl, vl, window_size=21, min_samples=21).over("symbol") | 1 | Y | NaN=暖机不足/无数据 | Git-pvcorr_21 | 值级审计 | 3 |
-| uf_gith_resmom_6m | Float64 | 无量纲 | 复权价（同列 close） | L4 | GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] \| 2026-12-13 改为分步物化: 原单表达式形式在 polars 中形成嵌套窗口(截面 over 套时序窗口), 静默返回全 null。 | mom = ctx.col("close").shift(21).over("symbol") / ctx.col("close").shift(126).over("symbol") - 1.0
-mom - mom.mean().over("date") | 126 | Y | NaN=暖机不足/无数据 | Git-resmom_6m | 已审计（全空列，不可用） | 1 |
 | uf_gith_skew21_lottery | Float64 | 无量纲 | 复权价（同列 close） | L4 | 从 factorlib 等价移植 | v_ret = (ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1.0)
 v_ret_lag = v_ret.shift(1).over("symbol")
 v_ret_lag.rolling_skew(21).over("symbol") | 21 | Y | NaN=暖机不足/无数据 | Git-skew21_lottery | 值级审计 | 1 |
@@ -2162,10 +2160,6 @@ hi - lo / sd | 24 | Y | NaN=暖机不足/无数据 | GTJA183 偏离和区间/波
 | uf_gtja_187 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(if_else(open <= ts_delay(open, 1), 0, max(high - open, open - ts_delay(open, 1))), 20) | ts_sum(if_else(open <= ts_delay(open, 1), 0, max(high - open, open - ts_delay(open, 1))), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_187 20日上攻量 | 未审计 | 1 |
 | uf_gtja_189 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_mean(abs(close - ts_mean(close, 6)), 6) | ts_mean(abs(close - ts_mean(close, 6)), 6) | 0 | Y | NaN=暖机不足/无数据 | GTJA_189 6日均线绝对偏差 | 未审计 | 1 |
 | uf_gtja_191 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_corr(ts_mean(volume,20), low, 5) + (high+low)/2 - close | ts_corr(ts_mean(volume,20), low, 5) + (high+low)/2 - close | 0 | Y | NaN=暖机不足/无数据 | GTJA-191 | 未审计 | 1 |
-| uf_idio20 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
-rm = r.mean().over("date")
-idio = (r - rm).rolling_std(20, min_samples=20).over("symbol")
-idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 已审计（全空列，不可用） | 1 |
 | uf_kst | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(clos | 1 * ts_mean(100 * ts_delta(close, 10) / ts_delay(close, 10), 10) + 2 * ts_mean(100 * ts_delta(close, 15) / ts_delay(close, 15), 10) + 3 * ts_mean(100 * ts_delta(close, 20) / ts_delay(close, 20), 10) + 4 * ts_mean(100 * ts_delta(close, 30) / ts_delay(close, 30), 15) | 0 | Y | NaN=暖机不足/无数据 | KST 确然指标 | 未审计 | 1 |
 | uf_rank_dlogvol2 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank(ts_delta(log(volume), 2)) | rank(ts_delta(log(volume), 2)) | 0 | Y | NaN=暖机不足/无数据 | 中间_量变化排名 | 未审计 | 1 |
 | uf_rank_ocratio | Float64 | 无量纲 | 复权价（同列 close） | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：rank((close - open) / open) | rank((close - open) / open) | 0 | Y | NaN=暖机不足/无数据 | 中间_开收比排名 | 未审计 | 1 |
@@ -3354,6 +3348,12 @@ raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 未审计 |
 | uf_val_dy | Float64 | 无量纲 | - | L4 | 股息率 dv_ratio（%） | dv_ratio | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
 | uf_fin_ocf_ratio | Float64 | 无量纲 | - | L4 | 经营现金流/营收（现金转化率，越大越好） | net_operating_cash_flow / revenue | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
 | uf_fin_accrual_inv | Float64 | 无量纲 | - | L4 | 负应计质量 = -(净利润-经营现金流)/总资产（越大越好） | -(net_income - net_operating_cash_flow) / total_assets | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
+| uf_idio20 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
+rm = r.mean().over("date")
+idio = (r - rm).rolling_std(20, min_samples=20).over("symbol")
+idio | 20 | Y | NaN=暖机不足/无数据 | IDIO20_特质波动率20日 | 已审计（全空列，不可用） | 1 |
+| uf_gith_resmom_6m | Float64 | 无量纲 | 复权价（同列 close） | L4 | GitHub resmom_6m: 个股6月残余动量 (动量-市场截面均值) [warmup ~127d] \| 2026-12-13 改为分步物化: 原单表达式形式在 polars 中形成嵌套窗口(截面 over 套时序窗口), 静默返回全 null。 | mom = ctx.col("close").shift(21).over("symbol") / ctx.col("close").shift(126).over("symbol") - 1.0
+mom - mom.mean().over("date") | 126 | Y | NaN=暖机不足/无数据 | Git-resmom_6m | 已审计（全空列，不可用） | 1 |
 
 ## factor_values_mid
 

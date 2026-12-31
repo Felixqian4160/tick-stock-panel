@@ -136,7 +136,6 @@
     "uf_gith_mom12m_jt",
     "uf_gith_overnight_intraday_spread",
     "uf_gith_pvcorr_21",
-    "uf_gith_resmom_6m",
     "uf_gith_skew21_lottery",
     "uf_gith_winner_ratio",
     "uf_gtja086",
@@ -240,7 +239,6 @@
     "uf_gtja_187",
     "uf_gtja_189",
     "uf_gtja_191",
-    "uf_idio20",
     "uf_kst",
     "uf_rank_dlogvol2",
     "uf_rank_ocratio",
@@ -554,7 +552,9 @@
     "uf_val_sp",
     "uf_val_dy",
     "uf_fin_ocf_ratio",
-    "uf_fin_accrual_inv"
+    "uf_fin_accrual_inv",
+    "uf_idio20",
+    "uf_gith_resmom_6m"
    ],
    "dtypes": {
     "symbol": "String",
@@ -690,7 +690,6 @@
     "uf_gith_mom12m_jt": "Float64",
     "uf_gith_overnight_intraday_spread": "Float64",
     "uf_gith_pvcorr_21": "Float64",
-    "uf_gith_resmom_6m": "Float64",
     "uf_gith_skew21_lottery": "Float64",
     "uf_gith_winner_ratio": "Float64",
     "uf_gtja086": "Float64",
@@ -794,7 +793,6 @@
     "uf_gtja_187": "Float64",
     "uf_gtja_189": "Float64",
     "uf_gtja_191": "Float64",
-    "uf_idio20": "Float64",
     "uf_kst": "Float64",
     "uf_rank_dlogvol2": "Float64",
     "uf_rank_ocratio": "Float64",
@@ -1108,7 +1106,9 @@
     "uf_val_sp": "Float64",
     "uf_val_dy": "Float64",
     "uf_fin_ocf_ratio": "Float64",
-    "uf_fin_accrual_inv": "Float64"
+    "uf_fin_accrual_inv": "Float64",
+    "uf_idio20": "Float64",
+    "uf_gith_resmom_6m": "Float64"
    },
    "n_cols": 552
   },

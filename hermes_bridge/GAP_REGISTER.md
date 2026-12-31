@@ -23,7 +23,9 @@
 | GAP-D14 | `kline_daily_raw` 最新分区停在 **2026-12-14**（4115 分区），而 `kline_daily` 到 **2026-12-30**（4127 分区）—— 落后 12 个交易日 | 实测（R96） | 源站原样层不是最新 | P2 | 否 | **已修（R97）**：`scripts/r97b_backfill_raw.py` 用现有 Tushare 凭据回补 12 个交易日（2026-12-15..12-30），raw 12-30 close 与 kline_daily 逐位一致（max diff 0.0）；根因=`set_raw_sink` 无调用点（raw 层为一次性快照）|
 | GAP-D15 | `data/adj_factor/all.parquet` 只到 **2026-12-14**（4116 个日期 vs kline_daily 4127） | R97 实测 + R98 根因：12-15 后的 74 行 `date` 列为 null（`_align_adj_factor_frame` 丢列） | 除权因子层读 `date` 的消费者漏行 | P2 | 否 | **已修（R98）**：`scripts/r98_fix_adj_date.py` 回填 `date`←`trade_date`（旧行 100% 满足），date null 74→0；freshness 7/9→**8/9**；**根因在上游 `kline_sync._align_adj_factor_frame` 丢 date/adj_factor 列，未改 backend，需上游修** |
 | GAP-D16 | adj_factor 新行 `adj_factor`（源站累积因子）列 74 个 null（R98 回填 date 后仍 null） | `all.parquet` null_count | 累积因子列不完整 | P2 | 否 | 未臆造；待上游修 |
-| GAP-T7 | `uf_gith_resmom_6m` / `uf_idio20` 两列 **所有年份 non-null 率 0.0**（2023–2026 实测），但有公式 | `factor_values` 实测 | 面板含 2 个全空列 | P1 | 否 | 待查（rolling_std / shift 公式产出全空）|
+| GAP-T7 | `uf_gith_resmom_6m` / `uf_idio20` 两列 **所有年份 non-null 率 0.0**（2023–2026 实测），但有公式 | `factor_values` 实测 + 定义 description（嵌套窗口静默全 null） | 面板含 2 个全空列 | P1 | 否 | **已修（R99）**：`scripts/r99_fill_null_factors.py` 按公式原样 polars 计算回填 17 年（跨年暖机），2025 非空 idio20 192,456 / resmom 183,660；eval_v1 重跑后 idio20 IC −0.0876/−0.0657/−0.0929、resmom +0.0090/−0.0255/−0.0165 |
+| GAP-D17 | 上游缺陷会持续复现：日常管道重跑后新同步的除权事件行 `date` 又为 null（R98 回填被覆盖，12-30 4 行 + 12-31 2 行） | `all.parquet` date null_count 6→0（R99 再补） | 每天新行都要再补 | P1 | 否 | 需上游修 `kline_sync._align_adj_factor_frame`（丢 date/adj_factor 列）|
+| GAP-E7 | `verify_panel_freshness.py` check 5 阈值过期：`len(uf) > 500` 而实际 440 列（`all_null` 已 []） | 检查输出 uf=440 | 检查永远 FAIL | P2 | 否 | 未改（避免改判据制造通过），如实报告 |
 
 ## B. 翻译层缺口
 

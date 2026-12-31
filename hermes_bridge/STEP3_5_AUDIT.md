@@ -45,7 +45,18 @@
 
 ## 4. 本轮新增/修改文件清单与 git 状态
 
-（见本轮末尾汇报；写入时 `git status` 在 commit 后为干净）
+| 文件 | 状态 |
+|---|---|
+| `STEP3_5_AUDIT.md` | 新增 |
+| `ONLINE_FALSE_POSITIVE_CRITERIA.md` | 新增（D2） |
+| `PREREG_D1_TRANSLATION_DRAFT.md` | 新增（D1 草案） |
+| `GAP_REGISTER.md` | 修改（仅 GAP-E1 行） |
+| `scripts/wiki_build.py` | 修改（索引 +3 个新 md） |
+| `scripts/r87_cross_asset.py` / `r89b_sentiment_gate.py` / `r90_inventory_gen.py` | 修改（ruff 修复） |
+| `out/r90_verify_621dabc6.json` / `out/r90_pytest_621dabc6.json` | 新增（out/ 被 gitignore，不跟踪） |
+| `wiki/*` | 重建（166 源 md） |
+
+git 状态：提交后工作区干净（见本轮末尾汇报）。
 
 ## 5. 与本轮任务的关系
 

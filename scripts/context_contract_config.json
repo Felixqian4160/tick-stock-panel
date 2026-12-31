@@ -302,7 +302,9 @@
         "frontend/src/pages/settings/Keys.tsx",
         "frontend/src/components/EndpointTestDialog.tsx",
         "frontend/src/pages/Onboarding.tsx",
-        "frontend/src/pages/settings/Monitoring.tsx"
+        "frontend/src/pages/settings/Monitoring.tsx",
+        "frontend/src/pages/settings/AI.tsx",
+        "frontend/src/pages/settings/AI.test.tsx"
       ],
       "allow_reasons": [
         "DataSources.tsx 是 TickFlow 数据源/账户配置屏：承载 Key 配置与能力-档位适配表，本身就是 TickFlow 专属配置界面。",
@@ -311,7 +313,7 @@
       ],
       "enforce": true,
       "hint": "tier wording is allowed only in the TickFlow-exclusive account/key/endpoint screens listed in allow_paths (CONTRIBUTING §4). General UI must use capability wording (能否提供该数据/功能); guide users to 数据源设置 instead of naming a tier.",
-      "allow_paths_note": "上游既有违规（origin/main 同样存在），边界不改 TSP 核心 → allowlist + 披露"
+      "allow_paths_note": "上游既有违规（origin/main 同样存在），边界不改 TSP 核心 → allowlist + 披露 | R118/I②: 上游新增 AI.tsx / AI.test.tsx 的「套餐」措辞 (origin/main 自身即违规) → allow_paths 放行，边界不改 TSP 前端 (B②)。"
     },
     {
       "name": "TickFlow subscription wording (档位) in general UI",

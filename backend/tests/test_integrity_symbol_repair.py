@@ -11,7 +11,9 @@ import pytest
 from app.market_time import CN_TZ
 from app.services import data_integrity
 
-TODAY = datetime.now(CN_TZ).date()
+# R118/H①：冻结 TODAY 为非交易日（2027-01-01）——本文件用 TODAY 同时做「写分区」与「扫描期望」，
+# 当 TODAY 恰为交易日时二者错位（写 day-1、扫 today）→ 日期敏感偶发失败。
+TODAY = date(2027, 1, 1)
 
 
 def _ts_ms(day: date, t: time) -> int:

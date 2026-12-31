@@ -237,6 +237,8 @@ PAGES: dict[str, dict] = {
             "ROUND_R98.md",
             "ROUND_R99.md",
             "ROUND_R101.md",
+            "PREREG_R104_PEAD.md",
+            "ACCEPTANCE_PACKAGE_R103.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

@@ -43,7 +43,12 @@ def main() -> int:
     a = ap.parse_args()
     f = FV / "2026.parquet"
     df = pl.read_parquet(f)
-    old_cols = [c for c in df.columns if c not in VAL_COLS + FIN_COLS + NULL_COLS]
+    # 幂等：目标列已存在时先 drop（否则 join 会产生 _right 重复列）
+    target = VAL_COLS + FIN_COLS + NULL_COLS
+    drop_now = [c for c in df.columns if c in target or (c.endswith("_right") and c[:-6] in target)]
+    if drop_now:
+        df = df.drop(drop_now)
+    old_cols = [c for c in df.columns if c not in target]
     before = df.select(old_cols).hash_rows().sum()
     print("before cols", len(df.columns))
 
@@ -73,7 +78,8 @@ def main() -> int:
     prev = pl.read_parquet(FV / "2025.parquet", columns=["symbol", "date", "close"])
     calc = r99.compute([prev, j.select(["symbol", "date", "close"])])
     calc = calc.filter(pl.col("date").is_in(j["date"].unique()))
-    j = j.drop(NULL_COLS).join(calc, on=["symbol", "date"], how="left", maintain_order="left")
+    j = j.drop([c for c in NULL_COLS if c in j.columns]).join(
+        calc, on=["symbol", "date"], how="left", maintain_order="left")
 
     if j.height != df.height:
         raise SystemExit(f"行数变了 {j.height} vs {df.height}")

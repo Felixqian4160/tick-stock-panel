@@ -3342,12 +3342,12 @@ raw | 0 | Y | NaN=暖机不足/无数据 | A2-alpha005_v2 (修复) | 未审计 |
 | uf_gtja_055 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | ts_sum(16 * uf_mid_num137 / uf_mid_denom_55 * if_else(uf_mid_abshc > uf_mid_abslc, uf_mid_abshc, uf_mid_abslc), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_055 波动加速TR20 | 未审计 | 1 |
 | uf_gtja_090 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：-1 * rank(uf_mid_corr_wv5) | -1 * rank(uf_mid_corr_wv5) | 0 | Y | NaN=暖机不足/无数据 | GTJA_090 负量价相关排名 | 未审计 | 1 |
 | uf_gtja_181 | Float64 | 无量纲 | - | L4 | 自定义 因子（自动生成定义，待人工补描述）；公式：ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3 | ts_sum(uf_mid_181_ret - ts_mean(uf_mid_181_ret, 20) - power(uf_mid_181_bcent, 2), 20) / ts_sum(power(uf_mid_181_bcent, 3), 20) | 0 | Y | NaN=暖机不足/无数据 | GTJA_181 市场条件偏度 | 未审计 | 1 |
-| uf_val_ep | Float64 | 无量纲 | - | L4 | 1/pe_ttm（市盈率倒数，越便宜越大） | 1 / pe_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
-| uf_val_bp | Float64 | 无量纲 | - | L4 | 1/pb（市净率倒数，越便宜越大） | 1 / pb | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
-| uf_val_sp | Float64 | 无量纲 | - | L4 | 1/ps_ttm（市销率倒数，越便宜越大） | 1 / ps_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
-| uf_val_dy | Float64 | 无量纲 | - | L4 | 股息率 dv_ratio（%） | dv_ratio | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
-| uf_fin_ocf_ratio | Float64 | 无量纲 | - | L4 | 经营现金流/营收（现金转化率，越大越好） | net_operating_cash_flow / revenue | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
-| uf_fin_accrual_inv | Float64 | 无量纲 | - | L4 | 负应计质量 = -(净利润-经营现金流)/总资产（越大越好） | -(net_income - net_operating_cash_flow) / total_assets | 0 | Y | NaN=暖机不足/无数据 |  | 值级审计 | 1 |
+| uf_val_ep | Float64 | 无量纲 | - | L4 | 1/pe_ttm（市盈率倒数，越便宜越大） | 1 / pe_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 未审计 | 1 |
+| uf_val_bp | Float64 | 无量纲 | - | L4 | 1/pb（市净率倒数，越便宜越大） | 1 / pb | 0 | Y | NaN=暖机不足/无数据 |  | 未审计 | 1 |
+| uf_val_sp | Float64 | 无量纲 | - | L4 | 1/ps_ttm（市销率倒数，越便宜越大） | 1 / ps_ttm | 0 | Y | NaN=暖机不足/无数据 |  | 未审计 | 1 |
+| uf_val_dy | Float64 | 无量纲 | - | L4 | 股息率 dv_ratio（%） | dv_ratio | 0 | Y | NaN=暖机不足/无数据 |  | 未审计 | 1 |
+| uf_fin_ocf_ratio | Float64 | 无量纲 | - | L4 | 经营现金流/营收（现金转化率，越大越好） | net_operating_cash_flow / revenue | 0 | Y | NaN=暖机不足/无数据 |  | 未审计 | 1 |
+| uf_fin_accrual_inv | Float64 | 无量纲 | - | L4 | 负应计质量 = -(净利润-经营现金流)/总资产（越大越好） | -(net_income - net_operating_cash_flow) / total_assets | 0 | Y | NaN=暖机不足/无数据 |  | 未审计 | 1 |
 | uf_idio20 | Float64 | 无量纲 | 复权价（同列 close） | L4 | 20日特质波动率=std(r-rm,20), rm=当日横截面等权市场收益. 复现旧策略V17排序键 | r = ctx.col("close") / ctx.col("close").shift(1).over("symbol") - 1
 rm = r.mean().over("date")
 idio = (r - rm).rolling_std(20, min_samples=20).over("symbol")

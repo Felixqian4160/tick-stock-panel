@@ -122,7 +122,7 @@
 | 11 | 未达标/帕累托/扩展 | 有 | `ACCEPTANCE_PACKAGE_R84.md` §11；`REPORT_R86_TENX_REACHABILITY.md` |
 | 12 | 未验证及 gap | 有 | `ACCEPTANCE_PACKAGE_R84.md` §12；`GAP_REGISTER.md` |
 | 13 | TSP 前端及 8 视图 | 有 | `out/r76_panel_evidence.json`（all_ok True）；面板 106 行（R111 重发） |
-| 14 | 每日同步双路径 | 有 | `out/r48_sync_latest.json`（behind 65；㉖ 临时 GAPS，见 §2.1） |
+| 14 | 每日同步双路径 | 有 | `out/r48_sync_latest.json`（behind 65；㉖ 临时 GAPS，见 §2.1）+ **合入演练实证见 §5.1**（R116 无冲突、3 failed；R118 加 allow_paths 后 1 failed/23 passed） |
 | 15 | 闭环模拟及时间锁 | 有 | `out/r47_paper_loop_v2.json` |
 | 16 | 实时监控 | 有（在线误报率未测） | cron `4b156a58f18f`；㉘ 见 §3.5 |
 | 17 | Hermes 数据源 | 有 | `out/r77f_fuyao_real_fetch.json`（12/12） |
@@ -184,13 +184,15 @@
 | 3 | R112 与 R86 推导 | **已补**：§4 第 2–3 条明写「R112 标准化路径未进高 Calmar 候选区间 → R86 推导不变」 |
 | 4 | wiki 失败案例 130/188 口径 | **已补**：§4 第 7 条给判定标准一句话（主题页 `experiments`/`stop-and-plan` 归失败案例 = 策略层 OOS Calmar 未超基线的记录；粗分类，非逐条） |
 
-### 5.3 本轮新增待决（R116/R117 之后）
+### 5.3 本轮新增待决（**已定**：H① I②+③ J②）
 
-| # | 事项 | 选项 |
-|---|---|---|
-| **H** | **日期敏感偶发测试**（`test_integrity_symbol_repair::test_targeted_repair_passes_defect_symbols_and_selfheals`） | ① 批准改 `backend/tests`（注入时钟/冻结日期）让它确定化 ｜② 保持现状记偶发 |
-| **I** | **G② 演练发现**：上游 frontend `AI.tsx` / `AI.test.tsx` 出现「套餐」措辞，违反 context contract C5 → 合入时会新增 2 条 failed | ① 合入前改上游文案（需允许改 TSP 前端）｜② 更新 allow_paths ｜③ 暂不合入（维持 ㉖ 临时 GAPS） |
-| **J** | **10× 新方向**（R117 mid 因子也失败；已试路径 0 命中） | ① 你指定方向 ｜② 我按「未开采数据」继续提（如 factor_values 的 `consecutive_limit_ups` 类事件字段）｜③ 暂停研究 |
+| # | 事项 | 你的决定 | 本轮执行 |
+|---|---|---|---|
+| **H** | 日期敏感偶发测试 | **①** 批准改 `backend/tests`（注入时钟/冻结日期）——**附边界豁免**：「测试代码修复（非产品代码）属于允许范围」 | `tests/test_integrity_symbol_repair.py` 的 `TODAY = date(2027,1,1)`（非交易日）冻结 → 10 passed；根因 = TODAY 为交易日时「写 day-1 / 扫 today」错位 |
+| **I** | 演练发现 2 条 contract 失败（上游 `AI.tsx` / `AI.test.tsx` 的「套餐」） | **②+③**：更新 allow_paths + 暂不合入 | allow_paths 加 `frontend/src/pages/settings/AI.tsx`、`AI.test.tsx`（`scripts/context_contract_config.json`）→ 演练重做 **1 failed / 23 passed**（3 failed→1 failed，只剩既有 tmp 权限）；**未合 main** |
+| **J** | 10× 新方向 | **②** 我按「未开采数据」继续提，**每次先给预注册草案** | 下一步候选：`consecutive_limit_ups` 类事件字段（先写 PREREG 再跑） |
+
+> **B② 边界豁免（你本轮加）**：「**测试代码修复（非产品代码）属于允许范围**」→ H① 改 `backend/tests` 与 I② 改 `scripts/context_contract_config.json`（契约测试配置，非产品代码）均在允许范围内；TSP 产品代码（backend/app、frontend/src）零改动。
 
 ## 6. 未闭合缺口
 

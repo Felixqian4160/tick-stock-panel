@@ -27,6 +27,8 @@
 
 ## 3. harness 策略层（6 个去重后）
 
+> **第 7 个（`mid_042_div`）为何未进 harness**：它与 `mid_042_num` 的 **Spearman = 0.9999997**（数值不同但秩完全同序，属单调变换的同一因子，三段 IC 逐位相同）→ **按重复对去重**，只保留 `mid_042_num`。
+
 口径同 C00：rank 百分位、invvol、m_pos=50、hold=20、5 offset、双闸门、成本 0.0014。
 
 | factor | IS CAGR / Calmar | OOS CAGR / Calmar | OOS MDD |
@@ -46,6 +48,13 @@
 - 再次印证「**因子层 IC 正 ≠ 策略层有效**」
 - **不改变 R86 上限推导**（R117 变体 Calmar ≤ 1.08，未进入高 Calmar 候选区间）
 - 未入面板、未改 schema
+
+## 4.1 委派说明（P1-b）
+
+R117 的两步（IC 扫描 / harness）**按 goal 第 9 节标准理论上可委派 Flash**（脚本自包含、验收命令明确）。
+**本轮未委派的具体原因**：harness 依赖主仓 `out/` 下**未入库的缓存**（`_cache_ret.npy` / `_cache_symbols.npy` / `_cache_dates.npy` 等，被 `.gitignore` 排除，子代理拿不到）与既有 C00 基线数字（`out/r52_*`），
+委派需先把缓存与口径合同打包复制给子代理，成本高于主代理直接跑（IC 扫描 3 分钟、harness 6 分钟）。
+**下轮计划**：把「缓存打包 + 口径合同」做成一个可委派的入口（`scripts/r119_delegate_pack.py`），之后 R11x 研究类任务委派 Flash 执行、Pro 复核。
 
 ## 5. 复现
 

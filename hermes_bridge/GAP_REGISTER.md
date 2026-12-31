@@ -1,0 +1,76 @@
+# GAP_REGISTER — 缺口登记（R90 Step3，只读盘点）
+
+> 分类：数据源层 / 翻译层 / PIT / 面板 / 证据。每条：编号、描述、证据、影响、优先级、是否需决策、建议。
+> **不替用户做 D1–D6 选择**；只列选项与建议。
+
+## A. 数据源层缺口
+
+| 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
+|---|---|---|---|---:|---|---|
+| GAP-D1 | `daily_basic` 仅 2019–2026（8 年），2010–2018 缺 → `uf_val_*` 早年 NaN | `data/research/r35_daily_basic` year=2019..2026 | 价值因子回测只剩 2019+ | P1 | 否 | 记录为覆盖局限；回溯成本未评估 |
+| GAP-D2 | `kline_etf_daily` 仅 2025-08-04 起（337 分区），且 etf-sync `allow_network=false` | `data/kline_etf_daily` | 跨资产只能用 Tushare fund_daily（R87 已用） | P2 | 否 | 维持 |
+| GAP-D3 | `fund_basic` 未落库（3084 行，实测可取） | 实测返回 25 列 | ETF 名录只能手写 | P2 | 否 | 需要时再拉 |
+| GAP-D4 | `kline_index_daily` 仅 2019-05-06 起（1861 分区） | `data/kline_index_daily` | 早期基准不可比 | P2 | 否 | `POST /api/index/sync_daily?days=2800` 已用过 |
+| GAP-D5 | 申万行业 `r42_sw_l1` **无退出历史**（out_date 全空） | `data/research/r42_sw_l1/_manifest.json` | 行业中性化、行业权重上限受限 | P2 | 否 | 记录 |
+| GAP-D6 | `financials_shares` 无真实披露日（period_end 近似） | 财务表 PIT 精度列 | 股本 PIT 近似 | P1 | 否 | 标注局限 |
+| GAP-D7 | `instruments` 单一 as_of 快照（无历史名录） | `instruments.parquet` 13 列 | 名单 PIT 只能靠 `universe_pit` | P1 | 否 | 维持（universe_pit 有 203 快照） |
+| GAP-D8 | `moneyflow` 可用但**用户已裁定属伪 alpha（不继续尝试）** | 2026-10-14 用户判定 | 不可用 | — | 否 | 黑名单，不测 |
+| GAP-D9 | `top_list` 可用未落库（96 行/日） | 实测 | 龙虎榜未落库 | P2 | 否 | 已测无增量 |
+| GAP-D10 | `limit_list_d` **无权限** | 实测报无权限 | 涨跌停明细缺失 | P1 | 否 | **不申请** |
+| GAP-D11 | 分钟线 **无权限（Pro+）**，minute 库 0 分区 | `POST /api/kline/sync_minute` 403 | 分钟级路线阻塞 | P1 | 否 | **不申请** |
+| GAP-D12 | `pro.dividend` 限频（每小时 1 次） | 本地推导 pre_close 跳变比 | 复权推导 | P2 | 否 | 维持 |
+| GAP-D13 | 北向资金 **源已停** | Tushare 停该数据 | 北向不可做 | P2 | 否 | 无 |
+
+## B. 翻译层缺口
+
+| 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
+|---|---|---|---|---:|---|---|
+| GAP-T1 | `kline_daily_enriched`(15 列) / `kline_daily_raw`(11 列) 未进面板 | `step1_stats.json` | 候选因子未翻译 | P2 | 否 | 另立预注册 |
+| GAP-T2 | 财务五表现有 11/9/16/16/4 列 → 只有 7 个进面板 | `FACTOR_PANORAMA_COVERAGE.md` | 基本面覆盖少 | P1 | 否 | 逐因子过三段 IC 门槛 |
+| GAP-T3 | 暖机只有 1 年，长回看因子首段缺 | `PIT_AUDIT_R16B.md` | 首段 IC 不稳 | P1 | 否 | 记录 |
+| GAP-T4 | 6 条 `uf_*` alias 物理列仍在面板（数值等价） | `r85_alias_audit.json` | 冗余列 | P2 | **D4** | A 保持 / B 另立预注册移除 |
+| GAP-T5 | `uf_val_*` 4 因子只有 2019+ 有源 | R80 + r35_daily_basic 覆盖 | 2010–2018 NaN | P1 | 否 | 记录 |
+| GAP-T6 | 行业字段不在面板 → 行业中性化不可做 | `r42_sw_l1` | 行业类研究受限 | P2 | 否 | 记录 |
+
+## C. PIT 缺口
+
+| 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
+|---|---|---|---|---:|---|---|
+| GAP-P1 | `financials_shares` PIT 精度 = `period_end` 近似 | field_definitions `pit_precision` | 股本对齐偏差 | P1 | 否 | 维持 |
+| GAP-P2 | `instruments` 无历史（单一快照） | 13 列 as_of | 历史名单不可用 | P1 | 否 | 用 `universe_pit` |
+| GAP-P3 | `namechange` 时间轴是外部落库（`data/research/st_history.parquet`）非 TSP 主表 | 8202 行 / 5092 标的 | ST 掩码依赖外部文件 | P2 | 否 | 维持 |
+| GAP-P4 | 1 年暖机导致「暖机内因子的 PIT 成立性」未单独审计 | PIT_AUDIT_R16B | 边界 | P2 | 否 | 记录 |
+
+## D. 面板缺口
+
+| 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
+|---|---|---|---|---:|---|---|---|
+| GAP-B1 | 面板 550 列 vs 定义 766 → 216 定义不在面板列 | `step1_stats` / registry | 定义与列不一一对应 | P1 | 否 | 已在 R16 记录（alias + 未入面板） |
+| GAP-B2 | 6 条 alias 物理列仍在（同 GAP-T4） | `r85_alias_audit.json` | 冗余 | P2 | **D4** | 同上 |
+| GAP-B3 | `factor_values_mid` 101 列（中间量） | 17 年 | 中间量口径 | P2 | 否 | 记录 |
+| GAP-B4 | `ext_data` 只有 4 张活跃表（dyn_ic_score / ext_gn_ths / ext_hy_ths / ext_auction_scan） | step1_stats | 扩展表少 | P2 | 否 | 记录 |
+| GAP-B5 | 面板只有 2019–2026 有 `uf_val_*`（同 GAP-T5） | — | — | P1 | 否 | 记录 |
+
+## E. 证据缺口
+
+| 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
+|---|---|---|---|---:|---|---|
+| GAP-E1 | **`bin/verify` 证据在 HEAD `569ad25b` 重跑，当前 HEAD `213fa623` → 不一致** | `out/r76_gate.json` head 字段 | 门禁快照不是当前 HEAD | **P0** | **D5** | A 接受快照偏差 / B 当前 HEAD 重跑 |
+| GAP-E2 | skipped 4 条**未逐条列原因**（2 条 mcp 日期漂移 / 1 条 ext 归档分区 / 1 条 flaky） | pytest 输出 | 无法逐条判定 | P1 | 否 | 下一步补 |
+| GAP-E3 | 判据 ㉘ 在线误报率**已跨 8 轮未处理** | `out/r83_acceptance.json` | 唯一 PASS_WITH_GAPS | P1 | **D2** | A 等窗口 / B 定可测口径 / C 标局限 |
+| GAP-E4 | HTML 摘要**缺 R86 扩展路径、skipped 原因、uf_val_size 撤列、R79/R84 自更正、字段字典、eval_v1、PR/HEAD** | 见 STEP0_DELTA_NOTES.md | 阅读版不完整 | P1 | 否 | 以 md 为准 |
+| GAP-E5 | `bin/verify` 当前 HEAD 未重跑（本轮禁止） | — | 见 GAP-E1 | P0 | **D5** | 同 E1 |
+| GAP-E6 | 13 alias 面板列未清（同 GAP-T4） | — | — | P2 | **D4** | 同 T4 |
+
+## F. 需决策汇总（不替你选）
+
+| 编号 | 决策 | 选项 |
+|---|---|---|
+| **D1** | 10× 阶段怎么走 | A 接受「已试路径未达标」收口 / B 现有源再开方向 / C 降频等新数据 |
+| **D2** | ㉘ 在线误报率 | A 等观察窗口 / B 我定可测口径 / C 标为已知局限 |
+| **D3** | PR #1（OPEN，head 213fa623） | A 保持 OPEN / B 合并 / C 关闭重开 |
+| **D4** | 6 条 uf_* alias 物理列 | A 保持 / B 另立预注册移除（改 schema） |
+| **D5** | 默认口径是否跑 backend 全量 | A 保持 / B 接进默认（verify 慢 ~15 分钟） |
+| **D6** | 工厂手动工具 | A 是 / B 归档删脚本 |
+
+**P0 只有一条**：GAP-E1（verify 证据 HEAD 不一致）。

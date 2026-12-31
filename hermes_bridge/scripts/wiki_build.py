@@ -215,6 +215,7 @@ PAGES: dict[str, dict] = {
             "REPORT_R87_CROSS_ASSET.md",
             "REPORT_R88_MAINLINE_LEADER.md",
             "REPORT_R89_SENTIMENT_REGIME.md",
+            "REPORT_SUMMARY_R77_R89.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

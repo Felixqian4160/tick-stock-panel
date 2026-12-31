@@ -1027,14 +1027,17 @@ def c26_r48_sync() -> None:
     # 回退点 eb4007a0）+ R73 两条失败分支 PASS。daily 脚本自身最新一次仍是 behind=0
     # （上游无新提交，世界状态而非代码缺陷）→ 有实质证据即判 PASS，但如实标注来源。
     change_path_ok = bool(iso_ok and (iso or {}).get("merged") and r73_ok)
-    grade = "PASS" if (ok and change_path_ok) else ("PASS_WITH_GAPS" if ok else "FAIL")
+    # R111（用户 2026-12-31 口径）：㉖ 判「双路径都演练」→ behind≠0 且未合入未演练时须临时 PASS_WITH_GAPS
+    pending_upstream = (d.get("n_behind") or 0) != 0
+    grade = "PASS" if (ok and change_path_ok and not pending_upstream) else ("PASS_WITH_GAPS" if ok else "FAIL")
     checkg("㉖ R48 每日同步", grade,
            f"不自动合并={never_merge} / 理由={has_reason} / 契约测试rc={ct.get('rc')} / "
            f"字段存在={fields_ok}（impact={d.get('impact')} breaking={d.get('breaking_candidates')}） / "
            f"日志行={log_ok} / 上游 {d.get('upstream_head')} behind={d.get('n_behind')} / "
            f"路径={path_mark}（变更→影响评估→契约 已演练；{iso_txt}；"
            f"cron 已注册并实测触发，{auto_txt}）{r73_txt} / "
-           f"变更适配证据=R56 已合入且 R73 通过 {change_path_ok}（daily 脚本自身最近一次 behind=0）")
+           f"变更适配证据=R56 已合入且 R73 通过 {change_path_ok} / "
+           f"behind≠0 待合入={pending_upstream}（R111 口径：behind≠0 且未合入未演练 → 临时 PASS_WITH_GAPS）")
 
 
 def _ext_rows_total(tid: str, cols: str | None = None) -> tuple[int, list[dict]]:

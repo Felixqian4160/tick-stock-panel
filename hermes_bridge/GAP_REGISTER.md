@@ -56,8 +56,8 @@
 | 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
 |---|---|---|---|---:|---|---|
 | GAP-E1 | **`bin/verify` 证据在 HEAD `569ad25b` 重跑，当前 HEAD `213fa623` → 不一致** | `out/r76_gate.json` head 字段 | 门禁快照不是当前 HEAD | **P0** | **D5** | **已复核（2026-12-31）**：在 HEAD `621dabc6` 重跑 `bin/verify` → **211 PASS / 0 FAIL / 0 SKIPED（rc=0）**；`hermes_bridge` pytest → **1664 passed / 4 skipped**。与旧证据 `569ad25b`（211/0/0）**一致**；中间 HEAD `213fa623` 一次运行曾 209/2 FAIL（自伤：新增 md 未挂 wiki 索引 + ruff 11 错），补齐索引与 ruff 后已绿。证据 `out/r90_verify_621dabc6.json`、`out/r90_pytest_621dabc6.json`。backend 全量 **未跑**（D5 只授权 verify+pytest）。默认口径仍 **29/3**、`HB_BACKEND_TESTS=1` 仍 **31/1**。 |
-| GAP-E2 | skipped 4 条**未逐条列原因**（2 条 mcp 日期漂移 / 1 条 ext 归档分区 / 1 条 flaky） | pytest 输出 | 无法逐条判定 | P1 | 否 | 下一步补 |
-| GAP-E3 | 判据 ㉘ 在线误报率**已跨 8 轮未处理** | `out/r83_acceptance.json` | 唯一 PASS_WITH_GAPS | P1 | **D2** | A 等窗口 / B 定可测口径 / C 标局限 |
+| GAP-E2 | skipped 4 条**未逐条列原因**（2 条 mcp 日期漂移 / 1 条 ext 归档分区 / 1 条 flaky） | pytest 输出 | 无法逐条判定 | P1 | 否 | **已补（R95）**：4 条已逐条列名 —— `test_integration_mcp.py:227` / `:253`（实盘信号随日期漂移）、`test_r13_invariants.py:172`（缺 ext 分区）、`test_r54_core_regression.py:95`（基线未声明偶发集）；本轮未新增 skipped |
+| GAP-E3 | 判据 ㉘ 在线误报率**已跨 9 轮未处理** | `out/r83_acceptance.json` | 唯一 PASS_WITH_GAPS | P1 | **D2** | A 等窗口 / B 定可测口径 / C 标局限 → 2026-12-31 已选 **B**（`ONLINE_FALSE_POSITIVE_CRITERIA.md`）|
 | GAP-E4 | HTML 摘要**缺 R86 扩展路径、skipped 原因、uf_val_size 撤列、R79/R84 自更正、字段字典、eval_v1、PR/HEAD** | 见 STEP0_DELTA_NOTES.md | 阅读版不完整 | P1 | 否 | 以 md 为准 |
 | GAP-E5 | `bin/verify` 当前 HEAD 未重跑（本轮禁止） | — | 见 GAP-E1 | P0 | **D5** | 同 E1 |
 | GAP-E6 | 13 alias 面板列未清（同 GAP-T4） | — | — | P2 | **D4** | 同 T4 |

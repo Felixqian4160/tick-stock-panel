@@ -21,7 +21,9 @@
 | GAP-D12 | `pro.dividend` 限频（每小时 1 次） | 本地推导 pre_close 跳变比 | 复权推导 | P2 | 否 | 维持 |
 | GAP-D13 | 北向资金 **源已停** | Tushare 停该数据 | 北向不可做 | P2 | 否 | 无 |
 | GAP-D14 | `kline_daily_raw` 最新分区停在 **2026-12-14**（4115 分区），而 `kline_daily` 到 **2026-12-30**（4127 分区）—— 落后 12 个交易日 | 实测（R96） | 源站原样层不是最新 | P2 | 否 | **已修（R97）**：`scripts/r97b_backfill_raw.py` 用现有 Tushare 凭据回补 12 个交易日（2026-12-15..12-30），raw 12-30 close 与 kline_daily 逐位一致（max diff 0.0）；根因=`set_raw_sink` 无调用点（raw 层为一次性快照）|
-| GAP-D15 | `data/adj_factor/all.parquet` 只到 **2026-12-14**（4116 个日期 vs kline_daily 4127） | `verify_panel_freshness.py` check 2 → adj_factor_max=2026-12-14, expect=2026-12-30 | 除权因子层停在 12-14 | P2 | 否 | 管道 `sync_adj` 有跑（日志 "no new factors"），原因待查；回补涉及 ex_factor 复权推导，**未动**（需单独预注册）|
+| GAP-D15 | `data/adj_factor/all.parquet` 只到 **2026-12-14**（4116 个日期 vs kline_daily 4127） | R97 实测 + R98 根因：12-15 后的 74 行 `date` 列为 null（`_align_adj_factor_frame` 丢列） | 除权因子层读 `date` 的消费者漏行 | P2 | 否 | **已修（R98）**：`scripts/r98_fix_adj_date.py` 回填 `date`←`trade_date`（旧行 100% 满足），date null 74→0；freshness 7/9→**8/9**；**根因在上游 `kline_sync._align_adj_factor_frame` 丢 date/adj_factor 列，未改 backend，需上游修** |
+| GAP-D16 | adj_factor 新行 `adj_factor`（源站累积因子）列 74 个 null（R98 回填 date 后仍 null） | `all.parquet` null_count | 累积因子列不完整 | P2 | 否 | 未臆造；待上游修 |
+| GAP-T7 | `uf_gith_resmom_6m` / `uf_idio20` 两列 **所有年份 non-null 率 0.0**（2023–2026 实测），但有公式 | `factor_values` 实测 | 面板含 2 个全空列 | P1 | 否 | 待查（rolling_std / shift 公式产出全空）|
 
 ## B. 翻译层缺口
 

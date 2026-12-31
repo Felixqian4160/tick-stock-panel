@@ -1,9 +1,9 @@
 # 《因子重构清单》（冻结）
 
-生成时间：2026-12-31T00:05:21+08:00  
-来源：`registry/factor_definitions.json`（schema `hermes_bridge.factor_definitions.v1`，n=766）  
-条目：**766**（in_panel 548 / 非面板 218）  
-kind 分布：{'uf': 438, 'tv': 218, 'base': 110}
+生成时间：2026-12-31T10:02:53+08:00  
+来源：`registry/factor_definitions.json`（schema `hermes_bridge.factor_definitions.v1`，n=768）  
+条目：**768**（in_panel 550 / 非面板 218）  
+kind 分布：{'uf': 440, 'tv': 218, 'base': 110}
 
 ## 口径（清单内全部因子共用，除非条目里另有说明）
 
@@ -789,3 +789,5 @@ kind 分布：{'uf': 438, 'tv': 218, 'base': 110}
 | `uf_val_bp` | uf | - | pb | uf_val_bp | 值级审计 | +0.0961 |
 | `uf_val_sp` | uf | - | ps_ttm | uf_val_sp | 值级审计 | +0.0563 |
 | `uf_val_dy` | uf | - | dv_ratio | uf_val_dy | 值级审计 | +0.1527 |
+| `uf_fin_ocf_ratio` | uf | - | net_operating_cash_flow,revenue | uf_fin_ocf_ratio | 值级审计 | +0.0520 |
+| `uf_fin_accrual_inv` | uf | - | net_income,net_operating_cash_flow,total_assets | uf_fin_accrual_inv | 值级审计 | +0.0360 |

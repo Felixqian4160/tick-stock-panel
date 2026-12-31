@@ -45405,9 +45405,106 @@
    "schema_version": "r16b.1",
    "factor_version": "1",
    "status": "frozen"
+  },
+  {
+   "factor_id": "uf_fin_ocf_ratio",
+   "name": "uf_fin_ocf_ratio",
+   "kind": "uf",
+   "family": "财务",
+   "group": "财务质量",
+   "original_formula": "net_operating_cash_flow / revenue",
+   "implementation": "TSP factor_values 列（R93 由 financials income/cash_flow/balance_sheet 派生，announce_date T+1 PIT）",
+   "input_fields": [
+    "net_operating_cash_flow",
+    "revenue"
+   ],
+   "params": {},
+   "window": 0,
+   "frequency": "1d",
+   "adjust_basis": "前复权（close = raw_close × ex_factor；ex_factor 为除权日归一方案）",
+   "units": "无量纲",
+   "causal": true,
+   "universe": "PIT 宇宙（L3 yearly 过滤后，2010-01-04 ~ 2026-12-23；回测候选池为当日 log_float_mv 最小的 150 只）",
+   "missing_handling": "公式语义决定：polars rolling_* 默认 min_samples=窗口长度，窗口内不足即 NaN；NaN 不参与横截面 rank 与 IC",
+   "winsorize": "无（因子值落盘保持原值；横截面 rank 在打分阶段做，不改因子值）",
+   "standardize": "无（落盘原值；打分阶段用分位 rank）",
+   "neutralize": "无（不做行业/市值中性化 —— instruments 表无行业字段，该项为**数据缺失**，不是已验证无效）",
+   "output_field": "uf_fin_ocf_ratio",
+   "output_table": "factor_values",
+   "in_panel": true,
+   "acceptance": {
+    "audit_status": "值级审计",
+    "definition_quality": "manual",
+    "oos_available": true,
+    "oos_holdout_2026": {
+     "n_dates": 23,
+     "ic_mean": 0.052033900360054564,
+     "ic_std": 0.09956756176793052,
+     "ic_ir": 0.52259892113592,
+     "ic_pos": 0.7391304347826086,
+     "ls_mean": 0.012295273713711972,
+     "ls_t": 1.3928968998351863,
+     "turnover_proxy": 0.042854739935131114,
+     "cover_rate": 0.9247169811320755
+    },
+    "col_ref_ok": true
+   },
+   "redundancy_aliases": [],
+   "schema_version": "r16b.1",
+   "factor_version": "1",
+   "status": "frozen"
+  },
+  {
+   "factor_id": "uf_fin_accrual_inv",
+   "name": "uf_fin_accrual_inv",
+   "kind": "uf",
+   "family": "财务",
+   "group": "财务质量",
+   "original_formula": "-(net_income - net_operating_cash_flow) / total_assets",
+   "implementation": "TSP factor_values 列（R93 由 financials income/cash_flow/balance_sheet 派生，announce_date T+1 PIT）",
+   "input_fields": [
+    "net_income",
+    "net_operating_cash_flow",
+    "total_assets"
+   ],
+   "params": {},
+   "window": 0,
+   "frequency": "1d",
+   "adjust_basis": "前复权（close = raw_close × ex_factor；ex_factor 为除权日归一方案）",
+   "units": "无量纲",
+   "causal": true,
+   "universe": "PIT 宇宙（L3 yearly 过滤后，2010-01-04 ~ 2026-12-23；回测候选池为当日 log_float_mv 最小的 150 只）",
+   "missing_handling": "公式语义决定：polars rolling_* 默认 min_samples=窗口长度，窗口内不足即 NaN；NaN 不参与横截面 rank 与 IC",
+   "winsorize": "无（因子值落盘保持原值；横截面 rank 在打分阶段做，不改因子值）",
+   "standardize": "无（落盘原值；打分阶段用分位 rank）",
+   "neutralize": "无（不做行业/市值中性化 —— instruments 表无行业字段，该项为**数据缺失**，不是已验证无效）",
+   "output_field": "uf_fin_accrual_inv",
+   "output_table": "factor_values",
+   "in_panel": true,
+   "acceptance": {
+    "audit_status": "值级审计",
+    "definition_quality": "manual",
+    "oos_available": true,
+    "oos_holdout_2026": {
+     "n_dates": 23,
+     "ic_mean": 0.03600696161591668,
+     "ic_std": 0.09458918411740895,
+     "ic_ir": 0.38066679559496985,
+     "ic_pos": 0.7391304347826086,
+     "ls_mean": 0.0022021058399365433,
+     "ls_t": 0.24318938543464735,
+     "turnover_proxy": 0.05435780189033007,
+     "cover_rate": 0.9247169811320755
+    },
+    "col_ref_ok": true
+   },
+   "redundancy_aliases": [],
+   "schema_version": "r16b.1",
+   "factor_version": "1",
+   "status": "frozen"
   }
  ],
  "schema": "hermes_bridge.factor_definitions.v1",
- "n": 766,
+ "n": 768,
  "generated_by": "scripts/r16_dictionary.py"
 }

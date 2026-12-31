@@ -1,7 +1,7 @@
 # 《TSP 字段映射表》（冻结）
 
-生成时间：2026-12-31T00:05:21+08:00  
-来源：`registry/field_definitions.json`（schema `hermes_bridge.field_definitions.v1`，24 表 / 1409 字段）  
+生成时间：2026-12-31T10:02:53+08:00  
+来源：`registry/field_definitions.json`（schema `hermes_bridge.field_definitions.v1`，24 表 / 1411 字段）  
 时区：**Asia/Shanghai**
 
 映射状态：verified **83** / pending 19 / blocked 271
@@ -1269,6 +1269,8 @@
 | `factor_values` | L4 | `uf_val_bp` | `uf_val_bp` | 未读到 | 无量纲 | 1d | - | n/a | - | blocked |
 | `factor_values` | L4 | `uf_val_sp` | `uf_val_sp` | 未读到 | 无量纲 | 1d | - | n/a | - | blocked |
 | `factor_values` | L4 | `uf_val_dy` | `uf_val_dy` | 未读到 | 无量纲 | 1d | - | n/a | - | blocked |
+| `factor_values` | L4 | `net_operating_cash_flow + revenue` | `uf_fin_ocf_ratio` | 未读到 | 无量纲 | 1d | - | n/a | - | derived |
+| `factor_values` | L4 | `net_income + net_operating_cash_flow + total_assets` | `uf_fin_accrual_inv` | 未读到 | 无量纲 | 1d | - | n/a | - | derived |
 | `factor_values_mid` | L4 | `symbol` | `symbol` | 未读到 | - | 1d | - | n/a | 0.000 | verified |
 | `factor_values_mid` | L4 | `date` | `date` | 未读到 | - | 1d | - | n/a | 0.000 | verified |
 | `factor_values_mid` | L4 | `uf_mid_rb_mk` | `mid_rb_mk` | 未读到 | 无量纲 | 1d | - | n/a | 0.000 | blocked |

@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-31T00:05:21+08:00",
- "sha256": "58bea3b137eb3c24c6cf019a5bf54bb3f8f670d9efdbc41699ca1bb2495d5e9b",
- "n_factors": 766,
- "n_fields": 1409,
+ "generated_at": "2026-12-31T10:02:53+08:00",
+ "sha256": "2f0e02c374e84ca50c4d144ef1e596ee6b7f380ba30368a2f78b97769c47eb95",
+ "n_factors": 768,
+ "n_fields": 1411,
  "mapping_status": {
   "verified": 83,
   "blocked": 271,
-  "derived": 1036,
+  "derived": 1038,
   "pending": 19
  },
  "n_unmapped": 290,

@@ -32789,6 +32789,62 @@
    "lookback": 0
   },
   {
+   "table": "factor_values",
+   "layer": "L4",
+   "tsp_field": "uf_fin_ocf_ratio",
+   "source_field": "net_operating_cash_flow + revenue",
+   "dtype": "未读到",
+   "unit": "无量纲",
+   "frequency": "1d",
+   "timezone": "Asia/Shanghai",
+   "adjust_basis": "-",
+   "pit_availability": "n/a",
+   "null_semantics": "NaN=暖机不足/无数据",
+   "null_rate": null,
+   "source": {
+    "vendor": "derived",
+    "dataset": "factor_values",
+    "derived_from": "yearly"
+   },
+   "version": "1",
+   "mapping_status": "derived",
+   "mapping_note": "派生：由 2 个 TSP 字段计算（有公式）",
+   "validation_sample": "factor_values.uf_fin_ocf_ratio @ 未读到",
+   "audit_status": "值级审计",
+   "definition": "经营现金流/营收（现金转化率，越大越好）",
+   "formula_if_derived": "net_operating_cash_flow / revenue",
+   "causal": true,
+   "lookback": 0
+  },
+  {
+   "table": "factor_values",
+   "layer": "L4",
+   "tsp_field": "uf_fin_accrual_inv",
+   "source_field": "net_income + net_operating_cash_flow + total_assets",
+   "dtype": "未读到",
+   "unit": "无量纲",
+   "frequency": "1d",
+   "timezone": "Asia/Shanghai",
+   "adjust_basis": "-",
+   "pit_availability": "n/a",
+   "null_semantics": "NaN=暖机不足/无数据",
+   "null_rate": null,
+   "source": {
+    "vendor": "derived",
+    "dataset": "factor_values",
+    "derived_from": "yearly"
+   },
+   "version": "1",
+   "mapping_status": "derived",
+   "mapping_note": "派生：由 3 个 TSP 字段计算（有公式）",
+   "validation_sample": "factor_values.uf_fin_accrual_inv @ 未读到",
+   "audit_status": "值级审计",
+   "definition": "负应计质量 = -(净利润-经营现金流)/总资产（越大越好）",
+   "formula_if_derived": "-(net_income - net_operating_cash_flow) / total_assets",
+   "causal": true,
+   "lookback": 0
+  },
+  {
    "table": "factor_values_mid",
    "layer": "L4",
    "tsp_field": "symbol",
@@ -41196,7 +41252,7 @@
   }
  ],
  "n_tables": 24,
- "n_fields": 1409,
+ "n_fields": 1411,
  "schema": "hermes_bridge.field_definitions.v1",
  "timezone": "Asia/Shanghai",
  "validation": {

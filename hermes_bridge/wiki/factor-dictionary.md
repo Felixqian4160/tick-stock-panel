@@ -2,7 +2,7 @@
 title: 因子字典
 sources: [FACTOR_DICTIONARY.md]
 tags: [dictionary, factors, registry]
-date: 2026-12-31
+date: 2027-01-01
 ---
 
 # 因子字典

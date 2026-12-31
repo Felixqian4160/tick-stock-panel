@@ -2,7 +2,7 @@
 title: 停止条件与计划书
 sources: [STOP_REASON.md, STOP_REASON_ROUND3.md, PLAN_R8_AUDIT_APPLICABILITY.md, PLAN_R8_AUDIT_APPLICABILITY_v2.md]
 tags: [stop-reason, plan]
-date: 2026-12-31
+date: 2027-01-01
 ---
 
 # 停止条件与计划书

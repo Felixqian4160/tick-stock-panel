@@ -2,7 +2,7 @@
 title: TSP 架构与集成桥
 sources: [ARCHITECTURE.md, README.md, RUNBOOK_R21.md, cron_launchers/README.md]
 tags: [architecture, tsp, integration]
-date: 2026-12-31
+date: 2027-01-01
 ---
 
 # TSP 架构与集成桥

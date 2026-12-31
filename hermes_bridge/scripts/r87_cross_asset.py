@@ -35,7 +35,6 @@ def fetch() -> pl.DataFrame:
         return pl.read_parquet(CACHE)
     sys.path.insert(0, str(ROOT / "backend"))
     import tushare as ts
-
     from app.plugins.tushare.creds import CRED_ENV, CRED_FIELD
     from app.secrets_store import get_env_backed_secret
 
@@ -75,12 +74,12 @@ def main() -> int:
     ret = np.full_like(px, np.nan)
     ret[1:] = px[1:] / px[:-1] - 1
 
-    def run(L: int) -> np.ndarray:
+    def run(lk: int) -> np.ndarray:
         out = np.zeros(len(dates))
-        for t in range(L, len(dates) - 1):
+        for t in range(lk, len(dates) - 1):
             if (t - 0) % HOLD != 0:
                 continue
-            mom = px[t] / px[t - L] - 1
+            mom = px[t] / px[t - lk] - 1
             j = int(np.nanargmax(mom))
             if not np.isfinite(mom[j]) or mom[j] <= 0:
                 continue
@@ -98,9 +97,9 @@ def main() -> int:
     for w, (a, b) in WINDOWS.items():
         m = np.array([a <= d <= b for d in dates])
         res["benchmarks"][w] = {"buy_hold_510300": metrics(bh[m]), "equal_weight": metrics(ew[m])}
-    for L in LOOKBACKS:
-        r = run(L)
-        res["candidates"][f"L{L}"] = {w: metrics(r[np.array([a <= d <= b for d in dates])])
+    for lk in LOOKBACKS:
+        r = run(lk)
+        res["candidates"][f"L{lk}"] = {w: metrics(r[np.array([a <= d <= b for d in dates])])
                                       for w, (a, b) in WINDOWS.items()}
 
     (OUT / "r87_cross_asset.json").write_text(json.dumps(res, ensure_ascii=False, indent=1),
@@ -108,8 +107,8 @@ def main() -> int:
     for w in WINDOWS:
         print(w, "buy&hold", res["benchmarks"][w]["buy_hold_510300"],
               "| ew", res["benchmarks"][w]["equal_weight"])
-        for L in LOOKBACKS:
-            print("   ", f"L{L}", res["candidates"][f"L{L}"][w])
+        for lk in LOOKBACKS:
+            print("   ", f"L{lk}", res["candidates"][f"L{lk}"][w])
     return 0
 
 

@@ -41,7 +41,8 @@ def main() -> int:
     rh = pl.read_parquet(ROOT / "data" / "regime_history" / "part.parquet")
     rh = rh.with_columns(pl.col("date").cast(pl.Utf8)).sort("date")
     m = dict(zip(rh["date"].to_list(),
-                 zip(rh["total_amount"].to_list(), rh["avg_turnover"].to_list())))
+                 zip(rh["total_amount"].to_list(), rh["avg_turnover"].to_list(),
+                     strict=False), strict=False))
 
     def gate(vals: np.ndarray, hi: float, lo: float) -> np.ndarray:
         """vals 高 → 弱；用因果阶梯（滞后 1 日，见 causal_ladder 的约定）。"""

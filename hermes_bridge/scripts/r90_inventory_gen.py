@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import csv
 import json
 from pathlib import Path
@@ -29,10 +30,8 @@ def _stats(files: list[Path]) -> tuple[int, int]:
     """(文件数, 行数) —— 只用 parquet 元数据，不读数据。"""
     tot = 0
     for f in files:
-        try:
+        with contextlib.suppress(Exception):
             tot += pq.ParquetFile(f).metadata.num_rows
-        except Exception:  # noqa: BLE001
-            pass
     return len(files), tot
 
 
@@ -76,12 +75,7 @@ def main() -> int:
             fid = col_to_factor.get(col)
             f = fdef.get(fid) if fid else None
             alias_of = f.get("alias_of") if f else None
-            status = "未翻译"
-            if f:
-                status = "已翻译" if f.get("in_panel") else "未进面板"
-            else:
-                # 字段有、但没有因子定义
-                status = "未翻译"
+            status = ("已翻译" if f.get("in_panel") else "未进面板") if f else "未翻译"
             pit = spec.get("pit_precision") or "n/a"
             rows_csv.append({
                 "source_table": tname, "source_field": col,
@@ -102,17 +96,18 @@ def main() -> int:
         w.writerows(rows_csv)
 
     # --- DATA_SOURCE_INVENTORY.md ---
-    L = ["# DATA_SOURCE_INVENTORY — 数据源层资产清单（R90 Step1，只读盘点）", "",
-         f"> 单一真相源 `registry/field_definitions.json`：**{fd['n_tables']} 表 / {fd['n_fields']} 字段**（timezone Asia/Shanghai）。",
-         f"> 行数取自 parquet 元数据（pyarrow `num_rows`），不读数据；未验证项标 **未验证**。", "",
+    lines = ["# DATA_SOURCE_INVENTORY — 数据源层资产清单（R90 Step1，只读盘点）", "",
+         f"> 单一真相源 `registry/field_definitions.json`：**{fd['n_tables']} 表 / "
+         f"{fd['n_fields']} 字段**（timezone Asia/Shanghai）。",
+         "> 行数取自 parquet 元数据（pyarrow `num_rows`），不读数据；未验证项标 **未验证**。", "",
          "## 1. 表清单（24 表，含文件数 / 行数 / 列数）", "",
          "| 表 | 层 | 频率 | 路径 | 文件数 | 行数 | 列数 | 去重键 | PIT 精度 |",
          "|---|---|---|---|---:|---:|---:|---|---|"]
     for r in rows:
-        L.append(f"| {r['table']} | {r['layer']} | {r['frequency']} | `{r['path']}` | {r['files']} | "
+        lines.append(f"| {r['table']} | {r['layer']} | {r['frequency']} | `{r['path']}` | {r['files']} | "
                  f"{r['rows']} | {r['n_columns']} | {r['dedup_key']} | {r['pit_precision']} |")
 
-    L += ["", "## 2. 字段字典（24 表 / 1409 字段底稿）", "",
+    lines += ["", "## 2. 字段字典（24 表 / 1409 字段底稿）", "",
           "- 逐字段字典（类型/单位/复权/PIT/缺失率/唯一键/对账）见 `registry/field_definitions.json` 的 `tables.<表>.columns.<列>`。",
           "- 本次盘点把逐字段导成 `FIELD_MAPPING.csv`（1409 行，字段级，含 status/gap_id）。",
           "- 说明：`field_definitions.json` 的列元数据字段 = unit / adjust_basis / lookback / causal / null_rate / aliases / audit_status / definition / missing_semantics / version。",
@@ -151,8 +146,8 @@ def main() -> int:
           "- 行数取自 parquet 元数据（与真实 count 一致）；**未**逐表做唯一键/日期覆盖重算 —— 见既有断言表。",
           "- `ext_data/ext_auction_scan` 0 分区（空表）—— 未落数据。",
           ]
-    (HERE / "DATA_SOURCE_INVENTORY.md").write_text("\n".join(L), encoding="utf-8")
-    print(f"DATA_SOURCE_INVENTORY.md ({len(L)} lines); FIELD_MAPPING.csv ({len(rows_csv)} rows); "
+    (HERE / "DATA_SOURCE_INVENTORY.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"DATA_SOURCE_INVENTORY.md ({len(lines)} lines); FIELD_MAPPING.csv ({len(rows_csv)} rows); "
           f"step1_stats.json ({len(rows)} tables)")
     return 0
 

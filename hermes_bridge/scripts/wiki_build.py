@@ -350,6 +350,24 @@ PAGES: dict[str, dict] = {
 }
 
 
+# goal §5.5 五类（教训/失败案例/有效因子与数据源/数据源特性/决策记录）——
+# 现有 wiki 按主题页组织；这里是「主题页 → 五类」的首版映射（一页归一类）。
+CATEGORY = {
+    "pitfalls": "教训",
+    "stop-and-plan": "失败案例",
+    "experiments": "失败案例",
+    "factor-dictionary": "有效因子与数据源",
+    "factor-recon": "有效因子与数据源",
+    "data-field-dictionary": "数据源特性",
+    "architecture": "数据源特性",
+    "strategy": "决策记录",
+    "invariants-and-caliber": "决策记录",
+    "audits": "决策记录",
+    "cleanup-and-version": "决策记录",
+    "delegation": "决策记录",
+}
+
+
 def slug_files() -> list[str]:
     """所有被 wiki 消费的 md：顶层全部 + 子目录里被 sources 显式引用的。
 
@@ -437,6 +455,18 @@ def render_index() -> str:
     }
     for name, spec in PAGES.items():
         L.append(f"| [[{name}]] | {one_liners[name]} | {len(spec['sources'])} |")
+    # 五类（goal §5.5）—— 按主题页归属统计源 md 数
+    from collections import defaultdict
+    cat_n: dict[str, int] = defaultdict(int)
+    cat_pages: dict[str, list[str]] = defaultdict(list)
+    for name, spec in PAGES.items():
+        c = CATEGORY.get(name, "未分类")
+        cat_n[c] += len(spec["sources"])
+        cat_pages[c].append(name)
+    L += ["", "## 五类（goal §5.5 口径）", "",
+          "| 类别 | 主题页 | 源 md 数 |", "|---|---|---:|"]
+    for c in ("教训", "失败案例", "有效因子与数据源", "数据源特性", "决策记录"):
+        L.append(f"| {c} | {', '.join(cat_pages.get(c, []))} | {cat_n.get(c, 0)} |")
     L += [
         "",
         "## 当前状态（权威文件优先级）",

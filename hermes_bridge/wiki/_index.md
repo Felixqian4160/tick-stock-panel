@@ -25,6 +25,16 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 | [[stop-and-plan]] | 预注册的停止条件命中记录 + 计划书 v1/v2 | 4 |
 | [[delegation]] | 模型委派与验收记录 | 2 |
 
+## 五类（goal §5.5 口径）
+
+| 类别 | 主题页 | 源 md 数 |
+|---|---|---:|
+| 教训 | pitfalls | 1 |
+| 失败案例 | experiments, stop-and-plan | 130 |
+| 有效因子与数据源 | factor-dictionary, factor-recon | 5 |
+| 数据源特性 | architecture, data-field-dictionary | 9 |
+| 决策记录 | strategy, invariants-and-caliber, audits, cleanup-and-version, delegation | 47 |
+
 ## 当前状态（权威文件优先级）
 
 1. **结论**：`RESULT.md`（最新）> `STRATEGY.md`（定稿策略）> 各轮 REPORT

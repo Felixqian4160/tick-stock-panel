@@ -231,6 +231,7 @@ PAGES: dict[str, dict] = {
             "REPORT_R93_FIN_FACTORS_ADDED.md",
             "REPORT_R94_FIN_FACTORS_HARNESS.md",
             "REPORT_SUMMARY_R90_R94.md",
+            "REPORT_SUMMARY_R90_R110.md",
             "ROUND_R95.md",
             "ROUND_R96.md",
             "ROUND_R97.md",

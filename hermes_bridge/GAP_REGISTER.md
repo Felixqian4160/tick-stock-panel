@@ -69,6 +69,8 @@
 | GAP-E5 | `bin/verify` 当前 HEAD 未重跑（本轮禁止） | — | 见 GAP-E1 | P0 | **D5** | 同 E1 |
 | GAP-E6 | 13 alias 面板列未清（同 GAP-T4） | — | — | P2 | **D4** | 同 T4 |
 
+> **一键修复**：盘后管道跑完后执行 `bash hermes_bridge/scripts/r109_post_pipeline_fix.sh`（合并 r97b / r98 / r101 / r97 + 契约 + freshness，幂等）
+
 ## F. 需决策汇总（不替你选）
 
 | 编号 | 决策 | 选项 |

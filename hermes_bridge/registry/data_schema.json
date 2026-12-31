@@ -1330,8 +1330,7 @@
     "low",
     "close",
     "volume",
-    "amount",
-    "quote_ts"
+    "amount"
    ],
    "dtypes": {
     "symbol": "String",
@@ -1341,10 +1340,9 @@
     "low": "Float64",
     "close": "Float64",
     "volume": "Float64",
-    "amount": "Float64",
-    "quote_ts": "Int64"
+    "amount": "Float64"
    },
-   "n_cols": 9
+   "n_cols": 8
   },
   "kline_index_daily": {
    "columns": [

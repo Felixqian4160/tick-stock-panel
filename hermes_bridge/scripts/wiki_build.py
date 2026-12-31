@@ -225,6 +225,7 @@ PAGES: dict[str, dict] = {
             "STEP3_5_AUDIT.md",
             "ONLINE_FALSE_POSITIVE_CRITERIA.md",
             "PREREG_D1_TRANSLATION_DRAFT.md",
+            "REPORT_R91_D1_FIN_FACTORS.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

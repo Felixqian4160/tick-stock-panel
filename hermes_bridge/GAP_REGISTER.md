@@ -20,12 +20,13 @@
 | GAP-D11 | 分钟线 **无权限（Pro+）**，minute 库 0 分区 | `POST /api/kline/sync_minute` 403 | 分钟级路线阻塞 | P1 | 否 | **不申请** |
 | GAP-D12 | `pro.dividend` 限频（每小时 1 次） | 本地推导 pre_close 跳变比 | 复权推导 | P2 | 否 | 维持 |
 | GAP-D13 | 北向资金 **源已停** | Tushare 停该数据 | 北向不可做 | P2 | 否 | 无 |
+| GAP-D14 | `kline_daily_raw` 最新分区停在 **2026-12-14**（4115 分区），而 `kline_daily` 到 **2026-12-30**（4127 分区）—— 落后 12 个交易日 | `ls data/kline_daily_raw | tail` vs `ls data/kline_daily | tail`；各自分区数 | 源站原样层不是最新；字段契约层的 kline_daily 正常（TSP 研究与回测只用 kline_daily） | P2 | 否 | 原因待确认（raw sink `backend/app/plugins/tushare/provider.py:66` 只在 tushare 被调用时落盘）→ 记录为口径缺口 |
 
 ## B. 翻译层缺口
 
 | 编号 | 描述 | 证据 | 影响 | 优先级 | 需决策 | 建议 |
 |---|---|---|---|---:|---|---|
-| GAP-T1 | `kline_daily_enriched`(15 列) / `kline_daily_raw`(11 列) 未进面板 | `step1_stats.json` | 候选因子未翻译 | P2 | 否 | 另立预注册 |
+| GAP-T1 | `kline_daily_enriched`(15 列) / `kline_daily_raw`(11 列) 未进面板 | `step1_stats.json` | 候选因子未翻译 | P2 | 否 | **已核实关闭（R96）**：enriched 的 15 列**全部已在面板**（0 列未翻译）；raw 的 11 列里 6 列未进面板 = `trade_date`/`ts_code`（源站列名，已映射为 date/symbol）+ `vol`（源站手，已换算 volume 股）+ `pre_close`/`change`/`pct_chg`（派生列：实测 `pct_chg` 与 `close/pre_close−1` 最大差 5e-5，无独立信息）→ **不新增因子** |
 | GAP-T2 | 财务五表现有 11/9/16/16/4 列 → 只有 7 个进面板 | `FACTOR_PANORAMA_COVERAGE.md` | 基本面覆盖少 | P1 | 否 | 逐因子过三段 IC 门槛 |
 | GAP-T3 | 暖机只有 1 年，长回看因子首段缺 | `PIT_AUDIT_R16B.md` | 首段 IC 不稳 | P1 | 否 | 记录 |
 | GAP-T4 | 6 条 `uf_*` alias 物理列仍在面板（数值等价） | `r85_alias_audit.json` | 冗余列 | P2 | **D4** | A 保持 / B 另立预注册移除 |

@@ -20,7 +20,8 @@
 | GAP-D11 | 分钟线 **无权限（Pro+）**，minute 库 0 分区 | `POST /api/kline/sync_minute` 403 | 分钟级路线阻塞 | P1 | 否 | **不申请** |
 | GAP-D12 | `pro.dividend` 限频（每小时 1 次） | 本地推导 pre_close 跳变比 | 复权推导 | P2 | 否 | 维持 |
 | GAP-D13 | 北向资金 **源已停** | Tushare 停该数据 | 北向不可做 | P2 | 否 | 无 |
-| GAP-D14 | `kline_daily_raw` 最新分区停在 **2026-12-14**（4115 分区），而 `kline_daily` 到 **2026-12-30**（4127 分区）—— 落后 12 个交易日 | `ls data/kline_daily_raw | tail` vs `ls data/kline_daily | tail`；各自分区数 | 源站原样层不是最新；字段契约层的 kline_daily 正常（TSP 研究与回测只用 kline_daily） | P2 | 否 | 原因待确认（raw sink `backend/app/plugins/tushare/provider.py:66` 只在 tushare 被调用时落盘）→ 记录为口径缺口 |
+| GAP-D14 | `kline_daily_raw` 最新分区停在 **2026-12-14**（4115 分区），而 `kline_daily` 到 **2026-12-30**（4127 分区）—— 落后 12 个交易日 | 实测（R96） | 源站原样层不是最新 | P2 | 否 | **已修（R97）**：`scripts/r97b_backfill_raw.py` 用现有 Tushare 凭据回补 12 个交易日（2026-12-15..12-30），raw 12-30 close 与 kline_daily 逐位一致（max diff 0.0）；根因=`set_raw_sink` 无调用点（raw 层为一次性快照）|
+| GAP-D15 | `data/adj_factor/all.parquet` 只到 **2026-12-14**（4116 个日期 vs kline_daily 4127） | `verify_panel_freshness.py` check 2 → adj_factor_max=2026-12-14, expect=2026-12-30 | 除权因子层停在 12-14 | P2 | 否 | 管道 `sync_adj` 有跑（日志 "no new factors"），原因待查；回补涉及 ex_factor 复权推导，**未动**（需单独预注册）|
 
 ## B. 翻译层缺口
 

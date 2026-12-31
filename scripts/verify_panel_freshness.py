@@ -98,11 +98,16 @@ def main() -> int:
         years=len(years), problems=bad[:6])
 
     # 5. 因子面板: 列数/因子数/全空列
+    # 阈值绑定 registry（R83 先例：硬编码计数会过期）—— uf_ 且 in_panel 的条数应 == 面板 uf_ 列数
     fv = pl.read_parquet(DATA / "factor_values" / f"{expect[:4]}.parquet")
     uf = [c for c in fv.columns if c.startswith("uf_")]
     all_null = [c for c in uf if fv[c].null_count() == fv.height]
-    add("5 因子面板结构", len(uf) > 500 and not all_null,
-        rows=fv.height, columns=len(fv.columns), uf=len(uf),
+    import json as _json
+    _reg = _json.loads((Path(__file__).resolve().parents[1] / "hermes_bridge" / "registry"
+                        / "factor_definitions.json").read_text(encoding="utf-8"))["factors"]
+    exp_uf = sum(1 for f in _reg if f["id"].startswith("uf_") and f.get("in_panel"))
+    add("5 因子面板结构", len(uf) == exp_uf and not all_null,
+        rows=fv.height, columns=len(fv.columns), uf=len(uf), expected_uf=exp_uf,
         all_null=all_null[:5], nulls_all_cols=int(sum(fv[c].null_count() for c in uf)))
 
     # 6. 维表

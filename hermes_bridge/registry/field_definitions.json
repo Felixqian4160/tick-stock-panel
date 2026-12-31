@@ -11,7 +11,7 @@
   "L4": "因子值面板（内置因子 + uf_* 自定义因子，具体条目数见 FACTOR_DICTIONARY.md）；侧的 ext_data 评分表"
  },
  "n_tables": 24,
- "n_fields": 1409,
+ "n_fields": 1411,
  "tables": {
   "adj_factor": {
    "path": "data/adj_factor/all.parquet",
@@ -11131,7 +11131,7 @@
     "dataset": "factor_values",
     "derived_from": "yearly"
    },
-   "n_columns": 550,
+   "n_columns": 552,
    "columns": {
     "symbol": {
      "unit": "-",
@@ -21627,6 +21627,41 @@
      "version": "1",
      "null_rate": null,
      "inputs": []
+    },
+    "uf_fin_ocf_ratio": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "经营现金流/营收（现金转化率，越大越好）",
+     "formula_if_derived": "net_operating_cash_flow / revenue",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
+     "inputs": [
+      "net_operating_cash_flow",
+      "revenue"
+     ]
+    },
+    "uf_fin_accrual_inv": {
+     "unit": "无量纲",
+     "adjust_basis": "-",
+     "definition": "负应计质量 = -(净利润-经营现金流)/总资产（越大越好）",
+     "formula_if_derived": "-(net_income - net_operating_cash_flow) / total_assets",
+     "lookback": 0,
+     "causal": true,
+     "missing_semantics": "NaN=暖机不足/无数据",
+     "aliases": [],
+     "audit_status": "值级审计",
+     "version": "1",
+     "null_rate": null,
+     "inputs": [
+      "net_income",
+      "net_operating_cash_flow",
+      "total_assets"
+     ]
     }
    }
   },

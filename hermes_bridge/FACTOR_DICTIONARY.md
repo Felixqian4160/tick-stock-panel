@@ -1,6 +1,6 @@
 # FACTOR_DICTIONARY — 因子词典（R16，由 registry/factor_definitions.json codegen 生成）
 
-- 总条目 **766** = uf **438** + tv **218** + base **110**
+- 总条目 **768** = uf **440** + tv **218** + base **110**
 - 命名规范：`uf_*` 原名不动；TV 因子 `tv_*`；基础因子 `std_*`；别名见 aliases 字段
 - 唯一真相源：`registry/factor_definitions.json`（改它 → 重跑 `scripts/r16_dictionary.py` 重新生成 本文件 / JSON / 测试）
 
@@ -65,12 +65,13 @@
 | GTJA191 | 8 |
 | Alpha101 | 5 |
 | 价值 | 4 |
+| 财务 | 2 |
 | 测试 | 1 |
 | AF因子 | 1 |
 | 市场状态 | 1 |
 | 市值 | 1 |
 
-## uf_* 因子（438）
+## uf_* 因子（440）
 
 | id | family | definition | units | lookback | causal |
 |---|---|---|---|---|---|
@@ -512,6 +513,8 @@
 | uf_val_bp | 价值 | 1/pb（市净率倒数，越便宜越大） | 无量纲 | 0 | True |
 | uf_val_sp | 价值 | 1/ps_ttm（市销率倒数，越便宜越大） | 无量纲 | 0 | True |
 | uf_val_dy | 价值 | 股息率 dv_ratio（%） | 无量纲 | 0 | True |
+| uf_fin_ocf_ratio | 财务 | 经营现金流/营收（现金转化率，越大越好） | 无量纲 | 0 | True |
+| uf_fin_accrual_inv | 财务 | 负应计质量 = -(净利润-经营现金流)/总资产（越大越好） | 无量纲 | 0 | True |
 
 ## TV 因子（218，panel 无列 → in_panel=false）
 

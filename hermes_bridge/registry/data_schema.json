@@ -552,7 +552,9 @@
     "uf_val_ep",
     "uf_val_bp",
     "uf_val_sp",
-    "uf_val_dy"
+    "uf_val_dy",
+    "uf_fin_ocf_ratio",
+    "uf_fin_accrual_inv"
    ],
    "dtypes": {
     "symbol": "String",
@@ -1104,9 +1106,11 @@
     "uf_val_ep": "Float64",
     "uf_val_bp": "Float64",
     "uf_val_sp": "Float64",
-    "uf_val_dy": "Float64"
+    "uf_val_dy": "Float64",
+    "uf_fin_ocf_ratio": "Float64",
+    "uf_fin_accrual_inv": "Float64"
    },
-   "n_cols": 550
+   "n_cols": 552
   },
   "factor_values_mid": {
    "columns": [

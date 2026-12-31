@@ -228,6 +228,7 @@ PAGES: dict[str, dict] = {
             "REPORT_R91_D1_FIN_FACTORS.md",
             "PREREG_R92_D1_FIN_BATCH2.md",
             "REPORT_R92_D1_FIN_BATCH2.md",
+            "REPORT_R93_FIN_FACTORS_ADDED.md",
                     "COVERAGE_REGISTRY.md",
                     "ACCEPTANCE_PACKAGE_R76.md",
                     "ALIGNMENT_LOG.md",

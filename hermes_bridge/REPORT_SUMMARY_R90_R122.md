@@ -1,7 +1,7 @@
 # 阶段总结 R90–R122（2026-12-31 ~ 2027-01-01）
 
 > 分支 `feature/r28-build-optimize` ｜ HEAD `9de192f3` ｜ PR #1 **OPEN**
-> 上游：ahead **228** / behind **65**（origin/main `84bce699`）
+> 上游：ahead **231** / behind **66**（origin/main `62dd454c`，v0.5.5 release prep 新进 1 个 commit）
 > 上一版：`REPORT_SUMMARY_R90_R117.md`（HEAD `95ab0818`）
 > 模型：**Flash = DeepSeek Flash 1214** ｜ **Pro = deepseek v4.0 pro**
 
@@ -66,7 +66,7 @@
 
 - 检测：12-31 13:00 `r48_daily_sync.py` → fetch_ok、`decision=not_merged`。
 - 日志序列：12-30 **149/0** → 12-31 09:37 **193/10** → 12-31 13:00 **198/65** → R115 **218/65** → 现 **221/65**。
-- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。
+- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）。
 - 65 个上游 commit：日期 2026-12-04 → 2026-12-31；141 文件 +12532/−1098；模块 backend 76 / frontend 44 / packages 12 / docs 7；破坏性候选 3 条；**契约测试未做、适配演练未做**（not_merged）。
 - **㉖ 口径（按你 12-31 的规则）**：㉖ 判「双路径都演练」→ behind≠0 且未合入未演练 → **临时 PASS_WITH_GAPS**（R111 落地；behind 归零即回 PASS）。
 
@@ -83,7 +83,7 @@
 | 因子 / 面板 / eval | 768 / 552 / 2304 |
 | 字段字典 | 24 表 / 1411 字段 |
 | 数据 | 契约 PASS；freshness 9/9 |
-| ahead / behind | **228 / 65** |
+| ahead / behind | **231 / 66** |
 | PR | **#1 OPEN**，head **= HEAD = `47ee0a15`**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
 | 委派 / Pro 复核 | **0% / 0%**（本轮无委派；理由：依赖本地 harness 上下文，无可独立拆分子任务） |
@@ -127,7 +127,7 @@
 | 11 | 未达标/帕累托/扩展 | 有 | `ACCEPTANCE_PACKAGE_R84.md` §11；`REPORT_R86_TENX_REACHABILITY.md` |
 | 12 | 未验证及 gap | 有 | `ACCEPTANCE_PACKAGE_R84.md` §12；`GAP_REGISTER.md` |
 | 13 | TSP 前端及 8 视图 | 有 | `out/r76_panel_evidence.json`（all_ok True）；面板 106 行（R111 重发） |
-| 14 | 每日同步双路径 | 有 | `out/r48_sync_latest.json`（behind 65；㉖ 临时 GAPS，见 §2.1）+ **合入演练实证见 §5.1**（R116 无冲突、3 failed；R118 加 allow_paths 后 1 failed/23 passed） |
+| 14 | 每日同步双路径 | 有 | `out/r48_sync_latest.json`（**behind 66**；㉖ 临时 GAPS，见 §2.1）+ **合入演练实证见 §5.1**（R116 无冲突、3 failed；R118 加 allow_paths 后 1 failed/23 passed） |
 | 15 | 闭环模拟及时间锁 | 有 | `out/r47_paper_loop_v2.json` |
 | 16 | 实时监控 | 有（在线误报率未测） | cron `4b156a58f18f`；㉘ 见 §3.5 |
 | 17 | Hermes 数据源 | 有 | `out/r77f_fuyao_real_fetch.json`（12/12） |
@@ -143,7 +143,7 @@
 | ⑦ 核心功能未破坏 | 未修 | 默认口径不跑 backend 全量（`HB_BACKEND_TESTS=1` 时 PASS）；§3.1 **当前 1 条 failed**= `test_strategy_library`（**既有 tmp 权限、非本轮引入、不阻塞**）；日期敏感那条已**临时修**（冻结 `TODAY` 为元旦，非交易日）→ 故 ⑦ 维持 PASS_WITH_GAPS |
 | ⑦b TSP 核心回归 | 未修 | 同上：本轮 backend 实跑新增回归 0（2 failed 均为上述两条非本轮项） |
 | ㉘ 在线误报率 | 未修 | warn/crit 仅 3 条 < 30 门槛；**已跨 10+ 轮未处理** |
-| ㉖ 每日同步（临时） | 未修 | behind=65 未合入未演练；**判据脚本自动判定**（`pending_upstream = n_behind != 0` → 自动 PASS_WITH_GAPS；behind 归零自动回 PASS，非人工改） |
+| ㉖ 每日同步（临时） | 未修 | behind=66 未合入未演练；**判据脚本自动判定**（`pending_upstream = n_behind != 0` → 自动 PASS_WITH_GAPS；behind 归零自动回 PASS，非人工改） |
 
 ## 4. 关键结论
 
@@ -206,13 +206,13 @@
 | # | 事项 | 你的决定 | 本轮执行 |
 |---|---|---|---|
 | **K** | 下一步研究怎么走 | **①** 放开一条数据边界 —— **但须你明确指定哪一条**（分钟级需 Pro+ / 另类数据 / 行业 PIT 列 / 港股美股） | **阻塞：等你指定边界**。已登记 `GAP-D19`（可探索空间枯竭，P0） |
-| **L** | behind=65 | **②** 继续不合入（㉖ 临时 PASS_WITH_GAPS） | 维持；**PR head 已实测 = HEAD = `47ee0a15`**（不是 `95ab0818`），若将来合 PR 会带上 R118–R123 全部 commit |
+| **L** | behind=66 | **②** 继续不合入（㉖ 临时 PASS_WITH_GAPS） | 维持；**PR head 已实测 = HEAD = `47ee0a15`**（不是 `95ab0818`），若将来合 PR 会带上 R118–R123 全部 commit |
 | **M** | ㉘ 在线误报率 | **②** 标为「观察窗口不足」的已知局限，**保留 PASS_WITH_GAPS 与 gap 披露**，**不再每轮追加「已跨 N 轮」**；有新 warn/crit 样本则重开 | 已按此执行（本轮起 ㉘ 不再写「已跨 N 轮」） |
 
 ## 6. 未闭合缺口
 
 - **P0**：**GAP-D19 数据源可探索空间枯竭**（`GAP_REGISTER.md`）—— 事实：`FAILED_PATHS.md` R78–R121 命中 0、最高 OOS Calmar 1.42（V2a 不显著）；影响：三硬约束（不采购 / 不改后端 / 不放宽纯多头）下已试与剩余路径预期止步路径级失败；建议：须放宽至少一条边界。**不写「已证明不可达」**，只写「当前可证实上限 + 边界约束下的现实边界」
-- **P1**：**GAP-D20 allow_paths 债务**（`AI.tsx`/`AI.test.tsx` 两条，清理计划=上游改文案后删除）；㉘（**已知局限：观察窗口不足**，3 条 < 30）；㉖（临时，behind=65）；GAP-D17 / D18（上游）
+- **P1**：**GAP-D20 allow_paths 债务**（`AI.tsx`/`AI.test.tsx` 两条，清理计划=上游改文案后删除）；㉘（**已知局限：观察窗口不足**，3 条 < 30）；㉖（临时，behind=66）；GAP-D17 / D18（上游）
 - **P2**：GAP-D14 / E7（已修）
 
 ## 7. 复现命令

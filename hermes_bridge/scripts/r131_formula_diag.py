@@ -63,7 +63,7 @@ def main() -> int:
     symbols = np.load(OUT / "_cache_symbols.npy")
 
     rows = []
-    for fn, n in BATCHES:
+    for fn, _n in BATCHES:
         res = json.loads((OUT / fn).read_text(encoding="utf-8"))
         nodes = fh.rebuild_nodes(res["n_generated"], res.get("seed", fe.SEED))
         for p in res.get("passed_ic") or []:

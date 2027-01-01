@@ -29,3 +29,14 @@
 ../backend/.venv/bin/python scripts/r128_formula_explore.py --n 200 --seed 20270102 --out r129_formula_explore.json
 ../backend/.venv/bin/python scripts/r128_formula_harness.py --in r129_formula_explore.json --out r129_formula_harness.json
 ```
+
+## 同路径 2 次失败 → 检查清单（§5.3「同路径失败 2 次写检查清单」）
+
+批次 1（R128）+ 批次 2（R129）均：IC 门槛通过率 9%/11% → **harness 0**（最高 Calmar 0.83 / 0.61）。
+检查清单（下批跑前逐条核）：
+
+1. **IC 门槛不是充分条件**：两批过 IC 的 40 条公式（18+22）在 C00 harness（m=50、hold=20、双闸门、成本 0.0014）上全部为负
+   → 与 `FAILED_PATHS.md` 的既有结论一致（因子层 IC ≠ 策略层有效）。
+2. **打分方向**：score = `cs_rank(公式值)`（0..1），与 IC 正方向一致；已核对（正 IC + 高值 = 选中）——不是方向搞反。
+3. **harness 是瓶颈**：是否换 harness 口径（如只做收益比较不做仓位）**不改**（预注册禁止临场改判据）。
+4. **下一步**：换种子继续（批次 3），不改运算符集合/复杂度上限；若批次 3 仍 0 过 → 在检查清单里记「公式组合空间在该 harness 下无 alpha」并考虑停路径。

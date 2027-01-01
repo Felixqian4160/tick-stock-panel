@@ -89,7 +89,7 @@
 
 - 检测：12-31 13:00 `r48_daily_sync.py` → fetch_ok、`decision=not_merged`。
 - 日志序列：12-30 **149/0** → 12-31 09:37 **193/10** → 12-31 13:00 **198/65** → R115 **218/65** → 现 **221/65**。
-- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）；**ahead 231→234** = R123 之后又有 3 个本地 commit（R123c/d/e）；**ahead 234→237** = R124/R124b/R124c 3 个；**ahead 237→239** = R124d/R124e 2 个；**ahead 239→251** = R125–R133b 共 12 个本地 commit（R125/126/127/128/129/129b/130/131/131b/132/133/133b）；**ahead 251→254** = R134/R134b/R134c 3 个本地 commit；**→ 报告时点 ahead 254 / behind 66**。
+- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）；**ahead 231→234** = R123 之后又有 3 个本地 commit（R123c/d/e）；**ahead 234→237** = R124/R124b/R124c 3 个；**ahead 237→239** = R124d/R124e 2 个；**ahead 239→251** = R125–R133b 共 12 个本地 commit（R125/126/127/128/129/129b/130/131/131b/132/133/133b）；**ahead 251→254** = R134/R134b/R134c 3 个本地 commit；**ahead 254→259** = R135/R135b/R136/R137/R138 5 个本地 commit；**→ 报告时点 ahead 259 / behind 66**。
 - 65 个上游 commit：日期 2026-12-04 → 2026-12-31；141 文件 +12532/−1098；模块 backend 76 / frontend 44 / packages 12 / docs 7；破坏性候选 3 条；**契约测试未做、适配演练未做**（not_merged）。
 - **㉖ 口径（按你 12-31 的规则）**：㉖ 判「双路径都演练」→ behind≠0 且未合入未演练 → **临时 PASS_WITH_GAPS**（R111 落地；behind 归零即回 PASS）。
 
@@ -100,7 +100,7 @@
 | HEAD / 工作区 | `9bd46335`（报告时点）/ 干净 |
 | TSP | v0.5.4 `/health` ok |
 | 32 项判据 | **28 PASS / 4 PASS_WITH_GAPS / 0 PARTIAL / 0 FAIL** |
-| `bin/verify` | 211 PASS / 0 FAIL / 0 SKIPED（R121） |
+| `bin/verify` | **212 PASS / 0 FAIL / 0 SKIPED**（R140：新增交叉核对一项；R121 时为 211） |
 | pytest | 1667 passed / 4 skipped |
 | backend 全量（干净 env） | **1 failed / 5952 passed / 14 skipped**（R119） |
 | 因子 / 面板 / eval | 768 / 552 / 2304 |
@@ -176,7 +176,7 @@
 4. **backend 测试必须干净 env**（`env -u PYTHONPATH -u PYTHONHOME`）。
 5. **每日复发 4 件事**已有幂等一键脚本 `r109_post_pipeline_fix.sh`。
 6. **1-A 失败留痕**：把 6 列登记进 `data/user_data/custom_factors/*.json` 后手动触发 `rebuild_latest_year()` → 2026 仍 546 列。**原因**：TSP 因子引擎没有 `pe_ttm` / `ps_ttm` / `dv_ratio` / `net_operating_cash_flow` / `revenue` / `net_income` / `total_assets` 这 7 个输入列，`materialize_scoring_columns` 对无输入列的因子**静默跳过**。**残留处置（D①）**：6 个 json 已删除（备份 `.backups/r116_1a_registered_json/`）；删除后判据 ② 仍 PASS、pytest 1664/4——说明判据 ② 读的是 `hermes_bridge/registry/factor_definitions.json`（768 条），不依赖这 6 个 json。
-7. **wiki 五类口径**：`失败案例 143 / 205 = 70%`（五类合计口径）偏高——因为**按主题页归属**（experiments 124 + stop-and-plan 4 都归失败案例）。**判定标准一句话**：主题页 `experiments` / `stop-and-plan` 的源 md 归「失败案例」= 「策略层 OOS Calmar 未超基线即记失败轮次」的记录；这是**粗分类**，不是逐条判定。要精确需给每条 md 加 `category:` front-matter（F② 决定：保持现状）。
+7. **wiki 五类口径**：`失败案例 154 / 216 = 71%`（五类合计口径）偏高——因为**按主题页归属**（experiments 150 + stop-and-plan 4 都归失败案例）。**判定标准一句话**：主题页 `experiments` / `stop-and-plan` 的源 md 归「失败案例」= 「策略层 OOS Calmar 未超基线即记失败轮次」的记录；这是**粗分类**，不是逐条判定。要精确需给每条 md 加 `category:` front-matter（F② 决定：保持现状）。
 
 8. **日期敏感测试的根因（R123 更正）**：R115 报「日期敏感偶发」，真实根因是 `TODAY` **双重用途**（既用它写分区、又用它做扫描期望）——当 `TODAY` 恰为交易日时「写 day-1 / 扫 today」错位。**根因未改**，R118/R123 只是把 `TODAY` 冻结为元旦（法定休市日）+ 加断言守卫 → 若 1 月 1 日成交易日，断言先红（不静默复发）。**数字自更正**：R115 述「偶发」→ 实际「日期错位，非随机」；已在 `ACCEPTANCE_PACKAGE_R123.md` §10 留痕。
 
@@ -261,7 +261,7 @@
 
 ```bash
 cd hermes_bridge
-TICK_HEAVY_MIN_AVAILABLE_BYTES=0 bash bin/verify            # 211 PASS / 0 FAIL
+TICK_HEAVY_MIN_AVAILABLE_BYTES=0 bash bin/verify            # 212 PASS / 0 FAIL
 ../backend/.venv/bin/python -m pytest tests -q               # 1667 passed / 4 skipped
 ../backend/.venv/bin/python scripts/r32_acceptance_check.py  # 28/4/0/0
 bash scripts/r109_post_pipeline_fix.sh                       # 管道后一键修复

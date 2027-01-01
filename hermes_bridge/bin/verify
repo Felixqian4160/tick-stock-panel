@@ -974,6 +974,10 @@ ck "R76 32 项判据无 FAIL（r32_acceptance_check）" bash -c "
   '$BPY' '$HERE/scripts/r32_acceptance_check.py' --skip-service >/tmp/_hb_r32.log 2>&1; rc=\$?
   grep -q 'FAIL 0' /tmp/_hb_r32.log && [ \$rc -ne 1 ]"
 
+# R140 报告数字交叉核对（goal：定稿前跑交叉核对，不通过不出报告）
+ck "R140 报告数字交叉核对（HEAD/ahead/pytest/wiki/搜索预算/PR head）" bash -c "
+  '$BPY' '$HERE/scripts/r140_cross_check.py' >/tmp/_hb_xcheck.log 2>&1"
+
 echo "-------- 汇总: ${PASS} PASS / ${FAIL} FAIL / ${SKIP} SKIPED --------"
 if [ "$FAIL" -eq 0 ]; then
   printf '\033[32m验收通过 ✓\033[0m\n'; exit 0

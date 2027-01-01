@@ -16,7 +16,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
-from r29_candidates import causal_ladder, exposure_from_ladder, load, run_candidate, vol_matrix  # noqa: E402
+from r29_candidates import causal_ladder, load, run_candidate, vol_matrix  # noqa: E402
 
 OUT = HERE / "out"
 

@@ -1,7 +1,7 @@
 # 阶段总结 R90–R133（2026-12-31 ~ 2027-01-01）
 
 > 分支 `feature/r28-build-optimize` ｜ HEAD `6caa94ff`（报告时点） ｜ PR #1 **OPEN**（head = 分支 tip，推送即更新）
-> 上游：ahead **250**（报告时点；本文件 commit 后 = 251）/ behind **66**（origin/main `62dd454c`，v0.5.5 release prep 新进 1 个 commit）｜**每次 commit ahead 自增 1，以 `git rev-list --left-right --count origin/main...HEAD` 为准**
+> 上游：ahead **251**（报告时点；本文件 commit 后 = 252）/ behind **66**（origin/main `62dd454c`，v0.5.5 release prep 新进 1 个 commit）｜**每次 commit ahead 自增 1，以 `git rev-list --left-right --count origin/main...HEAD` 为准**
 > 上一版：`REPORT_SUMMARY_R90_R124.md`（HEAD `47950022`）
 > 模型：**Flash = DeepSeek Flash 1214** ｜ **Pro = deepseek v4.0 pro**
 
@@ -99,7 +99,7 @@
 | 因子 / 面板 / eval | 768 / 552 / 2304 |
 | 字段字典 | 24 表 / 1411 字段 |
 | 数据 | 契约 PASS；freshness 9/9 |
-| ahead / behind | **250 / 66**（报告时点；之后每 commit +1） |
+| ahead / behind | **251 / 66**（报告时点；之后每 commit +1） |
 | PR | **#1 OPEN**，head **= 分支 tip（推送即更新）**；报告时点 `f8713a41`（= 当前 HEAD，`gh pr view 1` 实测 headRefOid 一致），**以 `git log -1` 为准**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
 | 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的可委派入口已就绪（R126）**：`scripts/r123_delegate_pack.py` 打包 7 个缓存（44.0 MB）+ `CONTRACT.md`（C00 口径 + 基线数字 + 验收命令）+ `manifest.json`（sha256，`--check`）；R127 加 3 条回归测试。**R128–R133 是研究类任务却未委派 —— 矛盾，须说明**：(a) 公式生成/IC 评估本身**逐条要 lstm 撞 harness 口径、且要我在同一会话里看结果即调生成器** （预注册规定「不得临场改运算符集合」→ 需主代理把关），(b) 更关键的是 **R128 起才刚有 delegate_pack 的入口、当时未做「委派验收清单」**（Pro 复核清单未定义），**下轮：先把「委派验收清单」（含 pack 路径、任务边界、验收命令、Pro 复核项）写入 `DELEGATION_TEMPLATE.md`，再委派 Flash 跑下一批** |

@@ -50,7 +50,8 @@ def main() -> int:
     res = {"round": "R151", "prereg": "PREREG_R151_EXPOSURE_AXIS.md", "candidates": []}
     r0 = run_candidate({"name": "C00_baseline", "desc": "双闸门原基线", "score": data["score"],
                         "exposure": exp_dual}, data, vol)
-    r0.pop("is_daily_mean", None); r0.pop("oos_daily_mean", None)
+    r0.pop("is_daily_mean", None)
+    r0.pop("oos_daily_mean", None)
     res["candidates"].append(r0)
     print(f"C00_baseline  IS {r0['is']['cagr']:7.2%} {r0['is']['calmar']:5.2f} | "
           f"OOS {r0['oos']['cagr']:7.2%} {r0['oos']['calmar']:5.2f} mdd {r0['oos']['mdd']:7.2%} "
@@ -58,7 +59,8 @@ def main() -> int:
     for name, ex in exps.items():
         r = run_candidate({"name": name, "desc": "exposure axis", "score": data["score"],
                            "exposure": ex}, data, vol)
-        r.pop("is_daily_mean", None); r.pop("oos_daily_mean", None)
+        r.pop("is_daily_mean", None)
+        r.pop("oos_daily_mean", None)
         res["candidates"].append(r)
         print(f"{name:18s} IS {r['is']['cagr']:7.2%} {r['is']['calmar']:5.2f} | "
               f"OOS {r['oos']['cagr']:7.2%} {r['oos']['calmar']:5.2f} mdd {r['oos']['mdd']:7.2%} "

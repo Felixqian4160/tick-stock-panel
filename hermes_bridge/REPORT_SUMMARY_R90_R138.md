@@ -110,7 +110,7 @@
 | PR | **#1 OPEN**，head **= 分支 tip（推送即更新）**；报告时点 `9bd46335`（`gh pr view 1` 实测 headRefOid 一致），**以 `git log -1` 为准**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
 | 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的可委派入口已就绪（R126）**：`scripts/r123_delegate_pack.py` 打包 7 个缓存（44.0 MB）+ `CONTRACT.md`（C00 口径 + 基线数字 + 验收命令）+ `manifest.json`（sha256，`--check`）；R127 加 3 条回归测试。**R128–R133 是研究类任务却未委派 —— 矛盾，须说明**：(a) 公式生成/IC 评估本身**逐条要 lstm 撞 harness 口径、且要我在同一会话里看结果即调生成器** （预注册规定「不得临场改运算符集合」→ 需主代理把关），(b) 更关键的是 **R128 起才刚有 delegate_pack 的入口、当时未做「委派验收清单」**（Pro 复核清单未定义），**下轮：先把「委派验收清单」（含 pack 路径、任务边界、验收命令、Pro 复核项）写入 `DELEGATION_TEMPLATE.md`，再委派 Flash 跑下一批** |
-| wiki | **217** 源 md（`slug_files()`）；**五类已实现**（R114） |
+| wiki | **219** 源 md（`slug_files()`）；**五类已实现**（R114） |
 
 ### 3.1 backend failed 逐条（当前 1 条）
 
@@ -131,7 +131,7 @@
 | 日循环 | **未执行**（用户 2026-12-30 裁定不接 cron）；下轮计划：保持手动 `r82_factory.py daily` |
 | 周循环 / 月循环 | 未触发（同上） |
 | 搜索预算 | 本季已用 **600** / 上限 **2500**（= §5.5 三批公式生成 200×3；历史 `r82_search_log.jsonl` 300 条、`failures` 99 条）。**口径**：按 goal §5.3「含 §5.5 公式组合生成次数」→ 只要**生成**公式就计（含回溯筛选不耗费的部分口径见 §5.5） |
-| wiki 五类 | 教训 1 ｜失败案例 **159** ｜有效因子与数据源 5 ｜数据源特性 9 ｜决策记录 47 → **五类合计 221**；**磁盘 md 217**（= §3 表「217 源 md」同口径）；unique 引用 **220**（217 md + 3 JSON）；**221 = 220 + 1 个跨页重复**。188 是 R112 时的旧数（已作废）|
+| wiki 五类 | 教训 1 ｜失败案例 **161** ｜有效因子与数据源 5 ｜数据源特性 9 ｜决策记录 47 → **五类合计 223**；**磁盘 md 219**（= §3 表「219 源 md」同口径）；unique 引用 **222**（219 md + 3 JSON）；**223 = 222 + 1 个跨页重复**。188 是 R112 时的旧数（已作废）|
 
 ### 3.4 21 项验收包（逐项：有/无/不适用 + 产物路径）
 
@@ -176,7 +176,7 @@
 4. **backend 测试必须干净 env**（`env -u PYTHONPATH -u PYTHONHOME`）。
 5. **每日复发 4 件事**已有幂等一键脚本 `r109_post_pipeline_fix.sh`。
 6. **1-A 失败留痕**：把 6 列登记进 `data/user_data/custom_factors/*.json` 后手动触发 `rebuild_latest_year()` → 2026 仍 546 列。**原因**：TSP 因子引擎没有 `pe_ttm` / `ps_ttm` / `dv_ratio` / `net_operating_cash_flow` / `revenue` / `net_income` / `total_assets` 这 7 个输入列，`materialize_scoring_columns` 对无输入列的因子**静默跳过**。**残留处置（D①）**：6 个 json 已删除（备份 `.backups/r116_1a_registered_json/`）；删除后判据 ② 仍 PASS、pytest 1664/4——说明判据 ② 读的是 `hermes_bridge/registry/factor_definitions.json`（768 条），不依赖这 6 个 json。
-7. **wiki 五类口径**：`失败案例 159 / 221 = 72%`（五类合计口径）偏高——因为**按主题页归属**（experiments 150 + stop-and-plan 4 都归失败案例）。**判定标准一句话**：主题页 `experiments` / `stop-and-plan` 的源 md 归「失败案例」= 「策略层 OOS Calmar 未超基线即记失败轮次」的记录；这是**粗分类**，不是逐条判定。要精确需给每条 md 加 `category:` front-matter（F② 决定：保持现状）。
+7. **wiki 五类口径**：`失败案例 161 / 223 = 72%`（五类合计口径）偏高——因为**按主题页归属**（experiments 150 + stop-and-plan 4 都归失败案例）。**判定标准一句话**：主题页 `experiments` / `stop-and-plan` 的源 md 归「失败案例」= 「策略层 OOS Calmar 未超基线即记失败轮次」的记录；这是**粗分类**，不是逐条判定。要精确需给每条 md 加 `category:` front-matter（F② 决定：保持现状）。
 
 8. **日期敏感测试的根因（R123 更正）**：R115 报「日期敏感偶发」，真实根因是 `TODAY` **双重用途**（既用它写分区、又用它做扫描期望）——当 `TODAY` 恰为交易日时「写 day-1 / 扫 today」错位。**根因未改**，R118/R123 只是把 `TODAY` 冻结为元旦（法定休市日）+ 加断言守卫 → 若 1 月 1 日成交易日，断言先红（不静默复发）。**数字自更正**：R115 述「偶发」→ 实际「日期错位，非随机」；已在 `ACCEPTANCE_PACKAGE_R123.md` §10 留痕。
 

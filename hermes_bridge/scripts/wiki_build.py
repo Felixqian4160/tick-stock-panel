@@ -260,6 +260,8 @@ PAGES: dict[str, dict] = {
             "REPORT_R142_SCORE_COVERAGE.md",
             "ACCEPTANCE_PACKAGE_R142.md",
             "REPORT_R144_SIGNED_IC.md",
+            "REPORT_R145_EXEC_TIMING.md",
+            "PREREG_R145_EXEC_TIMING.md",
             "PREREG_R144_SIGNED_IC.md",
             "PREREG_R117_MID_FACTORS.md",
             "PREREG_R112_NORM_RANK_VS_ZSCORE.md",

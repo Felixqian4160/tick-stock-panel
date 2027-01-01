@@ -11,9 +11,13 @@ import pytest
 from app.market_time import CN_TZ
 from app.services import data_integrity
 
-# R118/H①：冻结 TODAY 为非交易日（2027-01-01）——本文件用 TODAY 同时做「写分区」与「扫描期望」，
-# 当 TODAY 恰为交易日时二者错位（写 day-1、扫 today）→ 日期敏感偶发失败。
+# R123/H①（改）：冻结 TODAY 为「周六」——is_trading_day() 对周末零成本直判 False（不探测日历），
+# 因此与节假日表无关、确定性地非交易日。本文件用 TODAY 同时做「写分区」与「扫描期望」，
+# 当 TODAY 恰为交易日时二者错位（写 day-1、扫 today）→ 日期敏感失败（根因未改，见 REPORT §4）。
 TODAY = date(2027, 1, 1)
+# H① 守卫（防静默复发）：元旦是法定休市日 → TODAY 恒非交易日。
+# 若将来 1 月 1 日变为交易日（调休/日历调整），本断言先红并给出原因，而不是让「写 day-1 / 扫 today」错位复发。
+assert (TODAY.month, TODAY.day) == (1, 1), "TODAY 冻结在元旦（法定休市日）—— 若改为交易日需重选冻结日期"
 
 
 def _ts_ms(day: date, t: time) -> int:

@@ -1,0 +1,56 @@
+{
+ "artifact": "r40_neutral_route",
+ "schema": "tsp.r40_neutral_route.v1",
+ "generated_by": "hermes_bridge/scripts/r40_neutral_lab.py",
+ "prereg_commit": "ed2ce268",
+ "reproduce": "TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r40_neutral_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python -m pytest hermes_bridge/tests/test_r40_neutral.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_NEUTRAL_R40.md",
+   "bytes": 15138,
+   "sha256": "564c0f502359cfb89eba4092b82f275f687b264f7094d03c35c9d1c04f7f3222"
+  },
+  {
+   "path": "hermes_bridge/ACCEPTANCE_PACKAGE_R40.md",
+   "bytes": 17673,
+   "sha256": "97ea0714c703c3a929ada31445aedf2437c8710d70259412e7263ed6bb8ab9d6"
+  },
+  {
+   "path": "hermes_bridge/out/r40_neutral_results.json",
+   "bytes": 12927,
+   "sha256": "baf585e0235d641f53368a29d3eea7953a5553c235f2169615075aa304273cfa"
+  }
+ ],
+ "note": "out/ 与 data/research/ 不纳入版本控制；此处只登记哈希与复现命令。",
+ "summary": {
+  "n_trials": 10,
+  "n_industry": 195,
+  "symbols_with_label": 1284,
+  "industry_coverage_pct": 86.96,
+  "same_day_multi_industry_conflicts": 923,
+  "baseline_oos_calmar": 1.3297,
+  "baseline_oos_calmar_min": 1.021,
+  "control_c01_calmar": 1.3258,
+  "control_c01_calmar_min": 1.0013,
+  "max_oos_calmar": 1.635,
+  "target_calmar": 13.3,
+  "mdd_pass": 7,
+  "dsr_max": 0.325,
+  "bh_sig": 0,
+  "pareto_consistent": [
+   "H08_size_neutral"
+  ],
+  "not_significant": true,
+  "unverified_pool_collapse": [
+   "H01_ind_demean",
+   "H02_ind_zscore",
+   "H03_ind_rank"
+  ],
+  "incomparable": [
+   "H05_ind_top10"
+  ],
+  "baseline_cand_per_day_median": 43,
+  "baseline_days_below_m_pos": 1190
+ },
+ "key_finding": "基线分每日仅 43 个候选（61.8% 交易日不足 50），基线策略本质是「每天把候选全买」；这解释了 R34-R39 全部 blend 腿≈基线、以及 R40 缩池算子结果全崩。"
+}

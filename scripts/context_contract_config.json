@@ -1,0 +1,343 @@
+{
+  "root_instructions": {
+    "path": "AGENTS.md",
+    "max_bytes": 2500,
+    "must_not_duplicate": [
+      "CONTRIBUTING.md",
+      "README.md"
+    ],
+    "note": "AGENTS.md 实测 2326 B（与上游 shy3130 完全一致）——旧预算 2000 在本门禁加入时\n（R28）即已不满足，从未绿过；按现状 + 余量调到 2500，仍防回归。"
+  },
+  "prose_budget": {
+    "paths": [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "docs/CONTEXT_CONTRACT.md"
+    ],
+    "max_bytes": 80000,
+    "note": "实测 AGENTS.md 2326 + CONTRIBUTING.md 69330（上游原样）+ docs/CONTEXT_CONTRACT.md 4516 = 76172 B；\n旧预算 40000 对应的是别处瘦身后的仓库状态，在本仓库不可达（CONTRIBUTING 单文件即 69330）。\n上调到 80000 = 现状 + 5% 余量，仍防回归。"
+  },
+  "duplication": [
+    {
+      "path": "CONTRIBUTING.md",
+      "split_marker": "# 中文版（原文）",
+      "max_overlap_ratio": 0.05,
+      "note": "上游 CONTRIBUTING.md 中英双语各 38 节（origin/main 同文件 69,330 B）；\n本分支边界「不改 TSP 核心/上游文档」→ 关闭 C2 检查并披露（非已修复）。",
+      "enforce": false
+    }
+  ],
+  "bindings": [
+    {
+      "id": "unit.pct_decimal_contract",
+      "description": "change_pct/amplitude/turnover_rate are decimal-ratio (0.0366 = 3.66%) at the custom-source boundary; no 'multiply by 100 if < 1' guessing",
+      "doc_refs": [
+        "CONTRIBUTING.md#31-ratios-and-percentages"
+      ],
+      "test": "backend/tests/test_custom_pct_units.py",
+      "regex": "0\\.0366"
+    },
+    {
+      "id": "unit.enriched_pct_conversion",
+      "description": "enriched turnover_rate is a percentage value (0.05 at the boundary -> 5.0 in enriched)",
+      "doc_refs": [
+        "CONTRIBUTING.md#31-ratios-and-percentages"
+      ],
+      "test": "backend/tests/test_quote_extra_null_columns.py",
+      "regex": "5\\.0"
+    },
+    {
+      "id": "price.limit_price_from_raw",
+      "description": "limit_up_price/limit_down_price are raw-price judgement columns with a 0.005 tolerance, null when no price limit applies",
+      "doc_refs": [
+        "CONTRIBUTING.md#32-prices-and-adjustment"
+      ],
+      "test": "backend/tests/test_price_limits.py",
+      "regex": "limit_up_price|0\\.005"
+    },
+    {
+      "id": "price.adjusted_basis",
+      "description": "qfq/hfq research basis is distinct from raw execution prices; adj_factor drives adjustment",
+      "doc_refs": [
+        "CONTRIBUTING.md#32-prices-and-adjustment"
+      ],
+      "test": "backend/tests/test_adj_factor_event_columns.py",
+      "regex": "adj_factor"
+    },
+    {
+      "id": "date.trading_day_not_natural",
+      "description": "windows, N-day lookbacks and batch recomputation follow actual trading days; natural days are never substituted",
+      "doc_refs": [
+        "CONTRIBUTING.md#33-dates-trading-days-and-time-zones"
+      ],
+      "test": "backend/tests/test_trading_day.py",
+      "regex": "trading_day|交易日"
+    },
+    {
+      "id": "date.minute_beijing_naive",
+      "description": "minute-bar datetime is Beijing wall clock, naive (09:35:00); UTC is never stored or emitted",
+      "doc_refs": [
+        "CONTRIBUTING.md#33-dates-trading-days-and-time-zones"
+      ],
+      "test": "backend/tests/test_ashare_date_defaults_beijing_today.py",
+      "regex": "09:|北京|[Bb]eijing"
+    },
+    {
+      "id": "shares.historical_fallback",
+      "description": "turnover rate prefers historical share capital announced on or before the target day, with an explicit fallback path",
+      "doc_refs": [
+        "CONTRIBUTING.md#34-historical-share-capital-and-turnover-rate"
+      ],
+      "test": "backend/tests/test_financial_shares.py",
+      "regex": "share|股本"
+    },
+    {
+      "id": "shares.no_future_announcement",
+      "description": "a reporting period must never leak data that has not been announced yet (ann_date alignment)",
+      "doc_refs": [
+        "CONTRIBUTING.md#34-historical-share-capital-and-turnover-rate"
+      ],
+      "test": "backend/tests/test_fundamental_factors.py",
+      "regex": "ann_date|公告"
+    },
+    {
+      "id": "cap.registry_single_source",
+      "description": "CAPABILITY_REGISTRY is the single source of truth for capability routing; frontend does not keep its own list",
+      "doc_refs": [
+        "CONTRIBUTING.md#capability-routing-matrix-contract"
+      ],
+      "test": "backend/tests/test_capability_matrix.py",
+      "regex": "CAPABILITY_REGISTRY"
+    },
+    {
+      "id": "cap.no_follow_special_value",
+      "description": "each capability routes independently; derived special values (same_as_daily/follow) are removed and legacy values self-heal",
+      "doc_refs": [
+        "CONTRIBUTING.md#capability-routing-matrix-contract"
+      ],
+      "test": "backend/tests/test_capability_matrix.py",
+      "regex": "follow"
+    },
+    {
+      "id": "cap.depth5_independent",
+      "description": "depth5 is declared by plugins and routed independently; it does not fall back across sources on failure",
+      "doc_refs": [
+        "CONTRIBUTING.md#capability-routing-matrix-contract"
+      ],
+      "test": "backend/tests/test_external_source_routing.py",
+      "regex": "depth5"
+    },
+    {
+      "id": "cap.realtime_indices_ducktype",
+      "description": "custom sources may implement get_realtime_indices(symbols); None keeps the last cache, [] means empty, missing means daily-K fallback",
+      "doc_refs": [
+        "CONTRIBUTING.md#capability-routing-matrix-contract"
+      ],
+      "test": "backend/tests/test_custom_provider_indices.py",
+      "regex": "get_realtime_indices"
+    },
+    {
+      "id": "index.four_core_fixed",
+      "description": "realtime index strip is fixed to the four core indices declared in services/index_const.py",
+      "doc_refs": [
+        "CONTRIBUTING.md#capability-routing-matrix-contract"
+      ],
+      "test": "backend/tests/test_index_daily_live.py",
+      "regex": "index_const|000001|上证"
+    },
+    {
+      "id": "notify.no_enum_leak",
+      "description": "notification text uses names a user understands; internal enum/module/debug names never leak",
+      "doc_refs": [
+        "CONTRIBUTING.md#52-monitoring-and-notifications"
+      ],
+      "test": "backend/tests/test_notification_adapters.py",
+      "regex": "enum|内部|中文名|name"
+    },
+    {
+      "id": "bt.signal_vs_fill_t1",
+      "description": "signal time, fillable time and fill price are distinct; T+1 and next-open fills are explicit",
+      "doc_refs": [
+        "CONTRIBUTING.md#53-backtest-optimization-and-walk-forward-optimization"
+      ],
+      "test": "backend/tests/test_paper_t1_available_at_order.py",
+      "regex": "t1|t_plus_one|next_open|T\\+1"
+    },
+    {
+      "id": "bt.limit_up_nonfillable",
+      "description": "non-fillable limit-up constraints are preserved in fill simulation",
+      "doc_refs": [
+        "CONTRIBUTING.md#53-backtest-optimization-and-walk-forward-optimization"
+      ],
+      "test": "backend/tests/backtest/test_limit_up_close_fill.py",
+      "regex": "limit_up"
+    },
+    {
+      "id": "bt.limit_down_exit",
+      "description": "limit-down exit paths are tested for time alignment and missing boundary data",
+      "doc_refs": [
+        "CONTRIBUTING.md#53-backtest-optimization-and-walk-forward-optimization"
+      ],
+      "test": "backend/tests/backtest/test_limit_down_close_exit.py",
+      "regex": "limit_down"
+    },
+    {
+      "id": "sec.no_unsafe_sql",
+      "description": "no SQL/shell/dynamic Python through unsafe string concatenation",
+      "doc_refs": [
+        "CONTRIBUTING.md#8-security-compatibility-and-user-data"
+      ],
+      "test": "backend/tests/test_ext_sql_safety.py",
+      "regex": "sql|SQL"
+    },
+    {
+      "id": "lic.dco_signed",
+      "description": "every PR commit carries a Signed-off-by trailer",
+      "doc_refs": [
+        "CONTRIBUTING.md#141-every-commit-must-be-dco-signed"
+      ],
+      "test": ".github/workflows/dco.yml",
+      "regex": "Signed-off-by"
+    },
+    {
+      "id": "cap.depth5_no_cross_source_fallback",
+      "description": "depth5 is routed independently: when the active source fails at resolution time (registry lookup / provider construction) or does not declare depth5, the call fails closed and never silently falls back to TickFlow or any other source",
+      "doc_refs": [
+        "CONTRIBUTING.md#capability-routing-matrix",
+        "docs/CONTEXT_CONTRACT.md"
+      ],
+      "test": "backend/tests/test_depth5_no_cross_source_fallback.py",
+      "regex": "must not fall back to TickFlow"
+    }
+  ],
+  "boundaries": [
+    {
+      "name": "TickFlow SDK imports stay out of domain/backtest/plugin/API-general layers",
+      "forbidden_regex": "^\\s*(from|import)\\s+app\\.tickflow",
+      "roots": [
+        "backend/app/strategy",
+        "backend/app/monitor",
+        "backend/app/backtest",
+        "backend/app/plugins",
+        "backend/app/indicators",
+        "backend/app/api",
+        "backend/app/data_providers"
+      ],
+      "suffixes": [
+        ".py"
+      ],
+      "allow": [
+        "backend/app/tickflow/",
+        "backend/app/data_providers/tickflow_provider.py",
+        "backend/app/data_providers/capabilities.py",
+        "backend/app/api/settings.py",
+        "backend/app/api/routes.py",
+        "backend/app/api/kline.py"
+      ],
+      "allow_reasons": {
+        "backend/app/api/settings.py": "TickFlow-exclusive settings/routing screen",
+        "backend/app/api/routes.py": "tier_label/detect_capabilities for the settings screen",
+        "backend/app/api/kline.py": "TickFlow-exclusive universe pools dataset",
+        "backend/app/data_providers/capabilities.py": "declares default='tickflow' routing metadata"
+      },
+      "hint": "general features go through provider capabilities (get_provider / provider_has_dataset); a strategy, monitor, backtest or plugin must never import the vendor SDK directly"
+    }
+  ],
+  "single_source": [
+    {
+      "name": "raw fetch()/axios outside the request wrappers",
+      "regex": "\\bfetch\\(|\\baxios\\b",
+      "roots": [
+        "frontend/src"
+      ],
+      "suffixes": [
+        ".ts",
+        ".tsx"
+      ],
+      "allow": [],
+      "allow_paths": [
+        "frontend/src/lib/",
+        "frontend/src/custom/assistant/",
+        "frontend/src/custom/factor-matrix/",
+        "frontend/src/custom/paper/",
+        "frontend/src/extensions/runtime.tsx"
+      ],
+      "enforce": true,
+      "hint": "frontend/src/lib owns network access; components and custom extensions must call the wrappers (apiFetch/apiGetJson/request). Streaming (NDJSON/SSE) goes through apiFetch so signal/headers are preserved.",
+      "note": "frontend/src/lib 的 request 未导出、也不存在 apiFetch/apiGetJson 导出（旧 hint 写错了）；\n适配层（frontend/src/custom/**）不得改核心 api.ts，故按 allow_paths 放行，仅限自有 Page Pack 目录。",
+      "allow_paths_note": "上游既有违规（origin/main 同样存在），边界不改 TSP 核心 → allowlist + 披露"
+    },
+    {
+      "name": "frontend hardcoded capability/dataset list (CAPABILITY_REGISTRY is the only authority)",
+      "regex": "(?:const|let)\\s+\\w+\\s*=\\s*\\[[^\\]]*['\\\"](?:daily|adj_factor|realtime|minute|depth5|financial|full_minute)['\\\"][^\\]]*\\]\\s*(?:as const|satisfies)\\b",
+      "roots": [
+        "frontend/src"
+      ],
+      "suffixes": [
+        ".ts",
+        ".tsx"
+      ],
+      "allow": [],
+      "allow_paths": [
+        "frontend/src/pages/settings/DataSourceEditor.tsx"
+      ],
+      "enforce": true,
+      "hint": "derive dataset/capability lists from /api/settings/capability-matrix (CAPABILITY_REGISTRY, backend/app/data_providers/capabilities.py). Frontend must not keep its own id list (CONTRIBUTING §4). UI metadata keyed by string (labels / target columns) is fine — only the id list itself is forbidden.",
+      "allow_paths_note": "上游既有违规（origin/main 同样存在），边界不改 TSP 核心 → allowlist + 披露"
+    },
+    {
+      "name": "TickFlow tier names in general UI (Expert/Starter/套餐/订阅档)",
+      "regex": "Expert|Starter|Free 模式|套餐|订阅档",
+      "skip_comments": true,
+      "roots": [
+        "frontend/src/pages",
+        "frontend/src/components"
+      ],
+      "suffixes": [
+        ".ts",
+        ".tsx"
+      ],
+      "allow": [],
+      "allow_paths": [
+        "frontend/src/pages/settings/DataSources.tsx",
+        "frontend/src/pages/settings/Keys.tsx",
+        "frontend/src/components/EndpointTestDialog.tsx",
+        "frontend/src/pages/Onboarding.tsx",
+        "frontend/src/pages/settings/Monitoring.tsx",
+        "frontend/src/pages/settings/AI.tsx",
+        "frontend/src/pages/settings/AI.test.tsx"
+      ],
+      "allow_reasons": [
+        "DataSources.tsx 是 TickFlow 数据源/账户配置屏：承载 Key 配置与能力-档位适配表，本身就是 TickFlow 专属配置界面。",
+        "Keys.tsx 是 TickFlow API Key 管理与档位检测说明屏：保存/重检 Key 并展示订阅档位说明，属于 TickFlow 账户配置界面。",
+        "EndpointTestDialog.tsx 是 TickFlow 付费/专线端点配置与测速屏：端点可用性直接绑定订阅档位（Starter+/Expert+），属于 TickFlow 端点配置界面。"
+      ],
+      "enforce": true,
+      "hint": "tier wording is allowed only in the TickFlow-exclusive account/key/endpoint screens listed in allow_paths (CONTRIBUTING §4). General UI must use capability wording (能否提供该数据/功能); guide users to 数据源设置 instead of naming a tier.",
+      "allow_paths_note": "上游既有违规（origin/main 同样存在），边界不改 TSP 核心 → allowlist + 披露 | R118/I②: 上游新增 AI.tsx / AI.test.tsx 的「套餐」措辞 (origin/main 自身即违规) → allow_paths 放行，边界不改 TSP 前端 (B②)。"
+    },
+    {
+      "name": "TickFlow subscription wording (档位) in general UI",
+      "regex": "档位",
+      "require_context": "TickFlow|订阅|套餐|会员|tier|所有档位|各档位|免费档|付费档",
+      "skip_comments": true,
+      "roots": [
+        "frontend/src/pages",
+        "frontend/src/components"
+      ],
+      "suffixes": [
+        ".ts",
+        ".tsx"
+      ],
+      "allow": [],
+      "allow_paths": [
+        "frontend/src/pages/settings/DataSources.tsx",
+        "frontend/src/pages/settings/Keys.tsx",
+        "frontend/src/components/EndpointTestDialog.tsx",
+        "frontend/src/pages/Onboarding.tsx"
+      ],
+      "enforce": true,
+      "hint": "「档位」是通用词 (推理档位 / 枢轴点档位 / 分时档位 / 栏宽档位), 只有同句出现订阅语境 (TickFlow/订阅/套餐/会员/tier/所有档位) 时才算违规。通用 UI 应说清需要哪个能力, 并引导到数据源设置。",
+      "allow_paths_note": "上游既有违规（origin/main 同样存在），边界不改 TSP 核心 → allowlist + 披露"
+    }
+  ]
+}

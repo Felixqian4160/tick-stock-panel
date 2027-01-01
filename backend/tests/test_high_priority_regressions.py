@@ -142,7 +142,8 @@ def test_share_capital_does_not_leak_period_end_without_announce_date():
         "float_shares": [200.0, 300.0],
     })
     out = apply_historical_float_shares(rows, shares_missing_ann, today=date(2026, 1, 1))
-    assert out["float_shares"].to_list() == [100.0, 300.0]
+    # shares 表单位为万股, 下游换算 ×10000 → 300.0 万股 = 3,000,000 股
+    assert out["float_shares"].to_list() == [100.0, 3_000_000.0]
 
     # 完全不含 announce_date 列时安全回退原值, 不按 period_end 生效
     shares_no_col = shares_missing_ann.drop("announce_date")

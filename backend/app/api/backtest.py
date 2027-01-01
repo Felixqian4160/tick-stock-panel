@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 from tivelo_contracts.base import Digest
 
 from app.api.auth import COOKIE_NAME
@@ -385,6 +385,26 @@ class StrategyBacktestRequest(BaseModel):
     entry_filters: EntryFilters | None = None
     filter_data_version: Digest | None = None
     audit_future_leak: bool = True
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_renamed_range_keys(cls, data):
+        """拒绝把 start/end 写成 start_date/end_date（静默落回默认区间的陷阱）。
+
+        Pydantic 默认 extra="ignore" 会静默丢弃未知字段 → 回测落到默认区间且不报错,
+        复现实验变成伪复现 (实测同一策略因此从 -9.11% 变成 -44.74%)。
+        只拦这两个已知别名, 不全局 extra="forbid" —— 回测记录 config 里还有
+        filter_data_sources / timing_mode 等合法但未在本模型声明的键。
+        """
+        if not isinstance(data, dict):
+            return data
+        wrong = [k for k in ("start_date", "end_date") if k in data]
+        if wrong:
+            raise ValueError(
+                f"回测区间字段请用 start/end，不要用 {wrong}；"
+                "该别名会被静默忽略并落回默认区间，导致结果不可复现"
+            )
+        return data
 
 
 def _etf_minute_start(request: Request, strategy_id: str, end: date) -> date | None:

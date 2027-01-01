@@ -1,0 +1,26 @@
+{
+ "schema": "hermes_bridge.backend_tests_baseline.v1",
+ "summary": "1 failed, 5952 passed, 14 skipped, 878 warnings in 869.62s (0:14:29)",
+ "n_passed": 5952,
+ "n_failed": 1,
+ "n_errors": 0,
+ "failed_ids": [
+  "tests/test_strategy_library.py::test_worker_and_service_share_sources_and_keep_market_root"
+ ],
+ "error_ids": [],
+ "root_cause_blocks": {
+  "assertion": 1
+ },
+ "n_blocks": 1,
+ "env": {
+  "backend_venv_python": "/media/felix/f/quant/tsp/tick-stock-panel/backend/.venv/bin/python",
+  "backend_venv_exists": true,
+  "packages": {
+   "pytest": "9.2.0",
+   "pytest-asyncio": "1.5.0",
+   "polars": "1.44.2"
+  },
+  "reason": "test_strategy_library 本地 tmp 目录权限"
+ },
+ "note": "2026-12-29 R70 刷新：R66–R68 修掉 17 条（scoring_compat 文本排序分支漏抄 10 条、ext fail-closed 2 条、context_contract 标定 4 条、realtime turnover 单位 1 条）。剩 1 条 test_strategy_library 为本地环境（tmp 目录 0777 触发 _trusted 校验），CI 上通过。"
+}

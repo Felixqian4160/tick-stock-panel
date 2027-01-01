@@ -672,6 +672,9 @@ def compute_signals(
     # 历史回看注入会引入未来数据 (CONTRIBUTING §5.3)。
     from app.factors import ext_factors
     if attach_extensions:
+        # 不能按 names 收窄: 下游评分/叠加/因子回测依赖这里 attach 的全量 ext 列
+        # (例如 ext_dyn_ic_score_score 只在 scoring 里引用, 不在信号表达式里)。
+        # 收窄会让评分列静默丢失 → 评分塌陷。性能改由「缓存命中 + 批内裁剪」解决。
         df = ext_factors.attach_ext_columns(df, include_snapshot=False)
     # 条件引用的注册表因子列先复用评分物化管线补算 (虚拟/自定义/复合均可)。
     from app.strategy import custom_signals
@@ -799,11 +802,13 @@ def compute_limit_signals(
     if "turnover_rate" in want:
         df = apply_historical_float_shares(df, historical_shares, today=cn_today())
 
-    # 计算换手率(%) = volume(手) * 10000 / float_shares(股)
+    # 计算换手率(%) = volume(股) * 100 / float_shares(股)
+    # volume 契约是「股」(field_contract.py), float_shares 此处也已是「股」
+    # (share_capital 把 shares 表的万股 ×10000 换算过)。写成 volume*10000 会放大 100 倍。
     if "turnover_rate" in want and "float_shares" in df.columns and "volume" in df.columns:
         computed = (
             pl.when(pl.col("float_shares") > 0)
-              .then(pl.col("volume") * 10000.0 / pl.col("float_shares"))
+              .then(pl.col("volume") * 100.0 / pl.col("float_shares"))
               .otherwise(None)
         )
         # 股本缺失算不出时保留已落盘的换手率 (同为百分数口径), 不把有效值冲成空 (#622)
@@ -1021,13 +1026,20 @@ def compute_all(
     df: pl.DataFrame,
     instruments: pl.DataFrame | None = None,
     historical_shares: pl.DataFrame | None = None,
+    *,
+    attach_extensions: bool = True,
 ) -> pl.DataFrame:
     """从 OHLCV 计算全套指标 + 信号。一站式调用。
 
     输入: symbol, date, open, high, low, close, volume, amount, raw_close
+
+    attach_extensions=False: 跳过扩展表 join。仅适用于「产物会被裁到存储列
+    (ENRICHED_STORAGE_COLS, 15 列)」的重建路径 —— 那些 ext 列 100% 会被丢弃,
+    join 它们纯属浪费 (74 张表 × 210 分区, 实测占重建耗时的绝大部分)。
+    评分/回测路径必须保持 True (I17 的教训: 收窄会让评分列静默丢失)。
     """
     df = compute_indicators(df)
-    df = compute_signals(df)
+    df = compute_signals(df, attach_extensions=attach_extensions)
     if instruments is not None and not instruments.is_empty():
         df = compute_limit_signals(df, instruments, historical_shares=historical_shares)
 
@@ -1054,6 +1066,8 @@ def compute_enriched(
     factors: pl.DataFrame | None = None,
     instruments: pl.DataFrame | None = None,
     historical_shares: pl.DataFrame | None = None,
+    *,
+    attach_extensions: bool = True,
 ) -> pl.DataFrame:
     """对原始日 K 应用前复权 + 全量计算指标 + 信号, 产出完整 enriched (含全部指标列)。
 
@@ -1089,6 +1103,7 @@ def compute_enriched(
         df,
         instruments=instruments,
         historical_shares=historical_shares,
+        attach_extensions=attach_extensions,
     )
 
     return df
@@ -1504,6 +1519,7 @@ def _compute_storage_batches(
                          if not instruments.is_empty() else instruments),
             historical_shares=(historical_shares.filter(pl.col("symbol").is_in(batch))
                                if not historical_shares.is_empty() else historical_shares),
+            attach_extensions=False,
         )
         # 下一批开始前释放宽表; 分区发布仍在所有计算批次成功之后。
         if not part.is_empty():
@@ -1580,6 +1596,7 @@ def recompute_daily_symbols(
                 factors=factors.filter(pl.col("symbol").is_in(batch)) if not factors.is_empty() else factors,
                 instruments=instruments.filter(pl.col("symbol").is_in(batch)) if not instruments.is_empty() else instruments,
                 historical_shares=shares.filter(pl.col("symbol").is_in(batch)) if not shares.is_empty() else shares,
+                attach_extensions=False,
             )
             output = _select_storage_cols(enriched.filter(pl.col("date") >= start))
             if asset_type == "etf":
@@ -1883,6 +1900,7 @@ def _run_pipeline_impl(data_dir: Path | None = None,
                 factors=batch_factors,
                 instruments=batch_inst,
                 historical_shares=batch_shares,
+                attach_extensions=False,
             )
 
             if not enriched.is_empty():
@@ -2404,6 +2422,9 @@ def _compute_limit_signals_today(df: pl.DataFrame, instruments: pl.DataFrame) ->
     df = df.join(inst_subset, on="symbol", how="left", suffix="_inst")
 
     # 换手率: API 有则直接用, 缺失值或无列时从 float_shares 补算; 都不可用时补空列防缺列 (#622)
+    # 注意单位：本函数是实时路径，df 来自实时行情（fuyao provider 在边界把 volume 股→手
+    # floor(/100)），所以这里的 volume 是「手」：volume(手)×100(股/手)×100(%) / float_shares(股)
+    # = volume×10000/float_shares。历史路径 compute_limit_signals 的 volume 是「股」用 ×100。
     if "float_shares" in df.columns and "volume" in df.columns:
         computed = (
             pl.when(pl.col("float_shares").is_finite() & (pl.col("float_shares") > 0))

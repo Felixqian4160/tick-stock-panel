@@ -1,0 +1,14 @@
+# Tushare — 官方 SDK 数据源 (https://tushare.pro)
+# 通过 tushare Python SDK (pro_api) 取数, 需要凭据。
+# 免费档: 日K(日线/周线/月线)、除权因子、交易日历; 分钟线与实时需更高积分。
+
+name: tushare
+display_name: "Tushare"
+runtime: none
+entry: app.plugins.tushare.provider:TushareProvider
+check: app.plugins.tushare.provider:availability
+datasets: [daily, adj_factor, financial, realtime]
+api_key_env: TUSHARE_API_KEY   # 设置页凭据输入框(先探后存, secrets.json 优先)
+description: "Tushare Pro 官方 SDK。提供 A 股日K与除权因子(免费积分档);分钟/实时需更高积分,未接入时自动回退 TickFlow。"
+install_hint: "点击卡片中的输入框配置凭据(https://tushare.pro 注册获取),或在 .env 中配置对应环境变量"
+homepage: "https://tushare.pro"

@@ -1,0 +1,102 @@
+{
+ "artifact": "factor_eval_v1",
+ "schema": "tsp.factor_eval.v1",
+ "schema_revision": "1.1",
+ "generated_by": "hermes_bridge/scripts/r31_eval_dataset.py",
+ "reproduce": "TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r31_eval_dataset.py --corr-sample 40",
+ "files": [
+  {
+   "path": "hermes_bridge/out/factor_eval_v1.parquet",
+   "bytes": 181209,
+   "sha256": "81cf9c951c070e945c1e2cc9a8eed3dda7e7621db28a2a1d1bd43a5533bb0960",
+   "rows": 2286
+  },
+  {
+   "path": "hermes_bridge/out/factor_eval_v1.compute_log.parquet",
+   "bytes": 26508,
+   "sha256": "83f08788b18b987096a1043f27d8da0c8c5c48152e3052ff30288a9cbf314f5d",
+   "rows": 2286
+  },
+  {
+   "path": "hermes_bridge/out/factor_eval_v1.meta.json",
+   "bytes": 711,
+   "sha256": "c652425202fe0530da957577f756d5ba0d32fef4205ab92819c0327121f15a15"
+  }
+ ],
+ "note": "out/ 按仓库既有约定不纳入版本控制；此处只登记产物的哈希与复现命令，保证可核对是否被改写。",
+ "summary": {
+  "n_rows": 2286,
+  "n_factors": 762,
+  "n_columns_evaluated": 543,
+  "windows": [
+   "holdout_2026",
+   "oos_2025_2026",
+   "train_2020_2024"
+  ],
+  "status_counts": {
+   "mapped_column_missing": 3,
+   "ok": 1629,
+   "not_in_panel": 654
+  },
+  "factors_ok_in_all_windows": 543,
+  "holdout_2026_evaluable": 543,
+  "note_counts": "所有阈值计数都先在 numpy 里按 np.isfinite 过滤再比较。polars 的 NaN 比较语义与 IEEE 相反：pl.Series([nan]).abs() > 2 返回 True，会把 NaN 行误计成达标（实测把 18 误计成 55，把 242 误计成真值）。",
+  "per_window": {
+   "holdout_2026": {
+    "n_ok": 543,
+    "n_ls_t_finite": 538,
+    "n_ls_t_nan": 5,
+    "abs_ls_t_gt2": 18,
+    "n_monotonic_finite": 538,
+    "abs_monotonic_gt0.8": 174
+   },
+   "oos_2025_2026": {
+    "n_ok": 543,
+    "n_ls_t_finite": 538,
+    "n_ls_t_nan": 5,
+    "abs_ls_t_gt2": 8,
+    "n_monotonic_finite": 538,
+    "abs_monotonic_gt0.8": 114
+   },
+   "train_2020_2024": {
+    "n_ok": 543,
+    "n_ls_t_finite": 538,
+    "n_ls_t_nan": 5,
+    "abs_ls_t_gt2": 14,
+    "n_monotonic_finite": 538,
+    "abs_monotonic_gt0.8": 129
+   }
+  }
+ },
+ "runtime": {
+  "wall_seconds": 139.23,
+  "peak_rss_mb": 5182
+ },
+ "per_window": {
+  "holdout_2026": {
+   "n_ok": 543,
+   "n_ls_t_finite": 538,
+   "n_ls_t_nan": 5,
+   "abs_ls_t_gt2": 18,
+   "n_monotonic_finite": 538,
+   "abs_monotonic_gt0.8": 174
+  },
+  "oos_2025_2026": {
+   "n_ok": 543,
+   "n_ls_t_finite": 538,
+   "n_ls_t_nan": 5,
+   "abs_ls_t_gt2": 8,
+   "n_monotonic_finite": 538,
+   "abs_monotonic_gt0.8": 114
+  },
+  "train_2020_2024": {
+   "n_ok": 543,
+   "n_ls_t_finite": 538,
+   "n_ls_t_nan": 5,
+   "abs_ls_t_gt2": 14,
+   "n_monotonic_finite": 538,
+   "abs_monotonic_gt0.8": 129
+  }
+ },
+ "bug_note": "2026-12-25：生成此清单时曾用 pl.col('ls_t').abs()>2 计数，得到 242（window 全量）/55（ok 子集），真实值 18。已改用 numpy isfinite 过滤。同一坑曾污染早先报告的「|ls_t|>2 有 23 个」（应为 18）。"
+}

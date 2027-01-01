@@ -215,6 +215,10 @@ class StrategyDef:
     # 仅 minute_filter: META["daily_history_bars"] 声明需要的日线历史窗口 (0=不需要;
     # >0 时 filter_minute_history 必须接受 daily 关键字, 引擎注入 context.daily_history)
     minute_daily_bars: int = 0
+    # 行情 regime 强制出场: 策略声明 EXIT_ON_REGIME = ["weak"] 时,
+    # 在这些 regime 状态下给所有持仓产生卖出信号 (T 日收盘判定, T+1 开盘执行)。
+    # 空列表 = 关闭, 与原行为完全一致。
+    exit_on_regime: list[str] = field(default_factory=list)
     # 模块 SCORING 常量的因子键 (custom_factor_* 排名策略用; 策略包闭包消费)
     scoring_columns: tuple[str, ...] = ()
     # 模块 TAKE_PROFIT 常量（正收益比例, 如 0.10 = +10% 止盈）; 与 STOP_LOSS 对称,
@@ -651,6 +655,7 @@ class StrategyEngine:
             trailing_take_profit_activate=getattr(mod, "TRAILING_TAKE_PROFIT_ACTIVATE", None),
             trailing_take_profit_drawdown=getattr(mod, "TRAILING_TAKE_PROFIT_DRAWDOWN", None),
             max_hold_days=getattr(mod, "MAX_HOLD_DAYS", None),
+            exit_on_regime=list(getattr(mod, "EXIT_ON_REGIME", []) or []),
             filter_fn=filter_fn,
             filter_history_fn=filter_history_fn,
             required_features=_resolve_required_features(meta, mod, filter_history_fn, path),

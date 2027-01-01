@@ -1,0 +1,19 @@
+{
+ "generated_at": "2026-12-31T10:02:53+08:00",
+ "sha256": "2f0e02c374e84ca50c4d144ef1e596ee6b7f380ba30368a2f78b97769c47eb95",
+ "n_factors": 768,
+ "n_fields": 1411,
+ "mapping_status": {
+  "verified": 83,
+  "blocked": 271,
+  "derived": 1038,
+  "pending": 19
+ },
+ "n_unmapped": 290,
+ "unmapped_status": {
+  "blocked": 271,
+  "pending": 19
+ },
+ "core_field_validation_ok": true,
+ "note": "清单外新增因子需变更单；本文件为冻结指纹，重跑脚本会刷新时间但结构不变"
+}

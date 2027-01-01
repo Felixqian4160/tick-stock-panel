@@ -1,0 +1,31 @@
+# hermes_bridge 运行依赖（仅限任务允许的三类）
+#
+# 安装:
+#   uv venv .venv --python 3.14
+#   UV_HTTP_TIMEOUT=120 uv pip install --python .venv/bin/python \
+#     -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+#
+# 为什么不复用 backend/.venv: backend 是 TSP 生产环境，本工程只读调用它，
+# 不往里装东西；独立 venv 也保证 TSP 侧的依赖版本不被本工程影响。
+#
+# ⚠ 已授权的破例（唯一一处）：backend/.venv 装了 pytest-asyncio==1.5.0。
+#   backend/pyproject.toml 的 dev extras 声明了 pytest-asyncio>=0.23 且
+#   [tool.pytest.ini_options] 设了 asyncio_mode = "auto"，但 venv 同步时没带 dev extras，
+#   导致 259 个失败块（约 83% 的 async 用例）根本没被执行 —— 「核心功能未破坏」缺证据。
+#   版本严格取 uv.lock 锁定的 1.5.0，未升级/未触碰其它包。
+#   见 hermes_bridge/R54_TSP_CORE_REGRESSION.md 与 tests/test_r54_core_regression.py。
+
+# 1) MCP 客户端 + 服务端 SDK（Hermes 通过 stdio 拉起本工程的 MCP 服务）
+#    理由: 任务要求 Hermes 经 MCP 读取 TSP；官方 SDK 提供 stdio 传输、
+#          工具发现与 JSON-RPC 编解码，避免自实现协议带来的不兼容。
+mcp>=1.20
+
+# 2) 指令 schema 与校验
+#    理由: 指令清单是机器可校验的契约（含 symbol/action/qty_ratio/
+#          signal_source/strategy_version/timestamp），需要严格校验与
+#          JSON Schema 导出；pydantic v2 与 TSP backend 同版本族。
+pydantic>=2.13
+
+# 3) 测试框架
+#    理由: 任务要求单测全绿 + 集成测试；与 TSP backend 使用同一框架 pytest。
+pytest>=9.0

@@ -1,0 +1,35 @@
+{
+ "artifact": "r38_behavioral_route",
+ "schema": "tsp.r38_behavioral_route.v1",
+ "generated_by": "hermes_bridge/scripts/r38_fetch_behavioral.py / r38_behavioral_lab.py",
+ "reproduce": "/usr/bin/python3.14 hermes_bridge/scripts/r38_fetch_behavioral.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r38_behavioral_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python -m pytest hermes_bridge/tests/test_r38_behavioral.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_BEHAVIORAL_R38.md",
+   "bytes": 11216,
+   "sha256": "9b719f60953507cdbc90b7c3c03ac2cec39a72c0c585bcc2bdf0a764403fcf38"
+  },
+  {
+   "path": "hermes_bridge/out/r38_behavioral_results.json",
+   "bytes": 8176,
+   "sha256": "d472825cdf39519c2cf1e73c26ebe3c0f240064a10933600230c8733157672fb"
+  },
+  {
+   "path": "data/research/r38_behavioral/_manifest.json",
+   "bytes": 278,
+   "sha256": "16f8ddaa034bbf89dd56b63db80a70b5fb9950a892cfcf5c7140aefa3115b8a5"
+  }
+ ],
+ "note": "out/ 与 data/research/ 不纳入版本控制；此处只登记哈希与复现命令。",
+ "summary": {
+  "n_trials": 10,
+  "data_rows": 2255011,
+  "n_falsified": 5,
+  "n_unverified_sparse": 5,
+  "baseline_oos_calmar": 1.3297,
+  "max_oos_calmar": 1.328,
+  "target_calmar": 13.3,
+  "dsr_max": 0.194,
+  "bh_sig": 0
+ }
+}

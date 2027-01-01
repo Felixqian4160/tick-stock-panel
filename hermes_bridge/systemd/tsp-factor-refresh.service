@@ -1,0 +1,24 @@
+[Unit]
+Description=TSP 因子面板日更（等主管道空闲 → 单位守卫 → repair_daily → enriched → factor_values）
+Documentation=file:/media/felix/f/quant/tsp/tick-stock-panel/hermes_bridge/AUDIT_R21.md
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/media/felix/f/quant/tsp/tick-stock-panel/hermes_bridge
+# 清掉 PYTHONPATH/PYTHONHOME/VIRTUAL_ENV，避免 hermes venv 污染 backend venv
+# （否则 3.12 编译的 binding 在 3.14 下报 numpy._core 错）
+ExecStart=/usr/bin/env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV -u CONDA_PREFIX \
+    /media/felix/f/quant/tsp/tick-stock-panel/backend/.venv/bin/python \
+    /media/felix/f/quant/tsp/tick-stock-panel/hermes_bridge/scripts/r21_daily_refresh.py --run
+Environment=PATH=/home/felix/.local/bin:/usr/local/bin:/usr/bin:/bin
+StandardOutput=append:/media/felix/f/quant/tsp/tick-stock-panel/hermes_bridge/out/r21_refresh.log
+StandardError=append:/media/felix/f/quant/tsp/tick-stock-panel/hermes_bridge/out/r21_refresh.log
+# 因子面板重建实测约 12 分钟；给足 40 分钟，避免被 systemd 默认 90s 砍掉
+TimeoutStartSec=2400
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+[Install]
+WantedBy=default.target

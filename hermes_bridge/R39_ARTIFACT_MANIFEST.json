@@ -1,0 +1,48 @@
+{
+ "artifact": "r39_analyst_route",
+ "schema": "tsp.r39_analyst_route.v1",
+ "generated_by": "hermes_bridge/scripts/r39_fetch_analyst.py / r39_analyst_lab.py",
+ "reproduce": "TQDM_DISABLE=1 /usr/bin/python3.14 hermes_bridge/scripts/r39_fetch_analyst.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r39_analyst_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python -m pytest hermes_bridge/tests/test_r39_analyst.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python hermes_bridge/scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_ANALYST_R39.md",
+   "bytes": 10764,
+   "sha256": "d2215000f2b111c0f0e23a2994957b70ba31392df871be3576540f75f137c678"
+  },
+  {
+   "path": "hermes_bridge/out/r39_analyst_results.json",
+   "bytes": 8236,
+   "sha256": "d810e9091edcabb72a74f508125b33b0404fe94594a94a3d79bafefdd8d19da3"
+  },
+  {
+   "path": "data/research/r39_analyst/_manifest.json",
+   "bytes": 855,
+   "sha256": "e2a9e03fa1e99f4c7301672b6b91a16211469e7fdeba49a1e5a5c8ea41016e15"
+  }
+ ],
+ "note": "out/ 与 data/research/ 不纳入版本控制；此处只登记哈希与复现命令。",
+ "summary": {
+  "n_trials": 10,
+  "reports_rows": 92282,
+  "symbols": 1284,
+  "no_data_symbols": 53,
+  "baseline_oos_calmar": 1.3297,
+  "max_oos_calmar": 1.298,
+  "target_calmar": 13.3,
+  "mdd_pass": 1,
+  "dsr_max": 0.191,
+  "bh_sig": 0,
+  "n_falsified": 10,
+  "coverage_pct": {
+   "rating_mean_60": 46.22,
+   "n_inst_60": 47.52,
+   "n_rep_60": 47.52,
+   "rating_rev": 40.27
+  }
+ },
+ "excluded_columns": [
+  "2026/2027/2028-盈利预测-收益|市盈率（绝对年份命名，8.3% 非空）",
+  "近一月个股研报数（抓取时快照，恒 0）"
+ ],
+ "prereg_freeze_disclosure": "PREREG_ANALYST_R39.md 的 §1–§7 在抓取与实验之前写成，但**未单独提交**，故 git 历史无法独立证明冻结时点；§8/§9 为运行后追加。本轮不作「已独立冻结」的表述。"
+}

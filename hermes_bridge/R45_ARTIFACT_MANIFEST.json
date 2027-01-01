@@ -1,0 +1,62 @@
+{
+ "schema": "tsp.r45_indcap_route.v1",
+ "round": "R45",
+ "direction": "D-2 —— 行业权重上限（industry weight cap）",
+ "prereg_commit": "3946428a",
+ "acceptance_criterion": "㉓",
+ "acceptance_result": "23/23 PASS",
+ "tests": {"file": "tests/test_r45_indcap.py", "count": 11, "full_suite": "1461 passed / 5 skipped"},
+ "data": {
+  "industry_source": "data/research/r42_sw_l1/part.parquet",
+  "n_industry": 31,
+  "grid_coverage_pct": 85.67,
+  "top50_unlabeled_frac_p50": 0.040,
+  "top50_n_industries_p50": 15,
+  "max_industry_share_p50": 0.245,
+  "max_industry_share_max": 0.388
+ },
+ "files_sha": [
+  {"path": "PREREG_INDCAP_R45.md", "bytes": 12193, "sha256_12": "d73bfb4c2210"},
+  {"path": "ACCEPTANCE_PACKAGE_R45.md", "bytes": 11621, "sha256_12": "40fafea105dc"},
+  {"path": "out/r45_indcap_results.json", "bytes": 19129, "sha256_12": "1b675199b0fe"},
+  {"path": "scripts/r45_indcap_lab.py", "bytes": 21756, "sha256_12": "68f37e44c381"},
+  {"path": "tests/test_r45_indcap.py", "bytes": 7362, "sha256_12": "b3da1a6a72e3"}
+ ],
+ "controls": {
+  "C00": {"cagr": 0.079343, "mdd": -0.060210, "calmar": 1.3297, "note": "u150 基线，不可改"},
+  "C20": {"cagr": 0.131431, "mdd": -0.063483, "calmar": 2.0744, "note": "R41·H01 基础分"},
+  "C42": {"cagr": 0.081244, "mdd": -0.046485, "calmar": 1.7440, "note": "R42·H01 行业 demean"},
+  "C23_empty_cap": {"cagr": 0.131431, "mdd": -0.063483, "calmar": 2.0744, "note": "I6：cap=None 逐位等于 C20（|Δ|=0.0e+00）"}
+ },
+ "headline": {
+  "verdict": "H0 证伪：行业权重上限是纯风险标量（MDD 换 CAGR，Calmar 单调下降）",
+  "n_delta_negative": 10,
+  "n_bh_significant_worse": 10,
+  "n_primary_effective": 0,
+  "calmar_max": 1.980,
+  "calmar_max_id": "H01_cap30",
+  "mdd_best": -0.04638,
+  "mdd_best_id": "H07_cap20_c42",
+  "mdd_pass": ["H05_cap10", "H06_cap20_cash", "H07_cap20_c42", "H10_ind_eq"],
+  "deliverable_candidate": {
+   "id": "H06_cap20_cash",
+   "cagr": 0.1060, "mdd": -0.05883, "calmar": 1.817,
+   "vs_C00": {"d_cagr_pp": 2.67, "d_mdd_pp": 0.138, "d_calmar": 0.487},
+   "note": "相对冻结基线三项同改善且 MDD 达标；但仍远不及 10× 目标（Calmar 1.37×），不是目标达成"
+  }
+ },
+ "monotonicity": {
+  "cap": [0.30, 0.25, 0.20, 0.15, 0.10],
+  "mdd_pct": [-6.348, -6.289, -6.162, -6.025, -5.908],
+  "cagr_pct": [12.52, 12.09, 11.34, 10.45, 8.40],
+  "calmar": [1.980, 1.930, 1.849, 1.741, 1.425]
+ },
+ "primary_criterion": "vs C20（基础分）配对检验 + BH q=0.10 且 ΔCalmar>0",
+ "dsr_max": 0.328,
+ "gates": {"empty_cap_abs_diff": 0.0, "no_leverage": true, "cost_x4_all_pass": true, "coverage_pct": 39.58},
+ "reproduce": [
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r45_indcap_lab.py",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r45_indcap.py -q",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_acceptance_check.py"
+ ]
+}

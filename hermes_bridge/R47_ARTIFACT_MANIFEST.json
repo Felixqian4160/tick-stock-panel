@@ -1,0 +1,70 @@
+{
+ "schema": "tsp.r47_paper_loop.v1",
+ "round": "R47",
+ "scope": "闭环模拟交易（TSP paper execution）—— 验收包第 15 项",
+ "alignment_log": "ALIGNMENT_LOG.md",
+ "acceptance_section": "ACCEPTANCE_PACKAGE_R47.md §1",
+ "tests": {"file": "tests/test_r47_paper_loop.py", "count": 8, "full_suite": "1479 passed / 5 skipped"},
+ "engine": "app.strategy.paper（TSP 自身 paper 引擎；台账写 data/paper/accounts/<id>/，非自建账本）",
+ "account": {"id": "acc_r47loop", "initial_cash": 1000000.0, "final_cash": 1108853.28},
+ "timeline": {
+  "decision_date": "2025-12-24",
+  "data_asof": "2025-12-24",
+  "buy_fill_date": "2025-12-25",
+  "monitor": ["2025-12-25", "2026-01-23"],
+  "sell_decision_date": "2026-01-22",
+  "sell_fill_date": "2026-01-23",
+  "holding_days": 29
+ },
+ "round_trip": {
+  "buy_fills": 9, "sell_fills": 9, "expired": 0, "rejected": 0,
+  "positions_after": {},
+  "fifo_rounds": 9,
+  "nav_after_buy": 995789.37,
+  "nav_after_sell": 1108853.28,
+  "return_pct": 10.89,
+  "benchmark_hs300_pct": 1.29
+ },
+ "timelock": {
+  "accepted": 1,
+  "rejected": 1,
+  "negative_control": {"out_of_bounds_ts": "2025-12-25T15:00:00+08:00", "rejected": true},
+  "reject_log": "out/r47_timelock_rejects.jsonl"
+ },
+ "backtest_reconciliation": {
+  "same_caliber_backtest_pct": 14.98,
+  "paper_pct": 10.89,
+  "gap_pp": -4.09,
+  "explained_by_exposure": {"exposure_pct": 71.44, "scaled_backtest_pct": 10.70, "residual_pp": 0.19},
+  "note": "差异来自整手取整 + 1 只高价股被跳过导致的现金残留，非信号差异；残差 0.19pp = 滑点/佣金/印花税"
+ },
+ "files_sha": [
+  {"path": "ALIGNMENT_LOG.md", "bytes": 7635, "sha256_12": "379297b2804c"},
+  {"path": "ACCEPTANCE_PACKAGE_R47.md", "bytes": 6470, "sha256_12": "fe693ea96fda"},
+  {"path": "out/r47_paper_loop.json", "bytes": 20753, "sha256_12": "100ab28eb57a"},
+  {"path": "scripts/r47_paper_loop.py", "bytes": 13692, "sha256_12": "06991da8de1c"},
+  {"path": "tests/test_r47_paper_loop.py", "bytes": 5542, "sha256_12": "167ac5748de5"}
+ ],
+ "bugs_fixed": [
+  {"id": "B1", "what": "时间锁 check() 返回『是否放行』，按『是否拒绝』误用，if not 写反",
+   "test": "test_L1_timelock_accepts_past_rejects_future / test_L2_negative_control_present_and_rejected"},
+  {"id": "B2", "what": "read_daily_bar 第 4 参是 str，传了 date 对象",
+   "test": "test_L4_fill_price_near_raw_open"}
+ ],
+ "caveats": [
+  "created_at 是回放执行时刻（2026-12-26），非模拟决策时刻 —— TSP 只前向推进",
+  "T+1 可用量按真实今天计算 → 本轮未验证 T+1 约束",
+  "成交价 = 引擎 next_open 语义 = 成交日 raw_open + 5bps 滑点",
+  "只跑 1 轮 20 个交易日，不构成统计意义的多次验证",
+  "这是执行链路证据，不是 alpha 证据；不替代样本外回测"
+ ],
+ "blocked_findings": [
+  {"finding": "TSP custom/paper_execution/service.py:260 明确『日线数据未更新到当日，不回放历史信号』",
+   "consequence": "TSP paper execution 设计上只前向推进，历史闭环只能靠引擎函数逐日驱动并披露 created_at 口径"}
+ ],
+ "reproduce": [
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r47_paper_loop.py --dry-run --account acc_r47loop",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r47_paper_loop.py --submit --account acc_r47loop",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r47_paper_loop.py -q"
+ ]
+}

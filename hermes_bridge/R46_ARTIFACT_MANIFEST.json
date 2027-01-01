@@ -1,0 +1,63 @@
+{
+ "schema": "tsp.r46_bound.v1",
+ "round": "R46",
+ "direction": "结构性上限（元分析，不找 alpha）",
+ "prereg_commit": "42d75458",
+ "acceptance_criterion": "㉔",
+ "acceptance_result": "24/24 PASS",
+ "tests": {"file": "tests/test_r46_bound.py", "count": 10, "full_suite": "1471 passed / 5 skipped"},
+ "inputs": {
+  "sources": ["r34_external", "r35_valuation", "r36_express", "r37_forecast",
+              "r38_behavioral", "r39_analyst", "r40_neutral", "r41_fullu",
+              "r42_sw", "r43_event", "r44_notice", "r45_indcap"],
+  "n_candidates": 120,
+  "n_rounds": 12,
+  "missing_files": []
+ },
+ "files_sha": [
+  {"path": "PREREG_BOUND_R46.md", "bytes": 9289, "sha256_12": "615634727688"},
+  {"path": "ACCEPTANCE_PACKAGE_R46.md", "bytes": 9220, "sha256_12": "37ed1d7ebea9"},
+  {"path": "out/r46_bound_results.json", "bytes": 7265, "sha256_12": "39a31fa907ca"},
+  {"path": "scripts/r46_bound_lab.py", "bytes": 9989, "sha256_12": "e1a37aadac95"},
+  {"path": "tests/test_r46_bound.py", "bytes": 7183, "sha256_12": "b75749a38de8"}
+ ],
+ "baseline": {"cagr": 0.079343, "mdd": -0.060210, "sharpe": 0.949, "calmar": 1.3297},
+ "target": {"mult": 10.0, "calmar": 13.297, "mdd_floor": -0.060210,
+            "not_lowered": true},
+ "identity": {
+  "form": "Calmar/Sharpe = sigma_annual / |MDD|",
+  "per_offset_exact": true,
+  "per_offset_max_abs_diff": 0.0,
+  "aggregate_jensen_bias": {
+   "n": 120, "mean": -0.0059, "median": -0.0040,
+   "min": -0.0931, "max": 0.0053,
+   "note": "E[CAGR/MDD] != E[CAGR]/E[MDD]（自更正 #27）"
+  }
+ },
+ "hypotheses": {
+  "H0": {"ratio_mean": 1.3700, "ratio_std": 0.2350, "ratio_cv": 0.1715,
+         "threshold": 0.15, "supported": false,
+         "note": "离散度超阈值 → Calmar/Sharpe 不是常数"},
+  "H1": {"required_cagr_pct": 80.06, "sigma_base_annual": 0.0825,
+         "required_sharpe": 9.71},
+  "H2": {"sharpe_max": 1.390, "sharpe_p50": 0.930, "gap_multiple": 7.0,
+         "supported": true},
+  "H3": {"n_same_improvement": 18, "falsified": true,
+         "note": "存在同改善点 → 「无任何改进」被证伪"}
+ },
+ "pareto_front_size": 13,
+ "round_calmar_max": {"R34": 1.5622, "R35": 1.4170, "R36": 1.5868, "R37": 1.3879,
+                      "R38": 1.3279, "R39": 1.2981, "R40": 1.6345, "R41": 2.0744,
+                      "R42": 1.9739, "R43": 2.2059, "R44": 2.2175, "R45": 1.9801},
+ "verdict": "H0 不支持 → 按预注册 §6 纪律，本轮不得写「结构性不可达」；只能写「当前已试路径未达标」。所需 Sharpe 9.71 vs 实测 max 1.390（差 7.0×）为已实测差距。",
+ "blocked_paths": [
+  {"path": "akshare stock_zh_a_hist_min_em", "evidence": "6 次 ConnectionError 含近期区间", "level": "网络级阻塞"},
+  {"path": "TSP sync_minute", "evidence": "HTTP 403 需 Pro+", "level": "权限阻塞"},
+  {"path": "moneyflow", "evidence": "已判伪黑名单", "level": "已否证"}
+ ],
+ "reproduce": [
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r46_bound_lab.py",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r46_bound.py -q",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_acceptance_check.py"
+ ]
+}

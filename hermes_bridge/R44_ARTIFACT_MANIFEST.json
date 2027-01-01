@@ -1,0 +1,53 @@
+{
+ "schema": "tsp.r44_notice_route.v1",
+ "round": "R44",
+ "direction": "B —— 公告事件化（akshare stock_notice_report 全历史）",
+ "prereg_commit": "0a69d0ad",
+ "acceptance_criterion": "㉒",
+ "acceptance_result": "22/22 PASS",
+ "tests": {"file": "tests/test_r44_notice.py", "passed": 12, "full_suite": "1450 passed / 5 skipped"},
+ "data": {
+  "path": "data/research/r44_notice/year=YYYY.parquet",
+  "rows_total": 1092235,
+  "days_covered": 1927,
+  "days_total": 1927,
+  "n_ntype": 502,
+  "source": "akshare 1.19.3 stock_notice_report(symbol='全部', date=YYYYMMDD)",
+  "fetch_failures": 0,
+  "fetch_empty_days": 0
+ },
+ "files": [
+  {"path": "PREREG_NOTICE_R44.md", "bytes": 14016, "sha256_12": "4fe4bce25107"},
+  {"path": "ACCEPTANCE_PACKAGE_R44.md", "bytes": 11247, "sha256_12": "b4ef4e25c4e9"},
+  {"path": "out/r44_notice_results.json", "bytes": 18248, "sha256_12": "a054c40183df"},
+  {"path": "scripts/r44_notice_lab.py", "bytes": 14455, "sha256_12": "c17ac2696a69"},
+  {"path": "scripts/r44_fetch_notice.py", "bytes": 7925, "sha256_12": "3ada5efcf1b8"},
+  {"path": "tests/test_r44_notice.py", "bytes": 4921, "sha256_12": "ce56287880c3"}
+ ],
+ "controls": {
+  "C00": {"cagr": 0.079343, "mdd": -0.060210, "calmar": 1.3297, "note": "u150 基线，不可改"},
+  "C20": {"cagr": 0.131431, "mdd": -0.063483, "calmar": 2.0744, "note": "R41·H01 基础分"},
+  "C42": {"cagr": 0.081244, "mdd": -0.046485, "calmar": 1.7440, "note": "R42·H01"},
+  "C22_empty_events": {"cagr": 0.131431, "mdd": -0.063483, "calmar": 2.0744, "note": "I6：事件全空，逐位等于 C20"}
+ },
+ "headline": {
+  "mdd_hard_constraint_passed": ["H01_reduce_veto"],
+  "mdd_value": -0.060145,
+  "baseline_mdd": -0.060210,
+  "calmar": 2.1078,
+  "cagr": 0.126398,
+  "note": "十三轮以来第一次通过 MDD 硬约束；但主判据 vs-C20 p=0.5050 → 不显著，判纯分散化"
+ },
+ "primary_criterion": "vs C20（基础分）配对检验 + BH q=0.10",
+ "n_primary_effective": 0,
+ "n_sig_bh_vs_c20": 0,
+ "n_sig_bh_vs_c00_reference_only": 10,
+ "dsr_max": 0.400,
+ "verdict": "事件腿无显著增量；MDD 硬约束首次通过但属纯分散化（CAGR -0.503pp）",
+ "reproduce": [
+  "/usr/bin/python3.14 hermes_bridge/scripts/r44_fetch_notice.py --all",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r44_notice_lab.py",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r44_notice.py -q",
+  "cd hermes_bridge && TICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_acceptance_check.py"
+ ]
+}

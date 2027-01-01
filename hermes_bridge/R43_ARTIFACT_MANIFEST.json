@@ -1,0 +1,136 @@
+{
+ "artifact": "r43_event_route",
+ "schema": "tsp.r43_event_route.v1",
+ "generated_by": "hermes_bridge/scripts/r43_event_lab.py",
+ "prereg_commit": "d03b4e8c",
+ "reproduce": "cd hermes_bridge\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r43_event_lab.py\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python -m pytest tests/test_r43_event.py -q\nTICK_HEAVY_MIN_AVAILABLE_BYTES=0 ../backend/.venv/bin/python scripts/r32_acceptance_check.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PREREG_EVENT_R43.md",
+   "bytes": 13847,
+   "sha256": "27ecb363cd80d3f0660a8a5a5153c473e062a6b8e94055d87df752da1622e770"
+  },
+  {
+   "path": "hermes_bridge/ACCEPTANCE_PACKAGE_R43.md",
+   "bytes": 13458,
+   "sha256": "045864054a2349c8adc1e68c78b932f77a0e248f69c89d69b516c998bb9a7888"
+  },
+  {
+   "path": "hermes_bridge/out/r43_event_results.json",
+   "bytes": 16542,
+   "sha256": "a6f78c2883d2fe555ecdd31a0e5c00763a3a4212e2a3ddb6eef8e817e0006b71"
+  },
+  {
+   "path": "hermes_bridge/scripts/r43_event_lab.py",
+   "bytes": 17317,
+   "sha256": "34a0f0c85022664e080aa07e17360fb9c8c8e4fb6b092ed411a94334954b8b47"
+  },
+  {
+   "path": "hermes_bridge/tests/test_r43_event.py",
+   "bytes": 6455,
+   "sha256": "676a54efc851089d9b4720626164cf6051549d18c59cd2a732ad5b79bce2fed7"
+  }
+ ],
+ "unversioned_inputs": [
+  {
+   "path": "data/research/r38_behavioral/part.parquet",
+   "note": "R38 抓取，2,255,011 行 / 16 列；缓存网格覆盖率 lhb 0.758% / blk 1.651%"
+  }
+ ],
+ "measured": {
+  "lab_elapsed_s": 8.51,
+  "lab_max_rss_kb": 1010708
+ },
+ "summary": {
+  "n_trials": 10,
+  "event_params": {
+   "lag": 1,
+   "window": 20,
+   "min_n": 200,
+   "boost": 0.1,
+   "blk_disc_veto": -0.05,
+   "blk_prem_boost": 0.02
+  },
+  "coverage_pct": {
+   "lhb_net_rate": 0.758,
+   "inst_net": 0.758,
+   "blk_disc": 1.651
+  },
+  "baseline_c00": {
+   "cagr": 0.0793,
+   "mdd": -0.06021,
+   "calmar": 1.3297
+  },
+  "base_c20_r41_h01": {
+   "cagr": 0.1314,
+   "mdd": -0.063483,
+   "calmar": 2.0744
+  },
+  "c42_r42_h01": {
+   "cagr": 0.0812,
+   "mdd": -0.0465,
+   "calmar": 1.744
+  },
+  "c21_empty_events": {
+   "calmar": 2.0744,
+   "i6_diff": 0.0
+  },
+  "best_calmar": {
+   "name": "H04_blk_disc_veto",
+   "cagr": 0.1403,
+   "mdd": -0.0636,
+   "calmar": 2.206,
+   "worst_offset": 2.103,
+   "turnover_pct": 0.274,
+   "cost_x4_calmar": 1.223,
+   "p_vs_c20": 0.2027,
+   "dsr": 0.4
+  },
+  "best_mdd": {
+   "name": "H01_lhb_sell_veto",
+   "mdd": -0.0629,
+   "calmar": 2.102
+  },
+  "mdd_pass": 0,
+  "target_calmar": 13.3,
+  "dsr_max": 0.401,
+  "bh_vs_c00": 10,
+  "bh_vs_c20": 0,
+  "cost_gate_pass": 8,
+  "pool_collapsed": 0
+ },
+ "key_findings": [
+  "H0 被否证：事件否决不能把 MDD 从 −6.35% 压回 ≤ −6.0210%（最好 −6.29%，仍差 0.27pp）",
+  "但口径确实强于 R38：连续融合 0/10 有正增量，事件口径 5/10 有正增量（最大 H04 +0.132）",
+  "★ 多重比较陷阱：vs-C00 BH 10/10 显著是共享基础分假象，vs-C20 配对检验 0/10",
+  "H04 刷新全轮 Calmar 纪录 2.206（前纪录 R41·H01 2.074），且成本×4 仍 1.223",
+  "MDD 缺口来自系统性 beta 而非个股事件：否决事件股后 MDD 几乎不变",
+  "事件覆盖极低（0.758%~1.651%），95%+ 格子无事件 → 结论只对有事件的少数标的成立"
+ ],
+ "pareto_frontier_oos": [
+  {
+   "name": "C00_baseline",
+   "calmar": 1.33,
+   "mdd": -0.06021,
+   "mdd_ok": true
+  },
+  {
+   "name": "R42_H01_sw_l1",
+   "calmar": 1.744,
+   "mdd": -0.0465,
+   "mdd_ok": true
+  },
+  {
+   "name": "R41_H01_size_neutral",
+   "calmar": 2.074,
+   "mdd": -0.0635,
+   "mdd_ok": false
+  },
+  {
+   "name": "R43_H04_blk_disc_veto",
+   "calmar": 2.206,
+   "mdd": -0.0636,
+   "mdd_ok": false
+  }
+ ]
+}

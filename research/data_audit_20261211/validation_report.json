@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "total": 5,
+    "pass": 0,
+    "warn": 0,
+    "fail": 5
+  },
+  "results": [
+    {
+      "panel": "kline_daily",
+      "check": "存在性",
+      "status": "FAIL",
+      "detail": "目录无 date= 分区",
+      "metric": null
+    },
+    {
+      "panel": "adj_factor",
+      "check": "存在性",
+      "status": "FAIL",
+      "detail": "all.parquet 缺失",
+      "metric": null
+    },
+    {
+      "panel": "kline_daily_enriched",
+      "check": "存在性",
+      "status": "FAIL",
+      "detail": "无分区",
+      "metric": null
+    },
+    {
+      "panel": "factor_values",
+      "check": "存在性",
+      "status": "FAIL",
+      "detail": "目录缺失",
+      "metric": null
+    },
+    {
+      "panel": "cross_panel",
+      "check": "新鲜度",
+      "status": "FAIL",
+      "detail": "无法读取任何面板日期",
+      "metric": null
+    }
+  ]
+}

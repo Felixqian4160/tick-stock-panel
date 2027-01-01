@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""hermes-tsp —— 用项目内配置副本启动 Hermes（等价于 `hermes --config <file>`）。
+
+Hermes 本身没有 --config 参数，配置路径固定为 `$HERMES_HOME/config.yaml`。
+本启动器把 `--config` 指定的文件物化到项目内的 `.runtime/hermes_home/config.yaml`，
+再用 `HERMES_HOME` 指向它——**不写 ~/.hermes/**，也不改动用户全局配置。
+
+用法:
+    bin/hermes-tsp --config config/hermes.yaml                 # 透传为 `hermes`
+    bin/hermes-tsp --config config/hermes.yaml tools list      # 任意 hermes 子命令
+    bin/hermes-tsp --config config/hermes.yaml --print-home    # 只物化并打印 home 路径
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+from pathlib import Path
+
+BRIDGE_DIR = Path(__file__).resolve().parents[1]
+RUNTIME = BRIDGE_DIR / ".runtime" / "hermes_home"
+DEFAULT_CONFIG = BRIDGE_DIR / "config" / "hermes.yaml"
+
+
+def _split_args(argv: list[str]) -> tuple[str, list[str], bool]:
+    cfg = str(DEFAULT_CONFIG)
+    rest: list[str] = []
+    print_home = False
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--config":
+            if i + 1 >= len(argv):
+                raise SystemExit("hermes-tsp: --config 需要一个文件路径")
+            cfg = argv[i + 1]
+            i += 2
+            continue
+        if a.startswith("--config="):
+            cfg = a.split("=", 1)[1]
+            i += 1
+            continue
+        if a == "--print-home":
+            print_home = True
+            i += 1
+            continue
+        rest.append(a)
+        i += 1
+    return cfg, rest, print_home
+
+
+def _link_shared(home: Path) -> None:
+    """把已装好的 Hermes 运行时软链进项目 home，避免重复自举（115MB+ 且重复安装依赖）。
+
+    只跳过 config.yaml —— 那个必须用项目内副本。其余（installs/cache/sessions/
+    state.db/auth/.env/skills…）全部软链共享；本工程不写入这些目标的配置。
+    """
+    candidates: list[Path] = []
+    env_home = os.environ.get("HERMES_HOME")
+    if env_home:
+        p = Path(env_home)
+        # profile home → profiles/ → 数据根（installs 在数据根下）
+        candidates.extend([p, p.parent, p.parent.parent])
+    seen: set[str] = {"profiles"}
+    for src in candidates:
+        if not src.is_dir():
+            continue
+        for entry in src.iterdir():
+            name = entry.name
+            if name in seen or name.startswith("config.yaml"):
+                continue
+            seen.add(name)
+            dst = home / name
+            if dst.exists() or dst.is_symlink():
+                continue
+            try:
+                dst.symlink_to(entry, target_is_directory=entry.is_dir())
+            except OSError:
+                continue
+
+
+def materialize(cfg_path: str) -> Path:
+    """把项目配置副本渲染成 $HERMES_HOME/config.yaml（占位符替换，不解析 YAML）。"""
+    src = Path(cfg_path)
+    if not src.is_file():
+        raise SystemExit(f"hermes-tsp: 配置文件不存在: {src}")
+    text = src.read_text(encoding="utf-8").replace("${BRIDGE_DIR}", str(BRIDGE_DIR))
+    RUNTIME.mkdir(parents=True, exist_ok=True)
+    (RUNTIME / "config.yaml").write_text(text, encoding="utf-8")
+    _link_shared(RUNTIME)
+    return RUNTIME
+
+
+def main() -> int:
+    cfg, rest, print_home = _split_args(sys.argv[1:])
+    home = materialize(cfg)
+    if print_home:
+        print(home)
+        return 0
+    hermes = shutil.which("hermes")
+    if not hermes:
+        raise SystemExit("hermes-tsp: PATH 中找不到 hermes 可执行文件")
+    env = dict(os.environ)
+    env["HERMES_HOME"] = str(home)
+    os.execve(hermes, [hermes, *rest], env)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

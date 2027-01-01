@@ -1,0 +1,41 @@
+{
+ "artifact": "pit_causality_audit",
+ "schema": "tsp.pit_causality_audit.v1",
+ "generated_by": "hermes_bridge/scripts/r32_pit_causality_audit.py",
+ "reproduce": "# 每个 (year, cut_frac) 都要跑两遍：先对照组，再扰动组\nfor cf in 0.3 0.6 0.9; do for m in '--no-perturb' ''; do \\\n  TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python \\\n    hermes_bridge/scripts/r32_pit_input_perturb.py --cut-frac $cf $m; done; done\nfor y in 2020 2022 2024; do for m in '--no-perturb' ''; do \\\n  TICK_HEAVY_MIN_AVAILABLE_BYTES=0 backend/.venv/bin/python \\\n    hermes_bridge/scripts/r32_pit_input_perturb.py --year $y $m; done; done\nbackend/.venv/bin/python hermes_bridge/scripts/r32_pit_causality_audit.py",
+ "files": [
+  {
+   "path": "hermes_bridge/PIT_CAUSALITY_AUDIT.md",
+   "bytes": 4225,
+   "sha256": "fe990bed3119c2284b0f6c05240e7ee55aa59893d28aa714ecc2ec0839e4e8b9"
+  },
+  {
+   "path": "hermes_bridge/out/pit_input_control.json",
+   "bytes": 349,
+   "sha256": "45f4e3746fc99bf74190597a5338069d4d6134dfc9dd6ac1a57e32276d237283"
+  },
+  {
+   "path": "hermes_bridge/out/pit_input_perturb.json",
+   "bytes": 339,
+   "sha256": "2992784761d4f2da1d1a7c42555afb45fea3ab3a3db388e045fcf4865c9f289d"
+  },
+  {
+   "path": "hermes_bridge/out/pit_input_grid.json",
+   "bytes": 4604,
+   "sha256": "82d21734838ebbaa57707f44b416a6521d0c7bf99a9822ba8f960b287d6ef784"
+  }
+ ],
+ "note": "out/ 按仓库既有约定不纳入版本控制；此处只登记产物的哈希与复现命令，保证可核对是否被改写。",
+ "summary": {
+  "static_hits": 0,
+  "baseline_control_n_changed": 0,
+  "baseline_perturbed_n_changed": 0,
+  "grid_combinations": 6,
+  "grid_failing": [],
+  "n_factors_covered": 109,
+  "n_ok": 102,
+  "n_insufficient": 7,
+  "warmup_years": 3,
+  "limitation": "覆盖 109 个因子列 × 6 个（年份,分界日）组合；非全量 762 条 × 8 年。该年构建路径只落地 109 列；7 条样本不足 100 行。未覆盖记为未验证。"
+ }
+}

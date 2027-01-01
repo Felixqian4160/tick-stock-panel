@@ -1,0 +1,7 @@
+# 运行产物与本地环境（不纳入版本控制）
+.venv/
+.runtime/
+out/
+__pycache__/
+.pytest_cache/
+*.pyc

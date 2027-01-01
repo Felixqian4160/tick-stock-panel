@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import json
 import random
 import sys
@@ -34,8 +35,8 @@ OUT = HERE / "out"
 FV = ROOT / "data" / "factor_values"
 
 
-def rebuild_nodes(n: int) -> dict[str, tuple]:
-    rng = random.Random(fe.SEED)
+def rebuild_nodes(n: int, seed: int) -> dict[str, tuple]:
+    rng = random.Random(seed)
     out: dict[str, tuple] = {}
     tried = 0
     while len(out) < n and tried < n * 20:
@@ -78,9 +79,13 @@ def score_from_node(node: tuple, dates: np.ndarray, symbols: np.ndarray) -> np.n
 
 
 def main() -> int:
-    res = json.loads((OUT / "r128_formula_explore.json").read_text(encoding="utf-8"))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--in", dest="inp", default="r128_formula_explore.json")
+    ap.add_argument("--out", default="r128_formula_harness.json")
+    a = ap.parse_args()
+    res = json.loads((OUT / a.inp).read_text(encoding="utf-8"))
     passed = res.get("passed_ic") or []
-    nodes = rebuild_nodes(res["n_generated"])
+    nodes = rebuild_nodes(res["n_generated"], res.get("seed", fe.SEED))
 
     data = load()
     ret, dates = data["ret"], data["dates"]
@@ -105,7 +110,7 @@ def main() -> int:
         print(f"f{i:02d} OOS {r['oos']['cagr']:7.2%} {r['oos']['calmar']:6.2f} "
               f"mdd {r['oos']['mdd']:7.2%} | {p['ast'][:70]}")
 
-    (OUT / "r128_formula_harness.json").write_text(
+    (OUT / a.out).write_text(
         json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return 0
 

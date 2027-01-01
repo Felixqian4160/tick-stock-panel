@@ -133,6 +133,8 @@ def ic_stats(ic: np.ndarray) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--out", default="r128_formula_explore.json")
     a = ap.parse_args()
 
     frames = []
@@ -144,7 +146,7 @@ def main() -> int:
     df = pl.concat(frames).sort(["symbol", "date"])
     df = df.with_columns((pl.col("close").shift(-FWD).over("symbol") / pl.col("close") - 1.0).alias("fwd"))
 
-    rng = random.Random(SEED)
+    rng = random.Random(a.seed)
     seen: dict[str, tuple] = {}
     tried = 0
     generated = []
@@ -161,7 +163,7 @@ def main() -> int:
         seen[s] = node
         generated.append((s, node))
 
-    res = {"round": "R128", "prereg": "PREREG_FORMULA_EXPLORATION.md", "seed": SEED,
+    res = {"round": "R128", "prereg": "PREREG_FORMULA_EXPLORATION.md", "seed": a.seed,
            "n_generated": len(generated), "n_tried": tried,
            "windows": {k: list(v) for k, v in IC_WINDOWS.items()}, "formulas": []}
 
@@ -250,7 +252,7 @@ def main() -> int:
         "n_dup_ic": n_dup, "n_passed_ic": len(passed), "n_passed_harness": 0,
         "n_accept": 0, "false_positive_expectation": round(0.05 * len(generated), 1),
     }
-    (OUT / "r128_formula_explore.json").write_text(
+    (OUT / a.out).write_text(
         json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     print(json.dumps({"n_generated": len(generated), "n_dup_ic": n_dup,
                       "n_passed_ic": len(passed), "bh_reject": res["bh"]["n_reject"],

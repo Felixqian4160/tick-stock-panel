@@ -18,7 +18,7 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 | [[factor-recon]] | 因子重构清单 + 冻结的输出 schema 与 IC 口径 | 4 |
 | [[strategy]] | 当前策略构造、扩展回测结论、适用性边界 | 5 |
 | [[invariants-and-caliber]] | 单位契约、不变量、样本外预注册 | 21 |
-| [[experiments]] | R7–R30 各轮实验台账与结论 | 149 |
+| [[experiments]] | R7–R30 各轮实验台账与结论 | 150 |
 | [[audits]] | R7–R28 独立审计记录 | 16 |
 | [[pitfalls]] | 已踩坑清单 + 对应回归测试（含 P0 前视 bug） | 1 |
 | [[cleanup-and-version]] | 残留清理清单、归档方式、版本与基线 tag | 3 |
@@ -30,7 +30,7 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 | 类别 | 主题页 | 源 md 数 |
 |---|---|---:|
 | 教训 | pitfalls | 1 |
-| 失败案例 | experiments, stop-and-plan | 153 |
+| 失败案例 | experiments, stop-and-plan | 154 |
 | 有效因子与数据源 | factor-dictionary, factor-recon | 5 |
 | 数据源特性 | architecture, data-field-dictionary | 9 |
 | 决策记录 | strategy, invariants-and-caliber, audits, cleanup-and-version, delegation | 47 |
@@ -47,8 +47,8 @@ hermes_bridge 下 66 个平铺 md 的主题索引。**源文件不动**，本 wi
 
 ## 覆盖检查
 
-- 源 md 总数：**211**
-- 已被页面引用：**211**
+- 源 md 总数：**212**
+- 已被页面引用：**212**
 - 未引用（孤儿）：**0**
 
 ## 维护规则

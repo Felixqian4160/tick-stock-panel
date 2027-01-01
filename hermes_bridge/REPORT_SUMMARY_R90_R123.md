@@ -85,7 +85,7 @@
 | 字段字典 | 24 表 / 1411 字段 |
 | 数据 | 契约 PASS；freshness 9/9 |
 | ahead / behind | **233 / 66** |
-| PR | **#1 OPEN**，head **= HEAD = `1dc3c56f`**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
+| PR | **#1 OPEN**，head **= 分支 tip（推送即更新）**；报告时点 `1dc3c56f`，**以 `git log -1` 为准**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
 | 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的「可委派入口」（缓存打包 + 口径合同）本轮未做** —— 原因：R118–R123 全部是判据/数据/文档修复类，无可委派子任务；**下轮研究类任务前先做 `scripts/r123_delegate_pack.py`**（打包 `_cache_*.npy` + C00 口径合同），否则委派仍为 0% |
 | wiki | 200 源 md；**五类已实现**（R114） |

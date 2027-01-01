@@ -261,6 +261,7 @@ PAGES: dict[str, dict] = {
             "ACCEPTANCE_PACKAGE_R142.md",
             "REPORT_R144_SIGNED_IC.md",
             "REPORT_R145_EXEC_TIMING.md",
+            "REPORT_R145b_PLACEBO.md",
             "PREREG_R145_EXEC_TIMING.md",
             "PREREG_R144_SIGNED_IC.md",
             "PREREG_R117_MID_FACTORS.md",

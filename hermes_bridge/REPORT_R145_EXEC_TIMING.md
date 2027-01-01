@@ -1,3 +1,5 @@
+> ⚠ **已被 R145b 安慰剂检验否证**：shift0/shift2 同样改善（1.37 / 1.55，shift2 还更高）→ 改善与「T+1 开盘」无关，是 open 收益序列的度量差异 → **不作为候选采纳**。见 `REPORT_R145b_PLACEBO.md`。
+
 # REPORT_R145 —— 执行口径：T 日收盘成交 vs T+1 日开盘成交
 
 > 预注册 `PREREG_R145_EXEC_TIMING.md` ｜ 脚本 `scripts/r145_exec_open.py`

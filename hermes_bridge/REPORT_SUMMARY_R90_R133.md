@@ -1,3 +1,5 @@
+> ⚠ 已被 `REPORT_SUMMARY_R90_R134.md` 取代（本文件数字为 R133 时点）。
+
 # 阶段总结 R90–R133（2026-12-31 ~ 2027-01-01）
 
 > 分支 `feature/r28-build-optimize` ｜ HEAD `6caa94ff`（报告时点） ｜ PR #1 **OPEN**（head = 分支 tip，推送即更新）

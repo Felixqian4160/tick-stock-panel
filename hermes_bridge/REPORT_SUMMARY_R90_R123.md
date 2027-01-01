@@ -67,7 +67,7 @@
 
 - 检测：12-31 13:00 `r48_daily_sync.py` → fetch_ok、`decision=not_merged`。
 - 日志序列：12-30 **149/0** → 12-31 09:37 **193/10** → 12-31 13:00 **198/65** → R115 **218/65** → 现 **221/65**。
-- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）。
+- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）；**ahead 231→234** = R123 之后又有 3 个本地 commit（R123c/d/e）；**→ 报告时点 ahead 234 / behind 66**。
 - 65 个上游 commit：日期 2026-12-04 → 2026-12-31；141 文件 +12532/−1098；模块 backend 76 / frontend 44 / packages 12 / docs 7；破坏性候选 3 条；**契约测试未做、适配演练未做**（not_merged）。
 - **㉖ 口径（按你 12-31 的规则）**：㉖ 判「双路径都演练」→ behind≠0 且未合入未演练 → **临时 PASS_WITH_GAPS**（R111 落地；behind 归零即回 PASS）。
 
@@ -75,7 +75,7 @@
 
 | 项 | 值 |
 |---|---|
-| HEAD / 工作区 | `019446c7` / 干净 |
+| HEAD / 工作区 | `1dc3c56f`（报告时点）/ 干净 |
 | TSP | v0.5.4 `/health` ok |
 | 32 项判据 | **28 PASS / 4 PASS_WITH_GAPS / 0 PARTIAL / 0 FAIL** |
 | `bin/verify` | 211 PASS / 0 FAIL / 0 SKIPED（R121） |
@@ -85,9 +85,9 @@
 | 字段字典 | 24 表 / 1411 字段 |
 | 数据 | 契约 PASS；freshness 9/9 |
 | ahead / behind | **233 / 66** |
-| PR | **#1 OPEN**，head **= HEAD = `019446c7`**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
+| PR | **#1 OPEN**，head **= HEAD = `1dc3c56f`**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
-| 委派 / Pro 复核 | **0% / 0%**（本轮无委派；理由：依赖本地 harness 上下文，无可独立拆分子任务） |
+| 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的「可委派入口」（缓存打包 + 口径合同）本轮未做** —— 原因：R118–R123 全部是判据/数据/文档修复类，无可委派子任务；**下轮研究类任务前先做 `scripts/r123_delegate_pack.py`**（打包 `_cache_*.npy` + C00 口径合同），否则委派仍为 0% |
 | wiki | 200 源 md；**五类已实现**（R114） |
 
 ### 3.1 backend failed 逐条（当前 1 条）
@@ -95,7 +95,7 @@
 | # | 测试 | 原因 | 本轮引入 | 阻塞 | 连续未修 |
 |---|---|---|---|---|---|
 | 1 | `tests/test_strategy_library.py::test_worker_and_service_share_sources_and_keep_market_root` | 本地 tmp 权限（既有） | 否 | 不阻塞 | 10+ 轮 |
-| 2 | `tests/test_integrity_symbol_repair.py::test_targeted_repair_passes_defect_symbols_and_selfheals` | **临时修（R118 H① / R123 加断言）**：冻结 `TODAY = date(2027,1,1)`（元旦=法定休市日）+ `assert (TODAY.month, TODAY.day)==(1,1)` 守卫 → 10 passed。**根因（TODAY 双重用途：既写分区又做扫描期望）未改** | 否（R115 新增） | 不阻塞 | **临时修（`e0a3e9c5`）** |
+| 2 | `tests/test_integrity_symbol_repair.py::test_targeted_repair_passes_defect_symbols_and_selfheals` | **临时修（R118 `e0a3e9c5` 冻结 + R123 `3b0cba3f` 加断言守卫）**：冻结 `TODAY = date(2027,1,1)`（元旦=法定休市日）+ `assert (TODAY.month, TODAY.day)==(1,1)` 守卫 → 10 passed。**根因（TODAY 双重用途：既写分区又做扫描期望）未改** | 否（R115 新增） | 不阻塞 | **临时修（`e0a3e9c5` + `3b0cba3f`）** |
 
 ### 3.2 skipped 6 → 4
 
@@ -109,7 +109,7 @@
 | 日循环 | **未执行**（用户 2026-12-30 裁定不接 cron）；下轮计划：保持手动 `r82_factory.py daily` |
 | 周循环 / 月循环 | 未触发（同上） |
 | 搜索预算 | 本季已用 **0** / 上限 **2500**（历史 `r82_search_log.jsonl` 300 条、`failures` 99 条） |
-| wiki 五类 | 教训 1 ｜失败案例 140 ｜有效因子与数据源 5 ｜数据源特性 9 ｜决策记录 47 → **五类合计 202**；**磁盘 md 198**（`wiki_build.slug_files()`）；unique 引用 201（198 md + 3 JSON：`OUTPUT_SCHEMA_V1.json` / `V1.0.json` / `RECON_FREEZE.json`）；**202 = 201 + 1 个跨页重复**。188 是 R112 时的旧数（已作废）|
+| wiki 五类 | 教训 1 ｜失败案例 **142** ｜有效因子与数据源 5 ｜数据源特性 9 ｜决策记录 47 → **五类合计 204**；**磁盘 md 200**（`wiki_build.slug_files()`，= §3 表「200 源 md」同口径）；unique 引用 **203**（200 md + 3 JSON：`OUTPUT_SCHEMA_V1.json` / `V1.0.json` / `RECON_FREEZE.json`）；**204 = 203 + 1 个跨页重复**。188 是 R112 时的旧数（已作废）|
 
 ### 3.4 21 项验收包（逐项：有/无/不适用 + 产物路径）
 
@@ -142,7 +142,7 @@
 | 判据 | 本轮状态 | 维持依据（引用失败测试定性） |
 |---|---|---|
 | ⑦ 核心功能未破坏 | 未修 | 默认口径不跑 backend 全量（`HB_BACKEND_TESTS=1` 时 PASS）；§3.1 **当前 1 条 failed**= `test_strategy_library`（**既有 tmp 权限、非本轮引入、不阻塞**）；日期敏感那条已**临时修**（冻结 `TODAY` 为元旦，非交易日）→ 故 ⑦ 维持 PASS_WITH_GAPS |
-| ⑦b TSP 核心回归 | 未修 | 同上：本轮 backend 实跑新增回归 0（2 failed 均为上述两条非本轮项） |
+| ⑦b TSP 核心回归 | 未修 | 同上：本轮 backend 实跑新增回归 0（**当前 1 failed** = `test_strategy_library` tmp 权限；日期敏感那条已临时修） |
 | ㉘ 在线误报率 | 未修 | warn/crit 仅 3 条 < 30 门槛；**已跨 10+ 轮未处理** |
 | ㉖ 每日同步（临时） | 未修 | behind=66 未合入未演练；**判据脚本自动判定**（`pending_upstream = n_behind != 0` → 自动 PASS_WITH_GAPS；behind 归零自动回 PASS，非人工改） |
 
@@ -154,7 +154,7 @@
 4. **backend 测试必须干净 env**（`env -u PYTHONPATH -u PYTHONHOME`）。
 5. **每日复发 4 件事**已有幂等一键脚本 `r109_post_pipeline_fix.sh`。
 6. **1-A 失败留痕**：把 6 列登记进 `data/user_data/custom_factors/*.json` 后手动触发 `rebuild_latest_year()` → 2026 仍 546 列。**原因**：TSP 因子引擎没有 `pe_ttm` / `ps_ttm` / `dv_ratio` / `net_operating_cash_flow` / `revenue` / `net_income` / `total_assets` 这 7 个输入列，`materialize_scoring_columns` 对无输入列的因子**静默跳过**。**残留处置（D①）**：6 个 json 已删除（备份 `.backups/r116_1a_registered_json/`）；删除后判据 ② 仍 PASS、pytest 1664/4——说明判据 ② 读的是 `hermes_bridge/registry/factor_definitions.json`（768 条），不依赖这 6 个 json。
-7. **wiki 五类口径**：`失败案例 140 / 202 = 69%`（五类合计口径）偏高——因为**按主题页归属**（experiments 124 + stop-and-plan 4 都归失败案例）。**判定标准一句话**：主题页 `experiments` / `stop-and-plan` 的源 md 归「失败案例」= 「策略层 OOS Calmar 未超基线即记失败轮次」的记录；这是**粗分类**，不是逐条判定。要精确需给每条 md 加 `category:` front-matter（F② 决定：保持现状）。
+7. **wiki 五类口径**：`失败案例 142 / 204 = 70%`（五类合计口径）偏高——因为**按主题页归属**（experiments 124 + stop-and-plan 4 都归失败案例）。**判定标准一句话**：主题页 `experiments` / `stop-and-plan` 的源 md 归「失败案例」= 「策略层 OOS Calmar 未超基线即记失败轮次」的记录；这是**粗分类**，不是逐条判定。要精确需给每条 md 加 `category:` front-matter（F② 决定：保持现状）。
 
 8. **日期敏感测试的根因（R123 更正）**：R115 报「日期敏感偶发」，真实根因是 `TODAY` **双重用途**（既用它写分区、又用它做扫描期望）——当 `TODAY` 恰为交易日时「写 day-1 / 扫 today」错位。**根因未改**，R118/R123 只是把 `TODAY` 冻结为元旦（法定休市日）+ 加断言守卫 → 若 1 月 1 日成交易日，断言先红（不静默复发）。**数字自更正**：R115 述「偶发」→ 实际「日期错位，非随机」；已在 `ACCEPTANCE_PACKAGE_R123.md` §10 留痕。
 
@@ -187,7 +187,7 @@
 
 | # | 提醒 | 本轮处理 |
 |---|---|---|
-| 1 | 日期敏感偶发（`test_targeted_repair_passes_defect_symbols_and_selfheals`） | **未改测试**：`TODAY = datetime.now(CN_TZ).date()` 是 `backend/tests` 模块级常量，做成确定性需改 TSP 后端测试文件（注入时钟）→ 受 B②「不改 TSP 后端」约束 → **记 P1 待批** |
+| 1 | 日期敏感偶发（`test_targeted_repair_passes_defect_symbols_and_selfheals`） | **已被 §5.3 H① 取代（R123 已执行）**：批准改 `backend/tests` → 冻结 `TODAY = date(2027,1,1)`（`e0a3e9c5`）+ 元旦断言守卫（`3b0cba3f`）→ 10 passed。**本条原文已作废** |
 | 2 | ㉖ 临时降级是自动还是人工改 | **已确认是自动**：`r32_acceptance_check.py` 里 `pending_upstream = (d.get("n_behind") or 0) != 0` → `grade = PASS if (ok and change_path_ok and not pending_upstream) else PASS_WITH_GAPS`；behind=0 自动回 PASS |
 | 3 | R112 与 R86 推导 | **已补**：§4 第 2–3 条明写「R112 标准化路径未进高 Calmar 候选区间 → R86 推导不变」 |
 | 4 | wiki 失败案例 130/188 口径 | **已补**：§4 第 7 条给判定标准一句话（主题页 `experiments`/`stop-and-plan` 归失败案例 = 策略层 OOS Calmar 未超基线的记录；粗分类，非逐条） |
@@ -207,7 +207,7 @@
 | # | 事项 | 你的决定 | 本轮执行 |
 |---|---|---|---|
 | **K** | 下一步研究怎么走 | **①** 放开一条数据边界 —— **但须你明确指定哪一条**（分钟级需 Pro+ / 另类数据 / 行业 PIT 列 / 港股美股） | **阻塞：等你指定边界**。已登记 `GAP-D19`（可探索空间枯竭，P0） |
-| **L** | behind=66 | **②** 继续不合入（㉖ 临时 PASS_WITH_GAPS） | 维持；**PR head 已实测 = HEAD = `47ee0a15`**（不是 `95ab0818`），若将来合 PR 会带上 R118–R123 全部 commit |
+| **L** | behind=66 | **②** 继续不合入（㉖ 临时 PASS_WITH_GAPS） | 维持；**PR head 已实测 = HEAD = `1dc3c56f`**（不是 `95ab0818`），若将来合 PR 会带上 R118–R123 全部 commit |
 | **M** | ㉘ 在线误报率 | **②** 标为「观察窗口不足」的已知局限，**保留 PASS_WITH_GAPS 与 gap 披露**，**不再每轮追加「已跨 N 轮」**；有新 warn/crit 样本则重开 | 已按此执行（本轮起 ㉘ 不再写「已跨 N 轮」） |
 
 ### 5.5 现在只剩一件事要你定（K 的边界）
@@ -219,7 +219,7 @@
 | **③ 行业 PIT 列** | `r42_sw_l1` 的 `out_date` 全空 → 行业中性化不可做 | 需补数据（GAP-T6 已判不做） |
 | **④ 跨市场** | 港股/美股（需新数据源） | 需采购/接入 |
 
-> 说明：K① 的「放开一条边界」**必须你点名哪一条**，否则无法执行。现有数据内的剩余方向按 `FAILED_PATHS.md` 预期止步路径级失败。
+> 说明：K① 的「放开一条边界」**必须你点名哪一条**，否则无法执行。**这是当前唯一阻塞项**（其它缺口均已登记为已知局限或等上游）。现有数据内的剩余方向按 `FAILED_PATHS.md` 预期止步路径级失败。
 
 ## 6. 未闭合缺口
 

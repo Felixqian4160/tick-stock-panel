@@ -93,7 +93,7 @@
 | ahead / behind | **239 / 66**（报告时点；之后每 commit +1） |
 | PR | **#1 OPEN**，head **= 分支 tip（推送即更新）**；报告时点 `1dc3c56f`，**以 `git log -1` 为准**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
-| 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的「可委派入口」（缓存打包 + 口径合同）本轮未做** —— 原因：R118–R123 全部是判据/数据/文档修复类，无可委派子任务；**下轮研究类任务前先做 `scripts/r123_delegate_pack.py`**（打包 `_cache_*.npy` + C00 口径合同），否则委派仍为 0% |
+| 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的可委派入口已就绪（R126）**：`scripts/r123_delegate_pack.py` 打包 7 个缓存（`_cache_ret/_cache_dates/_cache_symbols/_r5_breadth/_r5_mom60/_score_icw_w20/_cache_st_mask.npy`，44.0 MB）+ `CONTRACT.md`（C00 口径 + 基线数字 + 验收命令）+ `manifest.json`（sha256，`--check` 可校验）→ 下轮研究类任务可委派 Flash |
 | wiki | **201** 源 md（`slug_files()`）；**五类已实现**（R114） |
 
 ### 3.1 backend failed 逐条（当前 1 条）

@@ -248,6 +248,7 @@ PAGES: dict[str, dict] = {
             "PREREG_FORMULA_EXPLORATION.md",
             "REPORT_R128_FORMULA_EXPLORE.md",
             "REPORT_R129_FORMULA_EXPLORE.md",
+            "REPORT_R130_FORMULA_EXPLORE.md",
             "PREREG_R117_MID_FACTORS.md",
             "PREREG_R112_NORM_RANK_VS_ZSCORE.md",
             "ROUND_R95.md",

@@ -85,7 +85,7 @@
 
 - 检测：12-31 13:00 `r48_daily_sync.py` → fetch_ok、`decision=not_merged`。
 - 日志序列：12-30 **149/0** → 12-31 09:37 **193/10** → 12-31 13:00 **198/65** → R115 **218/65** → 现 **221/65**。
-- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）；**ahead 231→234** = R123 之后又有 3 个本地 commit（R123c/d/e）；**ahead 234→237** = R124/R124b/R124c 3 个；**ahead 237→239** = R124d/R124e 2 个；**ahead 239→251** = R125–R133b 共 12 个本地 commit（R125/126/127/128/129/129b/130/131/131b/132/133/133b）；**→ 报告时点 ahead 251 / behind 66**。
+- 变化原因：behind 0→65 = 上游 main 新推 65 个 commit（`da4588d3`→`32d4624d`→`84bce699`）；ahead 149→221 = 本轮新增 72 个本地 commit（R116/R117 各 +2）。**R123：behind 65→66** = 上游又推 1 个 commit（`62dd454c` v0.5.5 release prep，2026-12-31 16:11）；**ahead 228→231** = 本轮新增 3 个本地 commit（R123）；**ahead 231→234** = R123 之后又有 3 个本地 commit（R123c/d/e）；**ahead 234→237** = R124/R124b/R124c 3 个；**ahead 237→239** = R124d/R124e 2 个；**ahead 239→251** = R125–R133b 共 12 个本地 commit（R125/126/127/128/129/129b/130/131/131b/132/133/133b）；**ahead 251→254** = R134/R134b/R134c 3 个本地 commit；**→ 报告时点 ahead 254 / behind 66**。
 - 65 个上游 commit：日期 2026-12-04 → 2026-12-31；141 文件 +12532/−1098；模块 backend 76 / frontend 44 / packages 12 / docs 7；破坏性候选 3 条；**契约测试未做、适配演练未做**（not_merged）。
 - **㉖ 口径（按你 12-31 的规则）**：㉖ 判「双路径都演练」→ behind≠0 且未合入未演练 → **临时 PASS_WITH_GAPS**（R111 落地；behind 归零即回 PASS）。
 
@@ -93,7 +93,7 @@
 
 | 项 | 值 |
 |---|---|
-| HEAD / 工作区 | `6caa94ff`（报告时点）/ 干净 |
+| HEAD / 工作区 | `63ff2d68`（报告时点）/ 干净 |
 | TSP | v0.5.4 `/health` ok |
 | 32 项判据 | **28 PASS / 4 PASS_WITH_GAPS / 0 PARTIAL / 0 FAIL** |
 | `bin/verify` | 211 PASS / 0 FAIL / 0 SKIPED（R121） |
@@ -161,7 +161,7 @@
 |---|---|---|
 | ⑦ 核心功能未破坏 | 未修 | 默认口径不跑 backend 全量（`HB_BACKEND_TESTS=1` 时 PASS）；§3.1 **当前 1 条 failed**= `test_strategy_library`（**既有 tmp 权限、非本轮引入、不阻塞**）；日期敏感那条已**临时修**（冻结 `TODAY` 为元旦，非交易日）→ 故 ⑦ 维持 PASS_WITH_GAPS |
 | ⑦b TSP 核心回归 | 未修 | 同上：本轮 backend 实跑新增回归 0（**当前 1 failed** = `test_strategy_library` tmp 权限；日期敏感那条已临时修） |
-| ㉘ 在线误报率 | 未修 | warn/crit 仅 3 条 < 30 门槛；**已跨 10+ 轮未处理** |
+| ㉘ 在线误报率 | 未修 | **已知局限：观察窗口不足**（warn/crit 3 条 < 30 门槛）；M② 已定：不再写「已跨 N 轮」，有新样本重开 |
 | ㉖ 每日同步（临时） | 未修 | behind=66 未合入未演练；**判据脚本自动判定**（`pending_upstream = n_behind != 0` → 自动 PASS_WITH_GAPS；behind 归零自动回 PASS，非人工改） |
 
 ## 4. 关键结论
@@ -182,7 +182,7 @@
 |---|---|---|---|
 | **A** | **10× 下一步**（本轮未重测） | **③** 记录「当前已试路径未达标」——**不写收口/暂停，继续寻找新方向** | 已在 R86 报告与 §1 写明 |
 | **B** | **GAP-D17 / D18 根治** | **②** 保持 2-B：不改 TSP 后端，管道后手动跑 `r109_post_pipeline_fix.sh` | 维持 |
-| **C** | **㉘ 在线误报率** | **①** 等自然样本（已跨 10+ 轮） | 维持 PASS_WITH_GAPS |
+| **C** | **㉘ 在线误报率** | **①** 等自然样本（观察窗口不足） | 维持 PASS_WITH_GAPS（M② 已定：不再写「已跨 N 轮」） |
 | **D** | **6 列登记残留** | **①** 删 | 已删 6 个 json（备份 `.backups/r116_1a_registered_json/`）；判据 ② 仍 PASS、pytest 1664/4 |
 | **E** | **PR #1** | **①** 保持 OPEN（CI=NA、review 无、behind=65（R123 已 66）不满足合并门禁） | 维持 |
 | **F** | **wiki 五类** | **②** 保持现状（五类已实现，不再加 `category:`） | 维持 |

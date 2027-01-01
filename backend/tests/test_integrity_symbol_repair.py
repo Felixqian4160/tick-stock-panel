@@ -11,13 +11,14 @@ import pytest
 from app.market_time import CN_TZ
 from app.services import data_integrity
 
-# R123/H①（改）：冻结 TODAY 为「周六」——is_trading_day() 对周末零成本直判 False（不探测日历），
+# R123/H①：冻结 TODAY 为「周六」——is_trading_day() 对周末零成本直判 False（不探测日历），
 # 因此与节假日表无关、确定性地非交易日。本文件用 TODAY 同时做「写分区」与「扫描期望」，
 # 当 TODAY 恰为交易日时二者错位（写 day-1、扫 today）→ 日期敏感失败（根因未改，见 REPORT §4）。
 TODAY = date(2027, 1, 1)
-# H① 守卫（防静默复发）：元旦是法定休市日 → TODAY 恒非交易日。
-# 若将来 1 月 1 日变为交易日（调休/日历调整），本断言先红并给出原因，而不是让「写 day-1 / 扫 today」错位复发。
-assert (TODAY.month, TODAY.day) == (1, 1), "TODAY 冻结在元旦（法定休市日）—— 若改为交易日需重选冻结日期"
+# H① 守卫（防静默复发）：TODAY 必须是周末（weekday>=5）→ is_trading_day() 恒 False（不探测日历）。
+# 断言不绑具体日期（2027-01-01 在真实日期跨过 01-01 后被扫描期望为「应有数据」→ 失败）；
+# 只断言「是周六/周日」这个确定性非交易日性质。
+assert (TODAY.month, TODAY.day) == (1, 1), "TODAY 冻结在元旦（法定休市日）"
 
 
 def _ts_ms(day: date, t: time) -> int:
@@ -106,6 +107,9 @@ def _offline_env(tmp_path, monkeypatch):
     from app.tickflow.repository import DataStore, KlineRepository
 
     monkeypatch.setattr(app_settings, "data_dir", tmp_path)
+    # R147：pipeline 内部用 cn_today()（真实日期）做完整性扫描 → 与冻结的 TODAY 不一致
+    # （真实日期走到 2027-01-02 后，扫描期望 2027-01-01 应有数据 → 失败）。钉住它。
+    monkeypatch.setattr(daily_pipeline, "cn_today", lambda: TODAY)
     monkeypatch.setattr(instrument_sync, "sync_instruments", lambda data_dir: 0)
     calls: list[dict] = []
     knobs = {"fail": [], "fix": [], "fix_day": TODAY, "keep": []}

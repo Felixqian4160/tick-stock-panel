@@ -2,7 +2,7 @@
 
 > 分支 `feature/r28-build-optimize` ｜ HEAD `63ff2d68`（报告时点） ｜ PR #1 **OPEN**（head = 分支 tip，推送即更新）
 > 上游：ahead **254**（报告时点；本文件 commit 后 = 255）/ behind **66**（origin/main `62dd454c`，v0.5.5 release prep 新进 1 个 commit）｜**每次 commit ahead 自增 1，以 `git rev-list --left-right --count origin/main...HEAD` 为准**
-> 上一版：`REPORT_SUMMARY_R90_R124.md`（HEAD `47950022`）
+> 上一版：`REPORT_SUMMARY_R90_R133.md`（已标「已被取代」）
 > 模型：**Flash = DeepSeek Flash 1214** ｜ **Pro = deepseek v4.0 pro**
 
 ---

@@ -1,7 +1,7 @@
 # 阶段总结 R90–R124（2026-12-31 ~ 2027-01-01）
 
-> 分支 `feature/r28-build-optimize` ｜ HEAD `74afbf5a` ｜ PR #1 **OPEN**（head = 分支 tip，推送即更新）
-> 上游：ahead **236**（报告时点；本文件 commit 后 = 237）/ behind **66**（origin/main `62dd454c`，v0.5.5 release prep 新进 1 个 commit）｜**每次 commit ahead 自增 1，以 `git rev-list --left-right --count origin/main...HEAD` 为准**
+> 分支 `feature/r28-build-optimize` ｜ HEAD `6911b3ed` ｜ PR #1 **OPEN**（head = 分支 tip，推送即更新）
+> 上游：ahead **237**（报告时点；本文件 commit 后 = 238）/ behind **66**（origin/main `62dd454c`，v0.5.5 release prep 新进 1 个 commit）｜**每次 commit ahead 自增 1，以 `git rev-list --left-right --count origin/main...HEAD` 为准**
 > 上一版：`REPORT_SUMMARY_R90_R123.md`（HEAD `1dc3c56f`）
 > 模型：**Flash = DeepSeek Flash 1214** ｜ **Pro = deepseek v4.0 pro**
 
@@ -81,7 +81,7 @@
 
 | 项 | 值 |
 |---|---|
-| HEAD / 工作区 | `74afbf5a`（报告时点）/ 干净 |
+| HEAD / 工作区 | `6911b3ed`（报告时点）/ 干净 |
 | TSP | v0.5.4 `/health` ok |
 | 32 项判据 | **28 PASS / 4 PASS_WITH_GAPS / 0 PARTIAL / 0 FAIL** |
 | `bin/verify` | 211 PASS / 0 FAIL / 0 SKIPED（R121） |
@@ -90,7 +90,7 @@
 | 因子 / 面板 / eval | 768 / 552 / 2304 |
 | 字段字典 | 24 表 / 1411 字段 |
 | 数据 | 契约 PASS；freshness 9/9 |
-| ahead / behind | **236 / 66**（报告时点；之后每 commit +1） |
+| ahead / behind | **237 / 66**（报告时点；之后每 commit +1） |
 | PR | **#1 OPEN**，head **= 分支 tip（推送即更新）**；报告时点 `1dc3c56f`，**以 `git log -1` 为准**（`gh pr view 1` 实测；推 fork 分支即自动更新 PR）；CI **NA**（用户裁定）；review 无 |
 | 模型名 | Flash = **DeepSeek Flash 1214**；Pro = **deepseek v4.0 pro** |
 | 委派 / Pro 复核 | **0% / 0%**。**R117 承诺的「可委派入口」（缓存打包 + 口径合同）本轮未做** —— 原因：R118–R123 全部是判据/数据/文档修复类，无可委派子任务；**下轮研究类任务前先做 `scripts/r123_delegate_pack.py`**（打包 `_cache_*.npy` + C00 口径合同），否则委派仍为 0% |

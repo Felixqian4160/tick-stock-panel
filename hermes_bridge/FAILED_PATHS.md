@@ -186,4 +186,5 @@ cd hermes_bridge
 
 > 复现（batch3-1，本卡）：`../backend/.venv/bin/python scripts/b3_eval.py --axis m1 --n 111` → `out/b3_m1.json`（out/ gitignored）。基线同 harness：IS 2.57% / −13.13% / 0.196；OOS 7.93% / −6.02% / 1.330。gate 档位分布：0 → 203 天、0.3 → 1672 天、1 → 52 天（1927 日）。实现要点：gate=0 日必须置 NaN（不能写 score×0=0，那会让全体同分、argmax 退化成按代码顺序取前 50 = 静默回退选股）。
 > 复现（batch3-3，本卡）：`../backend/.venv/bin/python scripts/b3_m2_ddstop10.py --dd-stop 0.10 --n 115` → `out/b3_m2_ddstop_10.json`；诊断扫描（X∈{6,8,10,12,15}%，仅上下文非候选）→ `out/b3_m2_ddstop_scan.json`。等价性校验：`dd_stop=inf` 与 `r29_candidates.simulate` 逐位相等（max|Δ|=0.00e+00）；注意 harness 入场成本 `COST_RATE` 收在乘 exposure **之前**（不随暴露缩放），照抄该口径才能逐位对齐。基线同 harness：IS 2.57% / −13.13% / 0.196；OOS 7.93% / −6.02% / 1.330。
+> 复现（batch3-2，本卡）：`../backend/.venv/bin/python scripts/b3_m2_eval.py --dd-stop 0.08 --n 112` → `out/b3_m2_ddstop_8.json`（out/ gitignored）。等价性校验：`dd_stop=inf` 与 `r29_candidates.simulate(base_exp)` 5 个 offset 全部逐位相等（max|Δ|=0.00e+00）；与 batch3-3 的独立扫描（`out/b3_m2_ddstop_scan.json` 的 dd_stop=0.08 行）交叉一致（IS 1.69% / −11.72%、OOS 7.16% / −6.02% / 1.200、触发 823/53、exposure_mean 0.2748 逐位相同）。基线同 harness：IS 2.57% / −13.13% / 0.196；OOS 7.93% / −6.02% / 1.330。
 

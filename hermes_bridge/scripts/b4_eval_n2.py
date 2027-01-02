@@ -58,13 +58,14 @@ DAILY_TARGET = 0.01
 
 
 def weight_diag(score: np.ndarray, vol: np.ndarray, days: np.ndarray,
-                m_pos: int = 50) -> dict:
-    """诊断 riskcore 权重分布：与 invvol 权重的差异有多大。
+                m_pos: int = 50, mode: str = "riskscore") -> dict:
+    """诊断候选权重分布 vs invvol 基线的差别有多大。
 
     每期（调仓日）取 top(m_pos)，比较
-      invvol:   w_i ∝ 1/vol_i
-      riskscore: w_i ∝ max(score_i, 1e-6)/vol_i
-    报告：权重 Spearman 相关中位 / max 权重中位 / 权重 Gini / 分散化 (Σw²)^{-1}
+      invvol:     w_i ∝ 1/vol_i（基线）
+      riskscore:  w_i ∝ max(score_i, 1e-6)/vol_i
+      equal:      w_i = 1/有效数
+    报告：权重 Spearman 相关中位 / max 权重中位 / 权重 Gini / 有效标的数 (Σw²)^{-1}
     """
     corrs, wmax, gini, effn = [], [], [], []
     for t in days:
@@ -80,8 +81,11 @@ def weight_diag(score: np.ndarray, vol: np.ndarray, days: np.ndarray,
         good = np.isfinite(v) & (v > 0)
         if good.sum() < 2:
             continue
+        if mode == "equal":
+            wr = np.where(good, 1.0, 0.0)
+        else:
+            wr = np.where(good, np.maximum(row[top], 1e-6) / np.maximum(v, 1e-9), 0.0)
         wi = np.where(good, 1.0 / np.maximum(v, 1e-9), 0.0)
-        wr = np.where(good, np.maximum(row[top], 1e-6) / np.maximum(v, 1e-9), 0.0)
         if wi.sum() <= 0 or wr.sum() <= 0:
             continue
         wi = wi / wi.sum()
@@ -141,7 +145,7 @@ def main() -> int:
     max_abs_diff = float(np.nanmax(np.abs(d_all)))
     n_diff_days = int(np.sum(np.abs(d_all) > 0))
 
-    # top-50 集合一致性（score 未改 → 应 100% 相同；证明差异只来自权重）
+    # score 未改 → 排序不变；退化信号看日收益差（差异只来自权重分配）
     has = np.array([np.isfinite(score[t]).any() for t in range(score.shape[0])])
     days = np.flatnonzero(has)
 
@@ -157,7 +161,7 @@ def main() -> int:
     pass_b = bool(daily >= DAILY_TARGET)
     passed = bool(pass_a or pass_b)
 
-    wdiag = weight_diag(score, vol, days, 50)
+    wdiag = weight_diag(score, vol, days, 50, a.mode)
 
     # 逐 offset 明细（5 offset 均值之外的稳定性信息）
     is_m, oos_m = window_mask(dates, IS_RANGE), window_mask(dates, OOS_RANGE)

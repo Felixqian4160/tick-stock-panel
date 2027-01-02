@@ -264,6 +264,8 @@ PAGES: dict[str, dict] = {
             "PREREG_R151_EXPOSURE_AXIS.md",
             "REPORT_R151_EXPOSURE_AXIS.md",
             "REPORT_R152_FACTOR_POOL_EXPAND.md",
+            "REPORT_R153_SCORE_SMOOTH.md",
+            "PREREG_R153_SCORE_SMOOTH.md",
             "PREREG_R152_FACTOR_POOL_EXPAND.md",
             "REPORT_R150_EXTERNAL_BENCHMARK.md",
             "PREREG_R149_EXP_DECAY_IC.md",

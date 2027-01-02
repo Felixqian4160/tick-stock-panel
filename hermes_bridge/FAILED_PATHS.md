@@ -149,3 +149,11 @@ cd hermes_bridge
 > 复现（本卡）：`../backend/.venv/bin/python scripts/b1_eval.py --axis hold --value 5 --n 107` → `out/b1_hold_5.json`；另有独立实现 `scripts/r160_batch1_2_hold5.py`（三窗口 IC 与 b1_eval 逐位一致：−0.04626 / −0.02630 / −0.09824）→ `out/r160_batch1_2_hold5.json`。
 > **IC 度量修复（2026-01-02，本卡顺带修）**：`scripts/b1_eval.py::fwd_return` 把缺失收益写成 `x = np.where(ok, block, 1.0)`，缺值格乘进因子 1（而非 1+0），使混合缺值列的 fwd 被污染成常数 −1.0（实测 `fwd[500]` 全为 −1.0），rank IC 退化成常数 → 三窗口 IC 门槛**假通过**（train +0.4168 / holdout +0.2229 / ic_pos 99.4%）。已改为 `1.0 + block`。修复后 C00 基线分的真实三窗口 IC 为 train −0.0463 / oos −0.0263 / holdout −0.0982 → **pass=False**（三段全负）。上表 b1_gate_relax 行的 IC 数字为修复前产物，应按此更正为 pass=False（其 harness 指标不受影响）。
 > 复现（b1_hold_10，本卡）：`../backend/.venv/bin/python scripts/b1_eval.py --axis hold --value 10 --n 107` → `out/b1_hold_10.json`（IS −0.19% / −18.18% / −0.010；OOS 5.76% / −5.56% / 1.036 / Sharpe 0.730；日复利 0.0232% 差 43.2×；IC 三段 −0.0463 / −0.0263 / −0.0982 → pass=False；vs 基线 p=0.0157，BH q=0.10 n=107 门槛 0.000935 → 不显著）。独立复核（polars/numpy 重算 fwd20 横截面 Spearman）与 b1_eval 逐位一致。
+
+### 6.1 策略工厂批次 2（gen_strategy batch2，2027-01-02）
+
+| 候选 | 轴 / 参数 | IS CAGR / MDD / Calmar | OOS CAGR / MDD / Calmar / Sharpe | OOS 日复利 | 原因 |
+|---|---|---|---|---|---|
+| b2_br_0.55_0.05 | breadth 阶梯 (0.55, 0.10) → (0.55, 0.05)，mom60 阶梯不变 | 5.85% / −11.46% / 0.510 | 15.30% / −6.35% / 2.422 / 1.363 | 0.0588% | A 套失败：Calmar 2.422 > 1.33 但 MDD −6.35% 劣于 −6.02% 硬约束；B 套失败：日复利 0.0588% < 1%（差 17.00×）；**三窗口 IC 门槛 pass=False**（train −0.0463 / oos −0.0263 / holdout −0.0982，三段全负）；BH-FDR q=0.10 n=111 不显著（vs 基线 p=0.0592 > 0.000901）；**退化点**：breadth 全期取值 [0.2888, 0.7801]，mid=0.05 与 0.10 从未被触发（差 0 交易日，exposure 逐位相同于 b1_gate_relax）→ 该点不构成新信息，breadth mid 轴在 (0.05, 0.10) 区间无分辨力 |
+
+> 复现：`../backend/.venv/bin/python scripts/b2_eval.py --axis breadth --value 0.55,0.05 --n 111` → `out/b2_breadth_0.55_0.05.json`（out/ gitignored）。基线同 harness：OOS 7.93% / −6.02% / 1.330。等价性核验：`causal_ladder(breadth,0.55,0.10)` 与 `(0.55,0.05)` 逐日 exposure 差 0 天。

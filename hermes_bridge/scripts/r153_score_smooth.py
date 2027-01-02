@@ -23,7 +23,7 @@ OUT = HERE / "out"
 
 def smooth(sc: np.ndarray, w: int = 5) -> np.ndarray:
     """沿时间轴对每个标的做 w 日滚动的 nanmean（因果：只用 t-w+1..t）。"""
-    ny, ns = sc.shape
+    _ny, ns = sc.shape
     out = np.full_like(sc, np.nan)
     for j in range(ns):
         col = sc[:, j]

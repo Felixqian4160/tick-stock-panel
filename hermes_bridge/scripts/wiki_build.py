@@ -267,6 +267,8 @@ PAGES: dict[str, dict] = {
             "REPORT_R153_SCORE_SMOOTH.md",
             "REPORT_R154_SCORE_SIGN.md",
             "REPORT_R155_NOGATE_SPREAD.md",
+            "REPORT_R156_VOL_TARGET.md",
+            "PREREG_R156_VOL_TARGET.md",
             "PREREG_R155_NOGATE_SPREAD.md",
             "PREREG_R154_SCORE_SIGN.md",
             "PREREG_R153_SCORE_SMOOTH.md",

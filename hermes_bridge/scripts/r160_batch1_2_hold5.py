@@ -22,7 +22,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
-import r29_candidates as R  # noqa: E402
+import r29_candidates  # noqa: E402
 
 OUT = HERE / "out"
 WINDOWS = {
@@ -96,26 +96,26 @@ def three_window_ic(score: np.ndarray, ret: np.ndarray, dates: np.ndarray) -> di
 
 
 def main() -> int:
-    data = R.load()
-    vol = R.vol_matrix(data["ret"], 60)
-    exp = np.minimum(R.causal_ladder(data["breadth"], 0.65, 0.20),
-                     R.causal_ladder(data["mom60"], 0.00, -0.10))
+    data = r29_candidates.load()
+    vol = r29_candidates.vol_matrix(data["ret"], 60)
+    exp = np.minimum(r29_candidates.causal_ladder(data["breadth"], 0.65, 0.20),
+                     r29_candidates.causal_ladder(data["mom60"], 0.00, -0.10))
 
     ic = three_window_ic(data["score"], data["ret"], data["dates"])
 
-    base = R.run_candidate({"name": "C00_baseline", "desc": "基线对照",
+    base = r29_candidates.run_candidate({"name": "C00_baseline", "desc": "基线对照",
                             "score": data["score"], "exposure": exp}, data, vol)
-    cand = R.run_candidate({"name": "b1_2_hold5", "desc": "单变量 hold 20→5（其余同 C00）",
+    cand = r29_candidates.run_candidate({"name": "b1_2_hold5", "desc": "单变量 hold 20→5（其余同 C00）",
                             "score": data["score"], "exposure": exp, "hold": 5}, data, vol)
 
     daily = (1.0 + cand["oos"]["cagr"]) ** (1.0 / 242.0) - 1.0
     mult250 = (1.0 + daily) ** 250.0
     diff = cand["oos_daily_mean"] - base["oos_daily_mean"]
-    t, p = R.tstat(diff)
+    t, p = r29_candidates.tstat(diff)
     # BH-FDR 单候选最保守门槛（rank 1 阈值）
     bh_thresh_rank1 = 0.10 / N_CUMULATIVE
     bh_pass = bool(p <= bh_thresh_rank1)
-    dsr = R.deflated_sharpe(cand["oos_daily_mean"], N_CUMULATIVE)
+    dsr = r29_candidates.deflated_sharpe(cand["oos_daily_mean"], N_CUMULATIVE)
 
     crit_a = bool(cand["oos"]["calmar"] > 1.33 and cand["oos"]["mdd"] >= -0.0602)
     crit_b = bool(daily >= 0.01)
@@ -127,8 +127,8 @@ def main() -> int:
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "axis": "hold", "param": {"hold": 5, "m_pos": 50, "mode": "invvol",
                                   "exposure": "min(causal_ladder(breadth,0.65,0.20), causal_ladder(mom60,0.00,-0.10))"},
-        "protocol": {"is": list(R.IS_RANGE), "oos": list(R.OOS_RANGE),
-                     "offsets": list(R.OFFSETS), "cost_roundtrip": 0.0014,
+        "protocol": {"is": list(r29_candidates.IS_RANGE), "oos": list(r29_candidates.OOS_RANGE),
+                     "offsets": list(r29_candidates.OFFSETS), "cost_roundtrip": 0.0014,
                      "n_cumulative_for_bh": N_CUMULATIVE},
         "ic_gate": ic,
         "baseline": {k: base[k] for k in ("name", "is", "oos", "exposure_mean")},

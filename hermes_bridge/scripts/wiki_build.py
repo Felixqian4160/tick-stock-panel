@@ -271,6 +271,7 @@ PAGES: dict[str, dict] = {
             "REPORT_R157_PARETO_SUMMARY.md",
             "REPORT_SUMMARY_R90_R157.md",
             "REPORT_R159_DAILY_1PCT.md",
+            "card_body_batch1.md",
             "PREREG_R159_DAILY_1PCT.md",
             "REPORT_R157_PARETO.md",
             "PREREG_R156_VOL_TARGET.md",

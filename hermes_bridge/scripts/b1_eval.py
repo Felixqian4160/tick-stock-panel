@@ -60,7 +60,11 @@ def fwd_return(ret: np.ndarray, h: int = FWD) -> np.ndarray:
         return out
     block = ret[1:]  # block[k, i] = ret[i + 1 + k]
     ok = np.isfinite(block)
-    x = np.where(ok, block, 1.0)
+    # 缺失收益按 1.0（即 0 收益）参与连乘，但计数不足 → 该格整格置 NaN。
+    # 注意必须写 1.0 + block 而不是 1.0：写 1.0 会让缺值格乘进因子 1，
+    # 只有「整列全缺」才显式 NaN，混合缺值列会被污染成常数 −1.0
+    # （实测 fwd[500] 全为 −1.0，rank IC 退化成常数 → ic_gate 假通过）。
+    x = np.where(ok, 1.0 + block, 1.0)
     n_rows = ny - h
     prod = np.ones((n_rows, ret.shape[1]), dtype="float64")
     cnt = np.zeros((n_rows, ret.shape[1]), dtype="float64")

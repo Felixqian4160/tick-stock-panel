@@ -135,3 +135,11 @@ cd hermes_bridge
 ../backend/.venv/bin/python scripts/r119_low_beta.py
 ../backend/.venv/bin/python scripts/r112_eval.py --score _score_icw_w20_z3.npy
 ```
+
+## 6. 策略工厂批次 1（gen_strategy batch1，2027-01-02）
+
+| 候选 | 轴 / 参数 | IS CAGR / MDD / Calmar | OOS CAGR / MDD / Calmar / Sharpe | OOS 日复利 | 原因 |
+|---|---|---|---|---|---|
+| b1_gate_relax | exposure 闸门放宽：breadth 阶梯 (0.65, 0.20) → (0.55, 0.10)，mom60 阶梯不变 | 5.85% / −11.46% / 0.510 | 15.30% / −6.35% / 2.422 / 1.363 | 0.0588% | A 套失败：Calmar 2.422 > 1.33 但 MDD −6.35% 劣于 −6.02% 硬约束；B 套失败：日复利 0.0588% < 1%（差 17.0×）；BH-FDR q=0.10 n=4 不显著（vs 基线 p=0.0592 > 0.025）；三窗口 IC 门槛 pass（train +0.4168 / oos +0.2233 / holdout +0.2229） |
+
+> 复现：`../backend/.venv/bin/python scripts/b1_eval.py --axis gate --value 0.55,0.10 --n 4`（产物 `out/b1_gate_0.55_0.10.json`，out/ gitignored）。基线同 harness：OOS 7.93% / −6.02% / 1.330。

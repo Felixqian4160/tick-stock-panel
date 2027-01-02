@@ -172,3 +172,11 @@ cd hermes_bridge
 
 > 复现（batch2-4，本卡）：`../backend/.venv/bin/python scripts/b2_eval.py --axis mom --value -0.05,-0.10 --n 111` → `out/b2_mom_-0.05_-0.10.json`；补充点 `--value 0.00,-0.05 --n 111` → `out/b2_mom_0.00_-0.05.json`；对照 `--value 0.00,-0.10`（= b1_gate_relax）复现逐位相同 15.30% / −6.35% / 2.422。基线同 harness：OOS 7.93% / −6.02% / 1.330。
 
+### 6.2 策略工厂批次 3（gen_strategy batch3，机制轴，2027-01-02）
+
+| 候选 | 轴 / 参数 | IS CAGR / MDD / Calmar | OOS CAGR / MDD / Calmar / Sharpe | OOS 日复利 | 原因 |
+|---|---|---|---|---|---|
+| b3_M1_score_weight | **机制 M1 分数加权**：`score' = score × gate_t`（gate = C00 双闸门阶梯 0/0.3/1，因果滞后 1 日；gate=0 日 score 置 NaN 不选股），暴露恒 1.0；gate 阶梯/K/L/成本/universe 全部不动 | 9.38% / −36.86% / 0.274 | 21.73% / −14.72% / 1.524 / 1.017 | 0.0813% | A 套失败：Calmar 1.524 > 1.33 但 **OOS MDD −14.72% 劣于 −6.02%（差 8.70pp）**；B 套失败：日复利 0.0813% < 1%（差 12.30×）；三窗口 IC 门槛 pass=False（M1 score'：train −0.0640 / oos −0.0197 / holdout −0.0951，三段全负）；BH-FDR q=0.10 n=111 不显著（vs 基线 p=0.1794 > 0.000901）；**逐 offset 不稳**：OOS CAGR 16.34%~31.78%、MDD −13.21%~−18.36%、Calmar 0.890~2.348（仅 o1 的 Calmar 过 1.33 且 MDD 仍破线）；IS MDD −36.86% 远差于基线 −13.13% |
+
+> 复现（batch3-1，本卡）：`../backend/.venv/bin/python scripts/b3_eval.py --axis m1 --n 111` → `out/b3_m1.json`（out/ gitignored）。基线同 harness：IS 2.57% / −13.13% / 0.196；OOS 7.93% / −6.02% / 1.330。gate 档位分布：0 → 203 天、0.3 → 1672 天、1 → 52 天（1927 日）。实现要点：gate=0 日必须置 NaN（不能写 score×0=0，那会让全体同分、argmax 退化成按代码顺序取前 50 = 静默回退选股）。
+

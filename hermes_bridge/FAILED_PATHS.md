@@ -150,7 +150,7 @@ cd hermes_bridge
 > **IC 度量修复（2026-01-02，本卡顺带修）**：`scripts/b1_eval.py::fwd_return` 把缺失收益写成 `x = np.where(ok, block, 1.0)`，缺值格乘进因子 1（而非 1+0），使混合缺值列的 fwd 被污染成常数 −1.0（实测 `fwd[500]` 全为 −1.0），rank IC 退化成常数 → 三窗口 IC 门槛**假通过**（train +0.4168 / holdout +0.2229 / ic_pos 99.4%）。已改为 `1.0 + block`。修复后 C00 基线分的真实三窗口 IC 为 train −0.0463 / oos −0.0263 / holdout −0.0982 → **pass=False**（三段全负）。上表 b1_gate_relax 行的 IC 数字为修复前产物，应按此更正为 pass=False（其 harness 指标不受影响）。
 > 复现（b1_hold_10，本卡）：`../backend/.venv/bin/python scripts/b1_eval.py --axis hold --value 10 --n 107` → `out/b1_hold_10.json`（IS −0.19% / −18.18% / −0.010；OOS 5.76% / −5.56% / 1.036 / Sharpe 0.730；日复利 0.0232% 差 43.2×；IC 三段 −0.0463 / −0.0263 / −0.0982 → pass=False；vs 基线 p=0.0157，BH q=0.10 n=107 门槛 0.000935 → 不显著）。独立复核（polars/numpy 重算 fwd20 横截面 Spearman）与 b1_eval 逐位一致。
 
-## 6.1 策略工厂批次 2（gen_strategy batch2，2027-01-02）—— 围绕 b1_gate_relax 的邻域搜索
+### 6.1a 批次2 卡1（breadth 0.55/0.15，b2_br_0.55_0.15）
 
 | 候选 | 轴 / 参数 | IS CAGR / MDD / Calmar | OOS CAGR / MDD / Calmar / Sharpe | OOS 日复利 | 原因 |
 |---|---|---|---|---|---|
